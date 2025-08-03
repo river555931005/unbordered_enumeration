@@ -5,6 +5,7 @@ find_package(Threads REQUIRED)
 add_executable(test_all
   tests/test_enumeration.cpp
   tests/test_KMP_unbordered.cpp
+  tests/test_KMP_LP.cpp
 )
 target_link_libraries(test_all
   PRIVATE
