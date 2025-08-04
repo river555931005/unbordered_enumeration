@@ -1,0 +1,136 @@
+#pragma once
+#include <string>
+#include <vector>
+#include <memory>
+#include <map>
+// #include <queue>
+
+struct Node {
+    // int idx = 0; // debug
+    std::map<char, Node*> links;
+    Node *suffix_link = nullptr, *parent = nullptr;;
+    // int cnt, start, end; // [start, end)
+    int start, end; // [start, end)
+    bool is_leaf;
+    Node() : is_leaf(false) {};
+    // Node(Node *parent, int start, int end, bool fix_end, bool is_leaf, int cnt) : 
+    //     parent(parent), start(start), end(end), fix_end(fix_end), is_leaf(is_leaf), cnt(cnt) {};
+    Node(Node *parent, int start, int end, bool is_leaf) : 
+        parent(parent), start(start), end(end), is_leaf(is_leaf) {};
+
+    int get_length(int i) {
+        if (is_leaf) { return i - start + 1; }
+        else { return end - start + 1; }
+    }
+};
+
+void ST_parsing(const std::string &text, std::vector<int> &LZ_vector) {
+    int n = text.size();
+    LZ_vector.assign({-1}); // each two adjacent numbers represent (start, end]
+    
+    Node *root = new Node();
+    root->suffix_link = root;
+    Node *activeNode = root, *lastNode = root;
+    int activeLen = 0, remaining = 0;
+    char activeEdge = 0;
+    int i = 0; // global_end
+    bool endPhase = false;
+
+    auto addString = [&](Node *node, int start, int end, bool &isInsert) { // [start, end]
+        endPhase = true;
+        bool endJump = false;
+        while (!endJump && (end - start != 0)) {
+            char c = text[start];
+            Node *child = node->links[c];
+            if (end - start >= child->get_length(i)) {
+                start += child->get_length(i);
+                node = child;
+                c = text[start];
+            } else {
+                endJump = true;
+            }
+        }
+        activeNode = node;
+        activeLen = end - start;
+        if (end - start == 0) { // stop at node
+            char c = text[start];
+            if (node->links.count(c) == 0) {
+                node->links[c] = new Node(node, start, 0, true);
+                remaining--;
+                endPhase = false;
+                isInsert = true;
+                if (lastNode != root) { lastNode->suffix_link = activeNode; }
+                lastNode = activeNode;
+                if (activeNode == root && activeLen > 0) { activeLen--; }
+                if (node->suffix_link) { activeNode = node->suffix_link; }
+                else {
+                    activeNode = root;
+                    activeLen = remaining - 1;
+                }
+            } else if (1 + end - start == node->links[c]->get_length(i) && node->links[c]->is_leaf) {
+                remaining--;
+                endPhase = false;
+                isInsert = true;
+                if (activeNode == root && activeLen > 0) { activeLen--; }
+                if (node->suffix_link) { activeNode = node->suffix_link; }
+                else {
+                    activeNode = root;
+                    activeLen = remaining - 1;
+                }
+            } else {
+                activeLen = end - start + 1;
+            }
+        } else { // stop at the middle of an edge
+            char c = text[end], edge_c = text[node->links[text[start]]->start + end - start];
+            if (edge_c != c) {
+                Node *original_node = node->links[text[start]];
+                Node *split_node = new Node(node, original_node->start, original_node->start + end - start - 1, false);
+                node->links[text[start]] = split_node;
+                split_node->links[c] = new Node(split_node, end, end, true);
+                split_node->links[edge_c] = original_node;
+                original_node->parent = split_node;
+                original_node->start = original_node->start + end - start;
+                if (lastNode != root) { lastNode->suffix_link = split_node; }
+                lastNode = split_node;
+                remaining--;
+                endPhase = false;
+                isInsert = true;
+                if (activeNode == root && activeLen > 0) { activeLen--; }
+                if (node->suffix_link) { activeNode = node->suffix_link; }
+                else {
+                    activeNode = root;
+                    activeLen = remaining - 1;
+                }
+            } else if (1 + end - start == node->links[text[start]]->get_length(i) && node->links[text[start]]->is_leaf) {
+                remaining--;
+                endPhase = false;
+                isInsert = true;
+                if (activeNode == root && activeLen > 0) { activeLen--; }
+                if (node->suffix_link) { activeNode = node->suffix_link; }
+                else {
+                    activeNode = root;
+                    activeLen = remaining - 1;
+                }
+            } else {
+                activeLen = end - start + 1;
+            }
+        }
+    };
+
+    for (; i < n; i++) {
+        remaining++;
+        endPhase = false;
+        lastNode = root;
+        bool isInsert = false, newChar = (activeLen == 0);
+        while (remaining > 0 && !endPhase) {
+            addString(activeNode, i - activeLen, i, isInsert);
+        };
+        if (isInsert) {
+            if (newChar) { LZ_vector.push_back(i); }
+            else { LZ_vector.push_back(i-1); }
+        }
+    }
+    if (n > 1) {
+        LZ_vector.push_back(n-1); // no '$' appended to the string
+    }
+}
