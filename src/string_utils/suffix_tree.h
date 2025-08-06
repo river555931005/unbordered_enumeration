@@ -24,18 +24,21 @@ struct Node {
     }
 };
 
-void ST_parsing(const std::string &text, std::vector<int> &LZ_vector) {
+void ST_parsing(const std::string &text, std::vector<int> &s_vector) {
     int n = text.size();
-    LZ_vector.assign({-1}); // each two adjacent numbers represent (start, end]
+    s_vector.assign({-1}); // each two adjacent numbers represent (start, end]
     
     Node *root = new Node();
     root->suffix_link = root;
+    root->start = 0;
     Node *activeNode = root, *lastNode = root;
     int activeLen = 0, remaining = 0;
     char activeEdge = 0;
     int i = 0; // global_end
-    bool endPhase = false;
+    Node *sNode = root; // for the s-factorization
+    int sStart = 0, sEnd = 0;
 
+    bool endPhase = false;
     auto addString = [&](Node *node, int start, int end, bool &isInsert) { // [start, end]
         endPhase = true;
         bool endJump = false;
@@ -118,6 +121,24 @@ void ST_parsing(const std::string &text, std::vector<int> &LZ_vector) {
     };
 
     for (; i < n; i++) {
+        sEnd = i;
+        while (sNode->links.count(text[sStart]) > 0 && sEnd - sStart >= sNode->links[text[sStart]]->get_length(i)) {
+            sNode = sNode->links[text[sStart]];
+            sStart += sNode->get_length(i);
+            // sLen -= sNode->get_length(i);
+            // sChar = text[sNode->start];
+        }
+        if (sNode->links.count(text[sStart]) == 0 || text[sNode->links[text[sStart]]->start + sEnd - sStart] != text[i]) { // suffix not found
+            if (sNode == root && sStart == sEnd) {  // new Char
+                s_vector.push_back(i); 
+                sStart = i + 1;
+            } else {
+                s_vector.push_back(i-1);
+                sStart = i;
+            }
+            sNode = root;
+        }
+
         remaining++;
         endPhase = false;
         lastNode = root;
@@ -125,12 +146,8 @@ void ST_parsing(const std::string &text, std::vector<int> &LZ_vector) {
         while (remaining > 0 && !endPhase) {
             addString(activeNode, i - activeLen, i, isInsert);
         };
-        if (isInsert) {
-            if (newChar) { LZ_vector.push_back(i); }
-            else { LZ_vector.push_back(i-1); }
-        }
     }
     if (n > 1) {
-        LZ_vector.push_back(n-1); // no '$' appended to the string
+        s_vector.push_back(n-1); // no '$' appended to the string
     }
 }
