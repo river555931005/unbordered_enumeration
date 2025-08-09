@@ -3,18 +3,14 @@
 #include <vector>
 #include <memory>
 #include <map>
-// #include <queue>
 
 struct Node {
-    // int idx = 0; // debug
     std::map<char, Node*> links;
-    Node *suffix_link = nullptr, *parent = nullptr;;
-    // int cnt, start, end; // [start, end)
+    Node *suffix_link = nullptr, *parent = nullptr;
     int start, end; // [start, end)
+    int depth = 0; // sum of edge length from root to this internal node
     bool is_leaf;
     Node() : is_leaf(false) {};
-    // Node(Node *parent, int start, int end, bool fix_end, bool is_leaf, int cnt) : 
-    //     parent(parent), start(start), end(end), fix_end(fix_end), is_leaf(is_leaf), cnt(cnt) {};
     Node(Node *parent, int start, int end, bool is_leaf) : 
         parent(parent), start(start), end(end), is_leaf(is_leaf) {};
 
@@ -24,13 +20,18 @@ struct Node {
     }
 };
 
-void ST_parsing(const std::string &text, std::vector<int> &s_vector) {
+
+ // each two adjacent numbers in s_vector represent (start, end]
+ // each number in i_vector represent the idx of the preceding occurrences, or -1 for the new character
+void ST_parsing(const std::string &text, std::vector<int> &s_vector, std::vector<int> &i_vector) {
     int n = text.size();
-    s_vector.assign({-1}); // each two adjacent numbers represent (start, end]
+    s_vector.assign({-1});
+    i_vector.assign({-1});
     
     Node *root = new Node();
     root->suffix_link = root;
     root->start = 0;
+    root->depth = 0;
     Node *activeNode = root, *lastNode = root;
     int activeLen = 0, remaining = 0;
     char activeEdge = 0;
@@ -91,6 +92,7 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector) {
                 node->links[text[start]] = split_node;
                 split_node->links[c] = new Node(split_node, end, end, true);
                 split_node->links[edge_c] = original_node;
+                split_node->depth = node->depth + split_node->get_length(i);
                 original_node->parent = split_node;
                 original_node->start = original_node->start + end - start;
                 if (lastNode != root) { lastNode->suffix_link = split_node; }
@@ -125,15 +127,19 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector) {
         while (sNode->links.count(text[sStart]) > 0 && sEnd - sStart >= sNode->links[text[sStart]]->get_length(i)) {
             sNode = sNode->links[text[sStart]];
             sStart += sNode->get_length(i);
-            // sLen -= sNode->get_length(i);
-            // sChar = text[sNode->start];
         }
         if (sNode->links.count(text[sStart]) == 0 || text[sNode->links[text[sStart]]->start + sEnd - sStart] != text[i]) { // suffix not found
             if (sNode == root && sStart == sEnd) {  // new Char
                 s_vector.push_back(i); 
+                i_vector.push_back(-1);
                 sStart = i + 1;
             } else {
                 s_vector.push_back(i-1);
+                if (sNode->links.count(text[sStart]) == 0) {
+                    i_vector.push_back(sNode->start - sNode->parent->depth);
+                } else {
+                    i_vector.push_back(sNode->links[text[sStart]]->start - sNode->depth);
+                }
                 sStart = i;
             }
             sNode = root;
@@ -149,5 +155,6 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector) {
     }
     if (n > 1) {
         s_vector.push_back(n-1); // no '$' appended to the string
+        i_vector.push_back(sNode->links[text[sStart]]->start - sNode->depth);
     }
 }
