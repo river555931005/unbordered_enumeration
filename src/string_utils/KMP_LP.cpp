@@ -1,18 +1,17 @@
 #include "KMP_LP.h"
+#include <iostream>
 
 // An O(n log n) algorithm for finding all repetitions in a string
 // doi: 10.1016/0196-6774(84)90021-X, section_2 (algorithm_1 and 2)
 // LP[i] is the length of the LCP of pattern and text[1...n] (n = |LP|)
-void KMP_LP(std::vector<int> &LP, const std::string &pattern, const std::string &text) {
-    int m = pattern.size(), n = LP.size(), l = text.size(), j = 0;
+void KMP_LP_pattern(std::vector<int> &LP, const std::string &pattern) {
+    int n = pattern.size(), j = 0;
     
-    // necessary because k start at 1
-    while (j < m && j < l && pattern[j] == text[j]) { j++; }
-    LP[0] = j;
+    LP[0] = n;
 
     if (n > 1) {
         j = 0;
-        while (j < m && j+1 < l && pattern[j] == text[j+1]) { j++; }
+        while (j+1 < n && pattern[j] == pattern[j+1]) { j++; }
         LP[1] = j;
 
         int k = 1, len = 0;
@@ -25,6 +24,40 @@ void KMP_LP(std::vector<int> &LP, const std::string &pattern, const std::string 
                 if (i >= k + LP[k] - 1) { j = 0; }
                 else { j = len - 1; }
 
+                while (j + i < n && pattern[j] == pattern[j+i]) { j++; }
+                LP[i] = j;
+                k = i;
+            }
+        }
+    }    
+}
+
+void KMP_LP_text(std::vector<int> &LP, const std::string &pattern, const std::string &text) {
+    int m = pattern.size(), n = LP.size(), l = text.size(), j = 0;
+    
+    std::vector<int> LP_pattern(m, 0);
+    KMP_LP_pattern(LP_pattern, pattern);
+    
+    // necessary because k start at 1
+    while (j < m && j < l && pattern[j] == text[j]) { j++; }
+    LP[0] = j;
+
+    if (n > 1) {
+        // modified for the case pattern == text
+        j = 0;
+        while (j < m && j+1 < l && pattern[j] == text[j+1]) { j++; }
+        LP[1] = j;
+
+        int k = 1, len = 0;
+
+        for (int i = 2; i < n; i++) {
+            len = k + LP[k] - i; // [i, k+LP[k]-1]
+            if (LP_pattern[i-k] < len) {
+                LP[i] = LP_pattern[i-k];
+            } else {
+                if (i >= k + LP[k] - 1) { j = 0; }
+                else { j = len - 1; }
+
                 while (j + i < n && j+i < l && pattern[j] == text[j+i]) { j++; }
                 LP[i] = j;
                 k = i;
@@ -33,9 +66,39 @@ void KMP_LP(std::vector<int> &LP, const std::string &pattern, const std::string 
     }
 }
 
-void KMP_LS(std::vector<int> &LS, const std::string &pattern, const std::string &text) {
+void KMP_LS_pattern(std::vector<int> &LS, const std::string &pattern) {
+    int n = pattern.size(), j = 0;
+    
+    LS[n-1] = n;
+
+    if (n > 1) {
+        j = 0;
+        while (n-2-j >= 0 && pattern[n-1-j] == pattern[n-2-j]) { j++; }
+        LS[n-2] = j;
+
+        int k = n-2, len = 0;
+
+        for (int i = n-3; i >= 0; i--) {
+            len = i - k + LS[k]; // [k-LS[k]+1, i]
+            if (LS[i+n-k-1] < len) { // i+(n-1-k)
+                LS[i] = LS[i+n-k-1];
+            } else {
+                if (i <= k - LS[k] + 1) { j = 0; }
+                else { j = len - 1; }
+
+                while (n-1-j >= 0  && pattern[n-1-j] == pattern[i-j]) { j++; }
+                LS[i] = j;
+                k = i;
+            }
+        }
+    }
+}
+
+void KMP_LS_text(std::vector<int> &LS, const std::string &pattern, const std::string &text) {
     int m = pattern.size(), n = LS.size(), l = text.size(), j = 0;
-    LS.resize(n);
+
+    std::vector<int> LS_pattern(m, 0);
+    KMP_LS_pattern(LS_pattern, pattern);
     
     // necessary because k start at n-2
     while (m-1-j >= 0 && l-1-j >= 0 && pattern[m-1-j] == text[l-1-j]) { j++; }
@@ -49,9 +112,11 @@ void KMP_LS(std::vector<int> &LS, const std::string &pattern, const std::string 
         int k = n-2, len = 0;
 
         for (int i = n-3; i >= 0; i--) {
+            // std::cout << "[i, k, LS[i+n-k-1], len]: "
+            //     << i << ", " << k << ", " << LS[i+n-k-1] << ", " << len << "\n";
             len = i - k + LS[k]; // [k-LS[k]+1, i]
-            if (LS[i+n-k-1] < len) { // i+(n-1-k)
-                LS[i] = LS[i+n-k-1];
+            if (LS_pattern[i+m-k-1] < len) { // i+(m-1-k)
+                LS[i] = LS_pattern[i+m-k-1];
             } else {
                 if (i <= k - LS[k] + 1) { j = 0; }
                 else { j = len - 1; }

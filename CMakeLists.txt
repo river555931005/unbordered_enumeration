@@ -7,10 +7,12 @@ add_executable(test_all
   src/string_utils/KMP_unbordered.cpp
   src/string_utils/suffix_tree.cpp
   src/lyndon/enumeration.cpp
+  src/run_structure/repetition.cpp
   tests/test_enumeration.cpp
   tests/test_KMP_unbordered.cpp
   tests/test_KMP_LP.cpp
   tests/test_s_parsing.cpp
+  #tests/test_repetition.cpp
 )
 target_link_libraries(test_all
   PRIVATE
