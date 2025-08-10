@@ -3,6 +3,10 @@ enable_testing()
 find_package(Threads REQUIRED)
 
 add_executable(test_all
+  src/string_utils/KMP_LP.cpp
+  src/string_utils/KMP_unbordered.cpp
+  src/string_utils/suffix_tree.cpp
+  src/lyndon/enumeration.cpp
   tests/test_enumeration.cpp
   tests/test_KMP_unbordered.cpp
   tests/test_KMP_LP.cpp
