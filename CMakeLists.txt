@@ -12,7 +12,7 @@ add_executable(test_all
   tests/test_KMP_unbordered.cpp
   tests/test_KMP_LP.cpp
   tests/test_s_parsing.cpp
-  #tests/test_repetition.cpp
+  tests/test_repetition.cpp
 )
 target_link_libraries(test_all
   PRIVATE

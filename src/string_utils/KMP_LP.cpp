@@ -1,5 +1,5 @@
 #include "KMP_LP.h"
-#include <iostream>
+// #include <iostream>
 
 // An O(n log n) algorithm for finding all repetitions in a string
 // doi: 10.1016/0196-6774(84)90021-X, section_2 (algorithm_1 and 2)
