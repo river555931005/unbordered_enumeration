@@ -2,55 +2,66 @@
 #include <vector>
 #include <iostream>
 
-// An O (n log n) algorithm for finding all repetitions in a string
-// doi: 10.1016/0196-6774(84)90021-X
-// section_2 (algorithm_1)
-void KMP_LP(std::vector<int> &LP, const std::string &word) {
-    int n = word.size(), j = 0;
-    LP.resize(n);
-    LP[0] = -1;
+// An O(n log n) algorithm for finding all repetitions in a string
+// doi: 10.1016/0196-6774(84)90021-X, section_2 (algorithm_1 and 2)
+// LP[i] is the length of the LCP of pattern and text[1...n] (n = |LP|)
+void KMP_LP(std::vector<int> &LP, const std::string &pattern, const std::string &text) {
+    int m = pattern.size(), n = LP.size(), l = text.size(), j = 0;
     
-    while (j + 1 < n && word[j] == word[j+1]) { j++; }
-    LP[1] = j;
+    // necessary because k start at 1
+    while (j < m && j < l && pattern[j] == text[j]) { j++; }
+    LP[0] = j;
 
-    int k = 1, len = 0;
+    if (n > 1) {
+        j = 0;
+        while (j < m && j+1 < l && pattern[j] == text[j+1]) { j++; }
+        LP[1] = j;
 
-    for (int i = 2; i < n; i++) {
-        len = k + LP[k] - i; // [i, k+LP[k]-1]
-        if (LP[i-k] < len) {
-            LP[i] = LP[i-k];
-        } else {
-            if (i >= k + LP[k] - 1) { j = 0; }
-            else { j = len - 1; }
+        int k = 1, len = 0;
 
-            while (j + i < n && word[j] == word[j+i]) { j++; }
-            LP[i] = j;
-            k = i;
+        for (int i = 2; i < n; i++) {
+            len = k + LP[k] - i; // [i, k+LP[k]-1]
+            if (LP[i-k] < len) {
+                LP[i] = LP[i-k];
+            } else {
+                if (i >= k + LP[k] - 1) { j = 0; }
+                else { j = len - 1; }
+
+                while (j + i < n && j+i < l && pattern[j] == text[j+i]) { j++; }
+                LP[i] = j;
+                k = i;
+            }
         }
     }
 }
 
-void KMP_LS(std::vector<int> &LS, const std::string &left, const std::string &right) {
-    std::string concate = left + right;
-    int m = left.size(), n = right.size(), j = 0;
+void KMP_LS(std::vector<int> &LS, const std::string &pattern, const std::string &text) {
+    int m = pattern.size(), n = LS.size(), l = text.size(), j = 0;
     LS.resize(n);
     
-    while (m-1-j >= 0 && left[m-1-j] == concate[m+n-1-j]) { j++; }
-    LS.back() = j;
+    // necessary because k start at n-2
+    while (m-1-j >= 0 && l-1-j >= 0 && pattern[m-1-j] == text[l-1-j]) { j++; }
+    LS[n-1] = j;
 
-    int k = n-1, len = 0;
+    if (n > 1) {
+        j = 0;
+        while (m-1-j >= 0 && l-2-j >= 0 && pattern[m-1-j] == text[l-2-j]) { j++; }
+        LS[n-2] = j;
 
-    for (int i = n-2; i >= 0; i--) {
-        len = i - k + LS[k]; // [k-LS[k]+1, i]
-        if (LS[i+n-k] < len) { // i+(n-1-k)
-            LS[i] = LS[i+n-k];
-        } else {
-            if (i <= k - LS[k] + 1) { j = 0; }
-            else { j = len - 1; }
+        int k = n-2, len = 0;
 
-            while (m-1-j >= 0 && left[m-1-j] == concate[m+i-j]) { j++; }
-            LS[i] = j;
-            k = i;
+        for (int i = n-3; i >= 0; i--) {
+            len = i - k + LS[k]; // [k-LS[k]+1, i]
+            if (LS[i+n-k-1] < len) { // i+(n-1-k)
+                LS[i] = LS[i+n-k-1];
+            } else {
+                if (i <= k - LS[k] + 1) { j = 0; }
+                else { j = len - 1; }
+
+                while (m-1-j >= 0 && l-n+i-j >= 0 && pattern[m-1-j] == text[l-n+i-j]) { j++; }
+                LS[i] = j;
+                k = i;
+            }
         }
     }
 }
