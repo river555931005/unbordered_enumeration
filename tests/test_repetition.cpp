@@ -44,7 +44,7 @@ TEST(find_right_repetition_test, Case5) {
     std::string left = "bcb", right = "bcbcba";
     std::vector<std::tuple<int, int, int>> results;
     std::vector<std::tuple<int, int, int>> expected = {
-        {2, 3, 1}, {0, 5, 3}
+        {2, 3, 1}, {3, 7, 2}, {0, 5, 3}
     };
     find_right_repetition(left.size(), left, right, results);
     EXPECT_EQ(results, expected);
@@ -54,7 +54,7 @@ TEST(find_left_repetition_test, Case1) {
     std::string left = "abcbcb", right = "bcb";
     std::vector<std::tuple<int, int, int>> results;
     std::vector<std::tuple<int, int, int>> expected = {
-        {3, 8, 3}, {5, 6, 1}
+        {3, 8, 3}, {1, 5, 2}, {5, 6, 1}
     };
     find_left_repetition(left.size(), left, right, results);
     EXPECT_EQ(results, expected);
@@ -72,7 +72,7 @@ TEST(find_left_repetition_test, Case3) {
     std::string left = "baaabaa", right = "baaabaabaaabaabaa";
     std::vector<std::tuple<int, int, int>> results;
     std::vector<std::tuple<int, int, int>> expected = {
-        {0, 23, 7}, {2, 9, 3}
+        {0, 23, 7}, {2, 9, 3}, {5, 6, 1}
     };
     find_left_repetition(left.size(), left, right, results);
     EXPECT_EQ(results, expected);
