@@ -1,5 +1,4 @@
 #include "KMP_LP.h"
-// #include <iostream>
 
 // An O(n log n) algorithm for finding all repetitions in a string
 // doi: 10.1016/0196-6774(84)90021-X, section_2 (algorithm_1 and 2)
@@ -112,8 +111,6 @@ void KMP_LS_text(std::vector<int> &LS, const std::string &pattern, const std::st
         int k = n-2, len = 0;
 
         for (int i = n-3; i >= 0; i--) {
-            // std::cout << "[i, k, LS[i+n-k-1], len]: "
-            //     << i << ", " << k << ", " << LS[i+n-k-1] << ", " << len << "\n";
             len = i - k + LS[k]; // [k-LS[k]+1, i]
             if (LS_pattern[i+m-k-1] < len) { // i+(m-1-k)
                 LS[i] = LS_pattern[i+m-k-1];
