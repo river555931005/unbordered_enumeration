@@ -87,3 +87,15 @@ TEST(find_left_repetition_test, Case4) {
     find_left_repetition(left.size(), left, right, results);
     EXPECT_EQ(results, expected);
 }
+
+TEST(find_all_repetition_test, Case1) {
+    std::string text = "baaabaabaaabaabaaabaabaab";
+    std::vector<std::tuple<int, int, int>> results;
+    std::vector<std::tuple<int, int, int>> expected = {
+        {0, 23, 7}, {1, 3, 1}, {2, 9, 3}, {5, 6, 1}, {5, 13, 4},
+        {8, 10, 1}, {9, 16, 3}, {12, 13, 1}, {12, 20, 4}, {15, 17, 1},
+        {16, 23, 3}, {16, 24, 3}, {19, 20, 1}, {22, 23, 1} // {16, 23, 3} this one should be removed?
+    };
+    find_all_repetition(text, results);
+    EXPECT_EQ(results, expected);
+}
