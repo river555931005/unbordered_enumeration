@@ -99,3 +99,13 @@ TEST(find_all_repetition_test, Case1) {
     find_all_repetition(text, results);
     EXPECT_EQ(results, expected);
 }
+
+TEST(find_all_repetition_test, Case2) {
+    std::string text = "aabaabaab$";
+    std::vector<std::tuple<int, int, int>> results;
+    std::vector<std::tuple<int, int, int>> expected = {
+        {0, 1, 1}, {0, 8, 3}, {3, 4, 1}, {6, 7, 1}
+    };
+    find_all_repetition(text, results);
+    EXPECT_EQ(results, expected);
+}

@@ -1,5 +1,6 @@
 #include "repetition.h"
 #include <algorithm>
+// #include <iostream>
 
 // for the concatenation of two strings tu, offset = |t|
 void find_right_repetition(const int offset, const std::string &left, const std::string &right, std::vector<std::tuple<int, int, int>> &results) {
