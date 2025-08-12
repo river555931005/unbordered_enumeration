@@ -162,7 +162,6 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector, std::vector
                 sStart = i + 1;
             }
         }
-
         remaining++;
         endPhase = false;
         lastNode = root;
@@ -171,8 +170,9 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector, std::vector
             addString(activeNode, i - activeLen, i, isInsert);
         };
     }
-    if (n > 1) {
-        s_vector.push_back(n-1); // no '$' appended to the string
+
+    if (n > 1 && sStart != i) { // for no '$' appended to the string
+        s_vector.push_back(n-1);
         i_vector.push_back(sNode->links[text[sStart]]->start - sNode->depth);
     }
 }
