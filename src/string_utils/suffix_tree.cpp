@@ -1,4 +1,5 @@
 #include "suffix_tree.h"
+#include <iostream>
 
 struct Node {
     std::map<char, Node*> links;
@@ -54,6 +55,7 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector, std::vector
         if (end - start == 0) { // stop at node
             char c = text[start];
             if (node->links.count(c) == 0) {
+                // std::cout << "a\n";
                 node->links[c] = new Node(node, start, 0, true);
                 remaining--;
                 endPhase = false;
@@ -67,6 +69,7 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector, std::vector
                     activeLen = remaining - 1;
                 }
             } else if (1 + end - start == node->links[c]->get_length(i) && node->links[c]->is_leaf) {
+                // std::cout << "b\n";
                 remaining--;
                 endPhase = false;
                 isInsert = true;
@@ -77,11 +80,13 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector, std::vector
                     activeLen = remaining - 1;
                 }
             } else {
+                // std::cout << "c\n";
                 activeLen = end - start + 1;
             }
         } else { // stop at the middle of an edge
             char c = text[end], edge_c = text[node->links[text[start]]->start + end - start];
             if (edge_c != c) {
+                // std::cout << "d\n";
                 Node *original_node = node->links[text[start]];
                 Node *split_node = new Node(node, original_node->start, original_node->start + end - start - 1, false);
                 node->links[text[start]] = split_node;
@@ -102,6 +107,7 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector, std::vector
                     activeLen = remaining - 1;
                 }
             } else if (1 + end - start == node->links[text[start]]->get_length(i) && node->links[text[start]]->is_leaf) {
+                // std::cout << "e\n";
                 remaining--;
                 endPhase = false;
                 isInsert = true;
@@ -112,6 +118,7 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector, std::vector
                     activeLen = remaining - 1;
                 }
             } else {
+                // std::cout << "f\n";
                 activeLen = end - start + 1;
             }
         }
@@ -119,16 +126,26 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector, std::vector
 
     for (; i < n; i++) {
         sEnd = i;
+        // std::cout << "[id]: " << i << "\n";
+        // std::cout << "[sStart, sEnd]: " << sStart << ", " << sEnd << "\n";
         while (sNode->links.count(text[sStart]) > 0 && sEnd - sStart >= sNode->links[text[sStart]]->get_length(i)) {
             sNode = sNode->links[text[sStart]];
             sStart += sNode->get_length(i);
         }
+        // std::cout << "[sStart, sEnd]: " << sStart << ", " << sEnd << "\n";
+        // std::cout << "[sNode->links.count(text[sStart])]: " << sNode->links.count(text[sStart]) << "\n";
+        // if (sNode->links.count(text[sStart]))
+        //     std::cout << "[text[sNode->links[text[sStart]]->start + sEnd - sStart]]: " << text[sNode->links[text[sStart]]->start + sEnd - sStart] << "\n";
         if (sNode->links.count(text[sStart]) == 0 || text[sNode->links[text[sStart]]->start + sEnd - sStart] != text[i]) { // suffix not found
-            if (sNode == root && sStart == sEnd) {  // new Char
-                s_vector.push_back(i); 
-                i_vector.push_back(-1);
-                sStart = i + 1;
-            } else {
+            // std::cout << "a\n";
+            // if (sNode == root && sStart == sEnd) {  // new Char
+            //     std::cout << "a\n";
+            //     s_vector.push_back(i); 
+            //     i_vector.push_back(-1);
+            //     sStart = i + 1;
+            // } else {
+            if (sNode != root || sStart < sEnd) {
+                // std::cout << "b\n";
                 s_vector.push_back(i-1);
                 if (sNode->links.count(text[sStart]) == 0) {
                     i_vector.push_back(sNode->start - sNode->parent->depth);
@@ -138,6 +155,12 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector, std::vector
                 sStart = i;
             }
             sNode = root;
+            if (sNode->links.count(text[sStart]) == 0) { // new Char
+                // std::cout << "c\n";
+                s_vector.push_back(i); 
+                i_vector.push_back(-1);
+                sStart = i + 1;
+            }
         }
 
         remaining++;
