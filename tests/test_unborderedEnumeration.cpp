@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 #include <algorithm>
-#include "../src/exp.h"
+#include "../src/enumeration.h"
 #include <chrono>
 #include <iostream>
 

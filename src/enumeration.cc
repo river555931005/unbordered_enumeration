@@ -1,4 +1,4 @@
-#include "exp.h"
+#include "enumeration.h"
 // #include <iostream>
 
 void naive_method(std::vector<std::string> &LyndonWords, std::vector<std::string> &results) {
