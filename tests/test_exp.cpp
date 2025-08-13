@@ -1,6 +1,41 @@
 #include <gtest/gtest.h>
 #include <algorithm>
 #include "../src/exp.h"
+#include <chrono>
+#include <iostream>
+
+// 紀錄開始時間
+// std::chrono::high_resolution_clock::time_point startTimer() {
+//     return std::chrono::high_resolution_clock::now();
+// }
+
+// // 計算經過時間（毫秒）
+// long long stopTimer(std::chrono::high_resolution_clock::time_point start) {
+//     auto end = std::chrono::high_resolution_clock::now();
+//     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+//     return duration.count();
+// }
+
+// TEST(BorderedEnumerationTest, TimeTest) {
+//     int alphabet_size_max = 4, len_max = 7;
+//     for (int alphabet_size = 2; alphabet_size <= alphabet_size_max; alphabet_size++) {
+//         for (int len = 3; len <= len_max; len++) {
+//             std::vector<std::string> words, naive, improved;
+//             enumerateLyndonWords(7, 4, words);
+//             auto t1 = startTimer();
+//             naive_method(words, naive);
+//             long long naive_time = stopTimer(t1);
+//             auto t2 = startTimer();
+//             improved_method(words, improved);
+//             long long improve_time = stopTimer(t2);
+//             std::cout << "L" << len << "A" << alphabet_size;
+//             std::cout << "[naive, improve](ms): " << naive_time << ", " << improve_time << "\n";
+//             std::sort(naive.begin(), naive.end());
+//             std::sort(improved.begin(), improved.end());
+//             EXPECT_EQ(naive, improved);
+//         }
+//     }
+// }
 
 TEST(SingleUnborderedTest, Case1) {
     std::string word = "aab";
@@ -35,6 +70,46 @@ TEST(BorderedEnumerationTest, Length3Alphabet4) {
 TEST(BorderedEnumerationTest, Length4Alphabet4) {
     std::vector<std::string> words, naive, improved;
     enumerateLyndonWords(4, 4, words);
+    naive_method(words, naive);
+    improved_method(words, improved);
+    std::sort(naive.begin(), naive.end());
+    std::sort(improved.begin(), improved.end());
+    EXPECT_EQ(naive, improved);
+}
+
+TEST(BorderedEnumerationTest, Length7Alphabet4) {
+    std::vector<std::string> words, naive, improved;
+    enumerateLyndonWords(7, 4, words);
+    naive_method(words, naive);
+    improved_method(words, improved);
+    std::sort(naive.begin(), naive.end());
+    std::sort(improved.begin(), improved.end());
+    EXPECT_EQ(naive, improved);
+}
+
+TEST(BorderedEnumerationTest, Length8Alphabet4) {
+    std::vector<std::string> words, naive, improved;
+    enumerateLyndonWords(8, 4, words);
+    naive_method(words, naive);
+    improved_method(words, improved);
+    std::sort(naive.begin(), naive.end());
+    std::sort(improved.begin(), improved.end());
+    EXPECT_EQ(naive, improved);
+}
+
+TEST(BorderedEnumerationTest, Length9Alphabet4) {
+    std::vector<std::string> words, naive, improved;
+    enumerateLyndonWords(9, 4, words);
+    naive_method(words, naive);
+    improved_method(words, improved);
+    std::sort(naive.begin(), naive.end());
+    std::sort(improved.begin(), improved.end());
+    EXPECT_EQ(naive, improved);
+}
+
+TEST(BorderedEnumerationTest, Length10Alphabet4) {
+    std::vector<std::string> words, naive, improved;
+    enumerateLyndonWords(10, 4, words);
     naive_method(words, naive);
     improved_method(words, improved);
     std::sort(naive.begin(), naive.end());

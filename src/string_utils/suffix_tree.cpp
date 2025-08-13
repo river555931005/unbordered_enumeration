@@ -1,5 +1,5 @@
 #include "suffix_tree.h"
-#include <iostream>
+// #include <iostream>
 
 struct Node {
     std::map<char, Node*> links;
