@@ -4,7 +4,7 @@
 #include <chrono>
 #include <iostream>
 
-// 紀錄開始時間
+// // 紀錄開始時間
 // std::chrono::high_resolution_clock::time_point startTimer() {
 //     return std::chrono::high_resolution_clock::now();
 // }
@@ -17,11 +17,11 @@
 // }
 
 // TEST(BorderedEnumerationTest, TimeTest) {
-//     int alphabet_size_max = 4, len_max = 7;
-//     for (int alphabet_size = 2; alphabet_size <= alphabet_size_max; alphabet_size++) {
+//     int alphabet_size_max = 4, len_max = 12;
+//     for (int alphabet_size = 4; alphabet_size <= alphabet_size_max; alphabet_size++) {
 //         for (int len = 3; len <= len_max; len++) {
 //             std::vector<std::string> words, naive, improved;
-//             enumerateLyndonWords(7, 4, words);
+//             enumerateLyndonWords(len, alphabet_size, words);
 //             auto t1 = startTimer();
 //             naive_method(words, naive);
 //             long long naive_time = stopTimer(t1);
