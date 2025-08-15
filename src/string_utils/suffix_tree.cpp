@@ -1,5 +1,6 @@
 #include "suffix_tree.h"
-// #include <iostream>
+#include "sa_construction.h"
+#include <iostream>
 
 struct Node {
     std::map<char, Node*> links;
@@ -176,3 +177,17 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector, std::vector
         i_vector.push_back(sNode->links[text[sStart]]->start - sNode->depth);
     }
 }
+
+// void SA_parsing(const std::string &text, std::vector<int> &s_vector, std::vector<int> &i_vector) {
+//     std::vector<int> sa, lcp;
+//     sa = suffix_array(text);
+//     lcp = lcp_kasai(text, sa);
+
+//     std::cout << "[sa]: ";
+//     for (int i = 0; i < sa.size(); i++) std::cout << sa[i] << " ";
+//     std::cout << "\n";
+
+//     std::cout << "[lcp]: ";
+//     for (int i = 0; i < lcp.size(); i++) std::cout << lcp[i] << " ";
+//     std::cout << "\n";
+// }
