@@ -1,6 +1,7 @@
 #include "suffix_tree.h"
 #include "sa_construction.h"
-#include <iostream>
+#include <stack>
+// #include <iostream>
 
 struct Node {
     std::map<char, Node*> links;
@@ -178,16 +179,60 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector, std::vector
     }
 }
 
-// void SA_parsing(const std::string &text, std::vector<int> &s_vector, std::vector<int> &i_vector) {
-//     std::vector<int> sa, lcp;
-//     sa = suffix_array(text);
-//     lcp = lcp_kasai(text, sa);
+void SA_parsing(const std::string &text, std::vector<int> &s_vector, std::vector<int> &i_vector) {
+    std::vector<int> sa, lcp;
+    sa_lcp_construction(text, sa, lcp);
 
-//     std::cout << "[sa]: ";
-//     for (int i = 0; i < sa.size(); i++) std::cout << sa[i] << " ";
-//     std::cout << "\n";
+    int i = 1, n = text.size();
+    std::vector<int> pos(n, 0), len(n, 0);
+    std::stack<int> stk;
+    stk.push(0);
+    while (i < n) {
+        while (i < n && lcp[i] >= lcp[stk.top()]) {
+            stk.push(i++);
+        }
+        int i1 = stk.top(), p1 = sa[i1], l1 = lcp[i1]; stk.pop();
+        do {
+            int i2 = stk.top(), p2 = sa[i2], l2 = lcp[i2]; stk.pop();
+            if (p1 > p2) { std::swap(p1, p2); std::swap(i1, i2); }
 
-//     std::cout << "[lcp]: ";
-//     for (int i = 0; i < lcp.size(); i++) std::cout << lcp[i] << " ";
-//     std::cout << "\n";
-// }
+            pos[p2] = p1;
+            len[p2] = l1;
+
+            l1 = l2;
+        } while (!stk.empty() && i < n && lcp[stk.top()] > lcp[i]);
+        sa[i1] = p1;
+        lcp[i1] = l1;
+        stk.push(i1);
+    }
+    int p1 = sa[stk.top()], l1 = lcp[stk.top()]; stk.pop();
+    while (!stk.empty()) {
+        int p2 = sa[stk.top()], l2 = lcp[stk.top()]; stk.pop();
+        if (p1 < p2) {
+            pos[p2] = p1;
+            len[p2] = l1;
+        } else {
+            pos[p1] = p2;
+            len[p1] = l1;
+            p1 = p2;
+        }
+        l1 = l2;
+    }
+    pos[p1] = p1;
+    len[p1] = l1;
+
+    s_vector.assign({-1});
+    i_vector.assign({-1});
+    i = 0;
+    while (i < n) {
+        if (len[i] == 0) { // new char
+            i_vector.push_back(-1);
+            s_vector.push_back(i);
+            i++; 
+        } else {
+            i_vector.push_back(pos[i]);
+            s_vector.push_back(i + len[i] - 1);
+            i += len[i];
+        }
+    }
+}

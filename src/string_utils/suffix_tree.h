@@ -3,7 +3,6 @@
 #include <vector>
 #include <memory>
 #include <map>
-#include <iostream>
 
  // each two adjacent numbers in s_vector represent (start, end]
  // each number in i_vector represent the idx of the preceding occurrences, or -1 for the new character
