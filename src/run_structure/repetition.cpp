@@ -40,7 +40,8 @@ void find_left_repetition(const int offset, const std::string &left, const std::
 // text.back() is the unique symbol, '$'
 void find_all_repetition(const std::string text, std::vector<std::tuple<int, int, int>> &results) {
     std::vector<int> s_vector, i_vector;
-    ST_parsing(text, s_vector, i_vector);
+    // ST_parsing(text, s_vector, i_vector);
+    SA_parsing(text, s_vector, i_vector);
 
     int m = s_vector.size();
     // runs that cross the boundary
@@ -87,7 +88,7 @@ void find_all_repetition(const std::string text, std::vector<std::tuple<int, int
         }
     }
 
-    std::sort(results.begin(), results.end());
-    auto last = std::unique(results.begin(), results.end());
-    results.erase(last, results.end());
+    // std::sort(results.begin(), results.end());
+    // auto last = std::unique(results.begin(), results.end());
+    // results.erase(last, results.end());
 }

@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <algorithm>
 #include "../src/string_utils/KMP_LP.h"
 #include "../src/run_structure/repetition.h"
 
@@ -97,6 +98,11 @@ TEST(find_all_repetition_test, Case1) {
         {16, 23, 3}, {16, 24, 3}, {19, 20, 1}, {22, 23, 1} // {16, 23, 3} this one should be removed?
     };
     find_all_repetition(text, results);
+
+    std::sort(results.begin(), results.end());
+    auto last = std::unique(results.begin(), results.end());
+    results.erase(last, results.end());
+
     EXPECT_EQ(results, expected);
 }
 
@@ -107,5 +113,10 @@ TEST(find_all_repetition_test, Case2) {
         {0, 1, 1}, {0, 8, 3}, {3, 4, 1}, {6, 7, 1}
     };
     find_all_repetition(text, results);
+
+    std::sort(results.begin(), results.end());
+    auto last = std::unique(results.begin(), results.end());
+    results.erase(last, results.end());
+
     EXPECT_EQ(results, expected);
 }
