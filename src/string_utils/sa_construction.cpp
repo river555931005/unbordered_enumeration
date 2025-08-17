@@ -20,6 +20,7 @@
 //
 #include <bits/stdc++.h>
 #include "sa_construction.h"
+#include <divsufsort.h>
 using namespace std;
 
 // struct SAISCore {
@@ -241,14 +242,25 @@ std::vector<int> build_lcp_kasai(const std::string &s, const std::vector<int> &s
 }
 
 void sa_lcp_construction(const std::string &text, std::vector<int> &sa, std::vector<int> &lcp){
-    int n = text.size();
-    sdsl::int_vector<8> ls(n+1), sa_tmp;
-    // ls.resize(n+1, 0);
-    for (int i = 0; i < n; i++) { ls[i] = text[i]+1; }
-    sdsl::qsufsort::construct_sa(sa_tmp, ls);
+    // int n = text.size();
+    // sdsl::int_vector<8> ls(n+1), sa_tmp;
+    // ls[n] = 0;
+    // for (int i = 0; i < n; i++) { ls[i] = text[i]+1; }
+    // sdsl::qsufsort::construct_sa(sa_tmp, ls);
+
+    // sa.resize(n);
+    // for (int i = 0; i < n; i++) { sa[i] = (int) sa_tmp[i+1]; }
+
+    // lcp = build_lcp_kasai(text, sa);
+
+    const char *T = text.c_str();
+    int n = strlen(T);
+    int *sa_tmp = (int *)malloc(n * sizeof(int));
+    divsufsort((unsigned char *)T, sa_tmp, n);
 
     sa.resize(n);
-    for (int i = 0; i < n; i++) { sa[i] = (int) sa_tmp[i+1]; }
+    for (int i = 0; i < n; i++) { sa[i] = (int) sa_tmp[i]; }
 
+    free(sa_tmp);
     lcp = build_lcp_kasai(text, sa);
 }
