@@ -51,9 +51,16 @@ void singleWord(const std::string &text) {
     std::sort(improved.begin(), improved.end());
 }
 
-int main() {
-    loop_test(4, 4, 6, 6);
-    // singleWord("aaaaaaaab");
+int main(int argc, char** argv) {
+    if (argc > 1 && std::stoi(argv[1]) == 0) {
+        int a = std::stoi(argv[2]), b = std::stoi(argv[3]), c = std::stoi(argv[4]), d = std::stoi(argv[5]);
+        loop_test(a, b, c, d);
+    } else if (argc > 1 && std::stoi(argv[1]) == 1) { 
+        // singleWord("qmcxvzpcjdrpimgsgyuvacvwmoprkrnsgvjoghuhekqouxisza");
+        singleWord(argv[2]);
+    } else {
+        std::cerr << "(1) ./exp 0 [alphabet_l, alphabet_u, len_l, len_u]\n(2) ./exp 1 [string]\n";
+    }    
     
     return 1;
 }
