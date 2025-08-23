@@ -51,15 +51,59 @@ void singleWord(const std::string &text) {
     std::sort(improved.begin(), improved.end());
 }
 
+void randomSingleWord(int alphabet_size_l, int alphabet_size_u, int len_l, int len_u, int repeat, int gap = 1) {
+    std::srand(26);
+    std::string letters = "abcdefghijklmnopqrstuvwxyz";
+
+    for (int alphabet_size = alphabet_size_l; alphabet_size <= alphabet_size_u; alphabet_size++) {
+        for (int len = len_l; len <= len_u; len += gap) {
+            long long naive_sum = 0, improved_sum = 0;
+
+            for (int r = 0; r < repeat; r++) {
+                std::string word;
+
+                for (int i = 0; i < len; i++) {
+                int idx = std::rand() % alphabet_size;
+                    word += letters[idx];
+                }
+
+                std::vector<std::string> words{word};
+
+                auto t1 = startTimer();
+                std::vector<std::string> naive, improved;
+                naive_method(words, naive);
+                long long naive_time = stopTimer(t1);
+                auto t2 = startTimer();
+                improved_method(words, improved);
+                long long improve_time = stopTimer(t2);
+
+                naive_sum += naive_time;
+                improved_sum += improve_time;
+            }
+
+            long long naive_avg = naive_sum / repeat;
+            long long improved_avg = improved_sum / repeat;
+            
+            std::cout << "L" << len << "A" << alphabet_size << "R" << repeat;
+            std::cout << "[naive, improve](ms): " << naive_avg << ", " << improved_avg << "\n";
+        }
+    }
+}
+
 int main(int argc, char** argv) {
     if (argc > 1 && std::stoi(argv[1]) == 0) {
         int a = std::stoi(argv[2]), b = std::stoi(argv[3]), c = std::stoi(argv[4]), d = std::stoi(argv[5]);
         loop_test(a, b, c, d);
     } else if (argc > 1 && std::stoi(argv[1]) == 1) { 
+        int a = std::stoi(argv[2]), b = std::stoi(argv[3]), c = std::stoi(argv[4]), d = std::stoi(argv[5]), e = std::stoi(argv[6]), f = std::stoi(argv[7]);
+        randomSingleWord(a, b, c, d, e, f);
+    } else if (argc > 1 && std::stoi(argv[1]) == 2) { 
         // singleWord("qmcxvzpcjdrpimgsgyuvacvwmoprkrnsgvjoghuhekqouxisza");
         singleWord(argv[2]);
     } else {
-        std::cerr << "(1) ./exp 0 [alphabet_l, alphabet_u, len_l, len_u]\n(2) ./exp 1 [string]\n";
+        std::cerr << "(1) ./exp 0 [alphabet_l, alphabet_u, len_l, len_u]\n";
+        std::cerr << "(2) ./exp 1 [alphabet_l, alphabet_u, len_l, len_u, repeat_times, len_gap]\n";
+        std::cerr << "(3) ./exp 2 [string]\n";
     }    
     
     return 1;
