@@ -288,3 +288,81 @@ void sa_lcp_construction(const std::string &text, std::vector<int> &sa, std::vec
         lcp[i] = LCP[i];
     }
 }
+
+template<class Ty>
+void updateIndex(Ty &Index, const Ty&SA, int k) {
+    int n = SA.size();
+    Index.clear();
+    for (int i = n-k; i < n; ++i)
+        Index.emplace_back(i);
+    for (auto x: SA)
+        if(x >= k)
+            Index.emplace_back(x-k);
+}
+
+template<class Ty>
+int updateRank(Ty &NewRank, const Ty &Rank, const Ty &SA, int k) {
+    int n= SA.size();
+    int Idx= 0;
+    NewRank[SA[0]] = 0;
+    auto Compare = [&](int a, int b) {
+        return Rank[a] != Rank[b] || a + k >= n || Rank[a+k] != Rank[b+k];
+    };
+    for (int i = 1; i < n; ++i)
+        NewRank[SA[i]] = (Idx += Compare(SA[i-1], SA[i]));
+    return Idx+ 1;// size of Bucket
+}
+
+template<class Ty, class BucketTy, class FuncTy>
+void counting_sort(const Ty &Input, Ty &Output, BucketTy &Bucket, FuncTy getKey) {
+    fill(Bucket.begin(), Bucket.end(), 0);
+    for (auto x: Input)
+        ++Bucket[getKey(x)];
+    std::partial_sum(Bucket.begin(), Bucket.end(), Bucket.begin());
+    for (auto Iter = Input.rbegin(); Iter != Input.rend(); ++Iter)
+    Output[--Bucket[getKey(*Iter)]] = std::move(*Iter);
+}
+
+void sa_lcp_construction_small(const std::string &text, std::vector<int> &sa, std::vector<int> &lcp) {
+    // int n = text.size();
+    // sa.resize(n);
+    // iota(sa.begin(), sa.end(), 0);
+
+    // // SA, O(n^2 log n)
+    // stable_sort(sa.begin(), sa.end(), [&](int i, int j) {
+    //     if (i == j) return false;
+    //     int x = i, y = j, N = n;
+    //     while (x < N && y < N) {
+    //         if (text[x] != text[y]) return text[x] < text[y];
+    //         ++x; ++y;
+    //     }
+
+    //     return y < N;
+    // });
+
+    // // LCP
+    // lcp.resize(n);
+    // for (int k = 1; k < n; ++k) {
+    //     int i = sa[k-1], j = sa[k], h = 0;
+    //     while (i + h < n && j + h < n && text[i + h] == text[j + h]) ++h;
+    //     lcp[k] = h;
+    // }
+
+    // ------------------------------------------------------------------
+    // SA, O(n log n)
+    int n = text.size(), BucketSize = 1 << (sizeof(char) * 8);
+    std::vector<int> Rank(n), Index(n), Bucket(max(n+ 1, BucketSize));
+    sa.resize(n);
+    for (int i= 0; i < n; ++i)
+    Rank[Index[i] = i] = text[i];
+    counting_sort(Index, sa, Bucket, [&](int x) { return Rank[x]; });
+    for (int k= 1; ; k*= 2) {
+        updateIndex(Index, sa, k);
+        counting_sort(Index, sa, Bucket, [&](int x) { return Rank[x]; });
+        Rank.swap(Index);
+        BucketSize = updateRank(Rank, Index, sa, k);
+        if(BucketSize>= n) break;
+        Bucket.resize(BucketSize);
+    }
+    lcp = build_lcp_kasai(text, sa);
+}

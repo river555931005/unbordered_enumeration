@@ -181,9 +181,14 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector, std::vector
 
 void SA_parsing(const std::string &text, std::vector<int> &s_vector, std::vector<int> &i_vector) {
     std::vector<int> sa, lcp;
-    sa_lcp_construction(text, sa, lcp);
+    int n = text.size(); // text = {input text} * 3 + '$'
+    if (n < 100) {
+        sa_lcp_construction_small(text, sa, lcp);
+    } else {
+        sa_lcp_construction(text, sa, lcp);
+    }
 
-    int i = 1, n = text.size();
+    int i = 1;
     std::vector<int> pos(n, 0), len(n, 0);
     std::stack<int> stk;
     stk.push(0);
