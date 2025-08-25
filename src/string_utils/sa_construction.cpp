@@ -21,6 +21,7 @@
 #include <bits/stdc++.h>
 #include "sa_construction.h"
 #include <divsufsort.h>
+#include <string_view>
 
 extern "C" {
     #include "libsais.h"   // 若 n 可能 > 2^31-1，改用 libsais64.h，型別也用 int64_t
@@ -320,7 +321,7 @@ void counting_sort(const Ty &Input, Ty &Output, BucketTy &Bucket, FuncTy getKey)
         ++Bucket[getKey(x)];
     std::partial_sum(Bucket.begin(), Bucket.end(), Bucket.begin());
     for (auto Iter = Input.rbegin(); Iter != Input.rend(); ++Iter)
-    Output[--Bucket[getKey(*Iter)]] = std::move(*Iter);
+        Output[--Bucket[getKey(*Iter)]] = std::move(*Iter);
 }
 
 void sa_lcp_construction_small(const std::string &text, std::vector<int> &sa, std::vector<int> &lcp) {
@@ -365,4 +366,22 @@ void sa_lcp_construction_small(const std::string &text, std::vector<int> &sa, st
         Bucket.resize(BucketSize);
     }
     lcp = build_lcp_kasai(text, sa);
+
+    // ------------------------------------------------------------------
+    // SA, O(n^2 log n)
+    // const int n = static_cast<int>(text.size());
+    // std::vector<std::pair<std::string_view, int>> suff;
+    // suff.reserve(n);
+
+    // for (int i = 0; i < n; ++i) {
+    //     suff.emplace_back(std::string_view(text.data() + i, n - i), i);
+    // }
+
+    // std::sort(suff.begin(), suff.end(),
+    //           [](const auto& a, const auto& b) { return a.first < b.first; });
+
+    // sa.reserve(n);
+    // for (const auto& p : suff) sa.push_back(p.second);
+
+    // lcp = build_lcp_kasai(text, sa);
 }
