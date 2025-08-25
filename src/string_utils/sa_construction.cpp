@@ -21,6 +21,11 @@
 #include <bits/stdc++.h>
 #include "sa_construction.h"
 #include <divsufsort.h>
+
+extern "C" {
+    #include "libsais.h"   // 若 n 可能 > 2^31-1，改用 libsais64.h，型別也用 int64_t
+}
+
 using namespace std;
 
 // struct SAISCore {
@@ -253,14 +258,33 @@ void sa_lcp_construction(const std::string &text, std::vector<int> &sa, std::vec
 
     // lcp = build_lcp_kasai(text, sa);
 
-    const char *T = text.c_str();
-    int n = strlen(T);
-    int *sa_tmp = (int *)malloc(n * sizeof(int));
-    divsufsort((unsigned char *)T, sa_tmp, n);
+    // ------------------------------------------------------------------
+    // const char *T = text.c_str();
+    // int n = strlen(T);
+    // int *sa_tmp = (int *)malloc(n * sizeof(int));
+    // divsufsort((unsigned char *)T, sa_tmp, n);
+
+    // sa.resize(n);
+    // for (int i = 0; i < n; i++) { sa[i] = (int) sa_tmp[i]; }
+
+    // free(sa_tmp);
+    // lcp = build_lcp_kasai(text, sa);
+
+    // ------------------------------------------------------------------
+    const int32_t n = static_cast<int32_t>(text.size());
+    const uint8_t* T = reinterpret_cast<const uint8_t*>(text.data());
+    std::vector<int32_t> SA(n, 0);
+    libsais(T, SA.data(), n, /*fs=*/0, /*freq=*/nullptr);
+
+    std::vector<int32_t> PLCP(n, 0);
+    libsais_plcp(T, SA.data(), PLCP.data(), n);
+    std::vector<int32_t> LCP(n, 0);
+    libsais_lcp(PLCP.data(), SA.data(), LCP.data(), n);
 
     sa.resize(n);
-    for (int i = 0; i < n; i++) { sa[i] = (int) sa_tmp[i]; }
-
-    free(sa_tmp);
-    lcp = build_lcp_kasai(text, sa);
+    lcp.resize(n);
+    for (int i = 0; i < n; i++) {
+        sa[i] = SA[i];
+        lcp[i] = LCP[i];
+    }
 }
