@@ -160,3 +160,13 @@ TEST(s_parsing_SA, Case8) {
     std::vector<int> i_expected {-1, -1, 0, -1, 0, -1};
     EXPECT_EQ(i_vector, i_expected);
 }
+
+TEST(s_parsing_SA, Case9) {
+    std::string word = "abacbabdbabacbabdb$";
+    std::vector<int> s_vector, i_vector;
+    SA_parsing(word, s_vector, i_vector);
+    std::vector<int> s_expected {-1, 0, 1, 2, 3, 5, 6, 7, 10, 17, 18};
+    EXPECT_EQ(s_vector, s_expected);
+    std::vector<int> i_expected {-1, -1, -1, 0, -1, 1, 1, -1, 4, 2, -1};
+    EXPECT_EQ(i_vector, i_expected);
+}

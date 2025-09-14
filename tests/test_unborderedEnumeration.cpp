@@ -3,6 +3,7 @@
 #include "../src/enumeration.h"
 #include <chrono>
 #include <iostream>
+// #include <set>
 
 // // 紀錄開始時間
 // std::chrono::high_resolution_clock::time_point startTimer() {
@@ -42,6 +43,30 @@ TEST(SingleUnborderedTest, Case1) {
     std::vector<std::string> results;
     improved_method_single_word(word, results);
     std::vector<std::string> expected = { "aab", "baa" };
+    std::sort(expected.begin(), expected.end());
+    std::sort(results.begin(), results.end());
+    EXPECT_EQ(expected, results);
+}
+
+TEST(SingleUnborderedTest, Case2) {
+    std::string word = "aabaabb";
+    std::vector<std::string> results;
+    improved_method_single_word(word, results);
+    // std::vector<std::string> words {word};
+    // naive_method(words, results);
+    std::vector<std::string> expected = { "aabaabb", "bbaabaa" };
+    std::sort(expected.begin(), expected.end());
+    std::sort(results.begin(), results.end());
+    EXPECT_EQ(expected, results);
+}
+
+TEST(SingleUnborderedTest, Case3) {
+    std::string word = "abacbabdb";
+    std::vector<std::string> results;
+    improved_method_single_word(word, results);
+    // std::vector<std::string> words {word};
+    // naive_method(words, results);
+    std::vector<std::string> expected = { "abacbabdb", "abdbabacb", "acbabdbab", "babacbabd", "babdbabac", "bdbabacba", "cbabdbaba", "dbabacbab" };
     std::sort(expected.begin(), expected.end());
     std::sort(results.begin(), results.end());
     EXPECT_EQ(expected, results);
@@ -105,6 +130,14 @@ TEST(UnborderedEnumerationTest, Length9Alphabet4) {
     std::sort(naive.begin(), naive.end());
     std::sort(improved.begin(), improved.end());
     EXPECT_EQ(naive, improved);
+    // std::cout << naive.size() << ", " << improved.size() << "\n";
+    // std::set<std::string> st(naive.begin(), naive.end());
+    // for (auto & s : improved) {
+    //     if (!st.count(s)) {
+    //         std::cout << s << "\n";
+    //         return;
+    //     }
+    // }
 }
 
 TEST(UnborderedEnumerationTest, Length10Alphabet4) {

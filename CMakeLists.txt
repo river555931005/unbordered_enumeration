@@ -39,12 +39,12 @@ add_executable(test_all
   src/run_structure/repetition.cpp
   src/enumeration.cc
   src/string_utils/sa_construction.cpp
-  #tests/test_lyndonEnumeration.cpp
-  #tests/test_KMP_unbordered.cpp
-  #tests/test_KMP_LP.cpp
-  #tests/test_s_parsing.cpp
-  #tests/test_repetition.cpp
-  #tests/test_unborderedEnumeration.cpp
+  tests/test_lyndonEnumeration.cpp
+  tests/test_KMP_unbordered.cpp
+  tests/test_KMP_LP.cpp
+  tests/test_s_parsing.cpp
+  tests/test_repetition.cpp
+  tests/test_unborderedEnumeration.cpp
   tests/test_SA_LCP.cpp
 )
 

@@ -73,6 +73,15 @@ TEST(KMP_LP_text, Case5) {
     EXPECT_EQ(LP, expected);
 }
 
+TEST(KMP_LP_text, Case6) {    
+    std::string left = "abacbabdbab", right = "acbabdb", concate = left + right;
+    std::vector<int> LP;
+    LP.resize(left.size());
+    KMP_LP_text(LP, right, concate);
+    std::vector<int> expected{1, 0, 7, 0, 0, 1, 0, 0, 0, 1, 0 };
+    EXPECT_EQ(LP, expected);
+}
+
 TEST(KMP_LS_text, Case1) {
     std::string left = "b", right = "aa", concate = left + right;
     std::vector<int> LS;
