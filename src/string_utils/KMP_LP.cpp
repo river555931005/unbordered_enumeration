@@ -51,7 +51,8 @@ void KMP_LP_text(std::vector<int> &LP, const std::string &pattern, const std::st
 
         for (int i = 2; i < n; i++) {
             len = k + LP[k] - i; // [i, k+LP[k]-1]
-            if (LP_pattern[i-k] < len) {
+            if (i-k < LP_pattern.size() && LP_pattern[i-k] < len) {
+                // std::cout << i << ",a" << "\n";
                 LP[i] = LP_pattern[i-k];
             } else {
                 if (i >= k + LP[k] - 1) { j = 0; }
@@ -112,7 +113,7 @@ void KMP_LS_text(std::vector<int> &LS, const std::string &pattern, const std::st
 
         for (int i = n-3; i >= 0; i--) {
             len = i - k + LS[k]; // [k-LS[k]+1, i]
-            if (LS_pattern[i+m-k-1] < len) { // i+(m-1-k)
+            if (i+m-k-1 < LS_pattern.size() && LS_pattern[i+m-k-1] < len) { // i+(m-1-k)
                 LS[i] = LS_pattern[i+m-k-1];
             } else {
                 if (i <= k - LS[k] + 1) { j = 0; }
