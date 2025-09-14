@@ -9,3 +9,5 @@ void naive_method(std::vector<std::string> &LyndonWords, std::vector<std::string
 void improved_method(std::vector<std::string> &LyndonWords, std::vector<std::string> &results);
 
 void improved_method_single_word(const std::string &word, std::vector<std::string> &results);
+
+void nielsen_method(int length, int alphabetSize, std::vector<std::string> &LyndonWords);

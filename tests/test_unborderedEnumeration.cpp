@@ -73,63 +73,87 @@ TEST(SingleUnborderedTest, Case3) {
 }
 
 TEST(UnborderedEnumerationTest, Length2Alphabet4) {
-    std::vector<std::string> words, naive, improved;
-    enumerateLyndonWords(2, 4, words);
+    int length = 2, alphabetSize = 4;
+    std::vector<std::string> words, naive, improved, nielsen;
+    nielsen_method(length, alphabetSize, nielsen);
+    enumerateLyndonWords(length, alphabetSize, words);
     naive_method(words, naive);
     improved_method(words, improved);
     std::sort(naive.begin(), naive.end());
     std::sort(improved.begin(), improved.end());
+    std::sort(nielsen.begin(), nielsen.end());
     EXPECT_EQ(naive, improved);
+    EXPECT_EQ(nielsen, improved);
 }
 
 TEST(UnborderedEnumerationTest, Length3Alphabet4) {
-    std::vector<std::string> words, naive, improved;
-    enumerateLyndonWords(3, 4, words);
+    int length = 3, alphabetSize = 4;
+    std::vector<std::string> words, naive, improved, nielsen;
+    nielsen_method(length, alphabetSize, nielsen);
+    enumerateLyndonWords(length, alphabetSize, words);
     naive_method(words, naive);
     improved_method(words, improved);
     std::sort(naive.begin(), naive.end());
     std::sort(improved.begin(), improved.end());
+    std::sort(nielsen.begin(), nielsen.end());
     EXPECT_EQ(naive, improved);
+    EXPECT_EQ(nielsen, improved);
 }
 
 TEST(UnborderedEnumerationTest, Length4Alphabet4) {
-    std::vector<std::string> words, naive, improved;
-    enumerateLyndonWords(4, 4, words);
+    int length = 4, alphabetSize = 4;
+    std::vector<std::string> words, naive, improved, nielsen;
+    nielsen_method(length, alphabetSize, nielsen);
+    enumerateLyndonWords(length, alphabetSize, words);
     naive_method(words, naive);
     improved_method(words, improved);
     std::sort(naive.begin(), naive.end());
     std::sort(improved.begin(), improved.end());
+    std::sort(nielsen.begin(), nielsen.end());
     EXPECT_EQ(naive, improved);
+    EXPECT_EQ(nielsen, improved);
 }
 
 TEST(UnborderedEnumerationTest, Length7Alphabet4) {
-    std::vector<std::string> words, naive, improved;
-    enumerateLyndonWords(7, 4, words);
+    int length = 7, alphabetSize = 4;
+    std::vector<std::string> words, naive, improved, nielsen;
+    nielsen_method(length, alphabetSize, nielsen);
+    enumerateLyndonWords(length, alphabetSize, words);
     naive_method(words, naive);
     improved_method(words, improved);
     std::sort(naive.begin(), naive.end());
     std::sort(improved.begin(), improved.end());
+    std::sort(nielsen.begin(), nielsen.end());
     EXPECT_EQ(naive, improved);
+    EXPECT_EQ(nielsen, improved);
 }
 
 TEST(UnborderedEnumerationTest, Length8Alphabet4) {
-    std::vector<std::string> words, naive, improved;
-    enumerateLyndonWords(8, 4, words);
+    int length = 8, alphabetSize = 4;
+    std::vector<std::string> words, naive, improved, nielsen;
+    nielsen_method(length, alphabetSize, nielsen);
+    enumerateLyndonWords(length, alphabetSize, words);
     naive_method(words, naive);
     improved_method(words, improved);
     std::sort(naive.begin(), naive.end());
     std::sort(improved.begin(), improved.end());
+    std::sort(nielsen.begin(), nielsen.end());
     EXPECT_EQ(naive, improved);
+    EXPECT_EQ(nielsen, improved);
 }
 
 TEST(UnborderedEnumerationTest, Length9Alphabet4) {
-    std::vector<std::string> words, naive, improved;
-    enumerateLyndonWords(9, 4, words);
+    int length = 9, alphabetSize = 4;
+    std::vector<std::string> words, naive, improved, nielsen;
+    nielsen_method(length, alphabetSize, nielsen);
+    enumerateLyndonWords(length, alphabetSize, words);
     naive_method(words, naive);
     improved_method(words, improved);
     std::sort(naive.begin(), naive.end());
     std::sort(improved.begin(), improved.end());
+    std::sort(nielsen.begin(), nielsen.end());
     EXPECT_EQ(naive, improved);
+    EXPECT_EQ(nielsen, improved);
     // std::cout << naive.size() << ", " << improved.size() << "\n";
     // std::set<std::string> st(naive.begin(), naive.end());
     // for (auto & s : improved) {
@@ -141,11 +165,15 @@ TEST(UnborderedEnumerationTest, Length9Alphabet4) {
 }
 
 TEST(UnborderedEnumerationTest, Length10Alphabet4) {
-    std::vector<std::string> words, naive, improved;
-    enumerateLyndonWords(10, 4, words);
+    int length = 10, alphabetSize = 4;
+    std::vector<std::string> words, naive, improved, nielsen;
+    nielsen_method(length, alphabetSize, nielsen);
+    enumerateLyndonWords(length, alphabetSize, words);
     naive_method(words, naive);
     improved_method(words, improved);
     std::sort(naive.begin(), naive.end());
     std::sort(improved.begin(), improved.end());
+    std::sort(nielsen.begin(), nielsen.end());
     EXPECT_EQ(naive, improved);
+    EXPECT_EQ(nielsen, improved);
 }

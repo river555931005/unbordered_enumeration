@@ -19,7 +19,7 @@ long long stopTimer(std::chrono::high_resolution_clock::time_point start) {
 void loop_test(int alphabet_size_l, int alphabet_size_u, int len_l, int len_u) {
     for (int alphabet_size = alphabet_size_l; alphabet_size <= alphabet_size_u; alphabet_size++) {
         for (int len = len_l; len <= len_u; len++) {
-            std::vector<std::string> words, naive, improved;
+            std::vector<std::string> words, naive, improved, nielsen;
             enumerateLyndonWords(len, alphabet_size, words);
             auto t1 = startTimer();
             naive_method(words, naive);
@@ -27,10 +27,13 @@ void loop_test(int alphabet_size_l, int alphabet_size_u, int len_l, int len_u) {
             auto t2 = startTimer();
             improved_method(words, improved);
             long long improve_time = stopTimer(t2);
+            auto t3 = startTimer();
+            nielsen_method(len, alphabet_size, nielsen);
+            long long nielsen_time = stopTimer(t3);
             std::cout << "L" << len << "A" << alphabet_size;
-            std::cout << "[naive, improve](ms): " << naive_time << ", " << improve_time << "\n";
-            std::sort(naive.begin(), naive.end());
-            std::sort(improved.begin(), improved.end());
+            std::cout << "[KMP, improve, nielsen](ms): " << naive_time << ", " << improve_time << ", " << nielsen_time << "\n";
+            // std::sort(naive.begin(), naive.end());
+            // std::sort(improved.begin(), improved.end());
         }
     }
 }

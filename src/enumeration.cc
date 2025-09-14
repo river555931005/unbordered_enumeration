@@ -53,3 +53,55 @@ void improved_method_single_word(const std::string &word, std::vector<std::strin
         }
     }
 }
+
+void nielsen_method(int length, int alphabetSize, std::vector<std::string> &LyndonWords) {
+    std::string alphabets = "abcdefghijklmnopqrstuvwxyz";
+    
+    if (length == 1) {
+        for (int i = 0; i < alphabetSize; i++) { LyndonWords.push_back(std::string(1, alphabets[i])); }
+    } else {
+        for (int i = 0; i < alphabetSize; i++) {
+            for (int j = 0; j < alphabetSize; j++) {
+                if (i != j) {
+                    LyndonWords.push_back(std::string(1, alphabets[i]) + std::string(1, alphabets[j]));
+                }
+            }
+        }
+
+        int p1 = 0, p2 = LyndonWords.size(), last; // [p1, p2-1]: last even range
+        int curLen = 3;
+        while (curLen <= length) {
+            // std::cout << curLen << "\n";
+            last = LyndonWords.size();
+            if (curLen % 2) {
+                for (int i = p1; i < p2; i++) {
+                    for (int j = 0; j < alphabetSize; j++) {
+                        LyndonWords.push_back(LyndonWords[i].substr(0, (curLen-1)/2) + alphabets[j] + LyndonWords[i].substr((curLen-1)/2, (curLen-1)/2));
+                        // std::cout << LyndonWords[i] << "\n";
+                    }
+                }
+            } else {
+                int p3 = LyndonWords.size();
+                for (int i = p1; i < p2; i++) {
+                    for (int j = 0; j < alphabetSize; j++) {
+                        for (int k = 0; k < alphabetSize; k++) {
+                            if (alphabets[j] != LyndonWords[i][curLen-3] ||
+                                alphabets[k] != LyndonWords[i][0] ||
+                                LyndonWords[i].substr(1, ((curLen-2)/2)-1) != LyndonWords[i].substr((curLen-2)/2, (curLen-2)/2-1)
+                            ) {
+                                LyndonWords.push_back(LyndonWords[i].substr(0, (curLen-2)/2) + alphabets[j] + alphabets[k] + LyndonWords[i].substr((curLen-2)/2, (curLen-2)/2));
+                                // std::cout << LyndonWords.back() << "\n";
+                            }
+                        }
+                    }
+                }
+                p1 = p3;
+                p2 = LyndonWords.size();
+            }
+            curLen++;
+        }
+        if (length > 2) {
+            LyndonWords.erase(LyndonWords.begin(), LyndonWords.begin() + last);
+        }
+    }
+}
