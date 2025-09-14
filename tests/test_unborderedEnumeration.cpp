@@ -57,7 +57,7 @@ TEST(UnborderedEnumerationTest, Length2Alphabet4) {
     EXPECT_EQ(naive, improved);
 }
 
-TEST(BorderedEnumerationTest, Length3Alphabet4) {
+TEST(UnborderedEnumerationTest, Length3Alphabet4) {
     std::vector<std::string> words, naive, improved;
     enumerateLyndonWords(3, 4, words);
     naive_method(words, naive);
@@ -67,7 +67,7 @@ TEST(BorderedEnumerationTest, Length3Alphabet4) {
     EXPECT_EQ(naive, improved);
 }
 
-TEST(BorderedEnumerationTest, Length4Alphabet4) {
+TEST(UnborderedEnumerationTest, Length4Alphabet4) {
     std::vector<std::string> words, naive, improved;
     enumerateLyndonWords(4, 4, words);
     naive_method(words, naive);
@@ -77,7 +77,7 @@ TEST(BorderedEnumerationTest, Length4Alphabet4) {
     EXPECT_EQ(naive, improved);
 }
 
-TEST(BorderedEnumerationTest, Length7Alphabet4) {
+TEST(UnborderedEnumerationTest, Length7Alphabet4) {
     std::vector<std::string> words, naive, improved;
     enumerateLyndonWords(7, 4, words);
     naive_method(words, naive);
@@ -87,7 +87,7 @@ TEST(BorderedEnumerationTest, Length7Alphabet4) {
     EXPECT_EQ(naive, improved);
 }
 
-TEST(BorderedEnumerationTest, Length8Alphabet4) {
+TEST(UnborderedEnumerationTest, Length8Alphabet4) {
     std::vector<std::string> words, naive, improved;
     enumerateLyndonWords(8, 4, words);
     naive_method(words, naive);
@@ -97,7 +97,7 @@ TEST(BorderedEnumerationTest, Length8Alphabet4) {
     EXPECT_EQ(naive, improved);
 }
 
-TEST(BorderedEnumerationTest, Length9Alphabet4) {
+TEST(UnborderedEnumerationTest, Length9Alphabet4) {
     std::vector<std::string> words, naive, improved;
     enumerateLyndonWords(9, 4, words);
     naive_method(words, naive);
@@ -107,7 +107,7 @@ TEST(BorderedEnumerationTest, Length9Alphabet4) {
     EXPECT_EQ(naive, improved);
 }
 
-TEST(BorderedEnumerationTest, Length10Alphabet4) {
+TEST(UnborderedEnumerationTest, Length10Alphabet4) {
     std::vector<std::string> words, naive, improved;
     enumerateLyndonWords(10, 4, words);
     naive_method(words, naive);
