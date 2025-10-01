@@ -52,6 +52,9 @@ void singleWord(const std::string &text) {
     // std::cout << "[naive, improve](size): " << naive.size() << ", " << improved.size() << "\n";
     std::sort(naive.begin(), naive.end());
     std::sort(improved.begin(), improved.end());
+    for (auto s : improved) {
+        std::cout << s << "\n";
+    }
 }
 
 void randomSingleWord(int alphabet_size_l, int alphabet_size_u, int len_l, int len_u, int repeat, int gap = 1) {
