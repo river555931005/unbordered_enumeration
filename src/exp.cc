@@ -153,7 +153,7 @@ void unbordered_conjugates_eval(const std::string &text) {
     }
 }
 
-void border_correlation_function_build_eval(int alphabet_size, int len, int repeat, int len_gap = 1) {
+void border_correlation_function_build_eval(int alphabet_size, int len, int repeat) {
     std::srand(26);
     std::string letters = "abcdefghijklmnopqrstuvwxyz";
 
@@ -234,7 +234,7 @@ int main(int argc, char** argv) {
     if (argc > 1 && std::stoi(argv[1]) == 0) {
         enumeration_eval(std::stoi(argv[2]), std::stoi(argv[3]));
     } else if (argc > 1 && std::stoi(argv[1]) == 1) { 
-        border_correlation_function_build_eval(std::stoi(argv[2]), std::stoi(argv[3]), std::stoi(argv[4]), std::stoi(argv[5]));
+        border_correlation_function_build_eval(std::stoi(argv[2]), std::stoi(argv[3]), std::stoi(argv[4]));
     } else if (argc > 1 && std::stoi(argv[1]) == 2) { 
         // singleWord("qmcxvzpcjdrpimgsgyuvacvwmoprkrnsgvjoghuhekqouxisza");
         unbordered_conjugates_eval(argv[2]);
