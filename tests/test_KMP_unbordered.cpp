@@ -4,7 +4,7 @@
 TEST(KMP_unbordered_test, Case1) {
     std::string word = "a";
     bool result = KMP_is_unbordered(word);
-    bool expected = false;
+    bool expected = true;
     EXPECT_EQ(result, expected);
 }
 

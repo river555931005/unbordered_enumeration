@@ -10,5 +10,5 @@ bool KMP_is_unbordered(const std::string &word) {
         FF.push_back(j);
     }
 
-    return (n > 1) && (FF.back() == 0);
+    return FF.back() == 0;
 }

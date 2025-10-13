@@ -1,7 +1,8 @@
 #include "enumeration.h"
 #include <iostream>
+#include <cmath>
 
-void naive_method(std::vector<std::string> &LyndonWords, std::vector<std::string> &results) {
+void KMP_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::string> &results) {
     for (const auto &word : LyndonWords) {
         int n = word.size();
         for (int i = 0; i < n; i++) {
@@ -13,13 +14,14 @@ void naive_method(std::vector<std::string> &LyndonWords, std::vector<std::string
     }
 }
 
-void improved_method(std::vector<std::string> &LyndonWords, std::vector<std::string> &results) {
+void implicit_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::string> &results, std::vector<std::vector<bool>> &indicators) {
     for (const auto &word : LyndonWords) {
-        improved_method_single_word(word, results);
+        implicit_enumeration_single_word(word, results, indicators);
     }
 }
 
-void improved_method_single_word(const std::string &word, std::vector<std::string> &results) {
+// indicators = 0 -- border; 1 -- unbordered
+void implicit_enumeration_single_word(const std::string &word, std::vector<std::string> &results, std::vector<std::vector<bool>> &indicators) {
     std::string concated = word + word + '$';
     int m = word.size(), n = concated.size();
 
@@ -38,28 +40,27 @@ void improved_method_single_word(const std::string &word, std::vector<std::strin
             cnts[w_e+1]--;
         }
     }
+    
+    results.push_back(word);
 
-    // for (auto i : cnts) std::cout << i << " ";
-    // std::cout << "\n";
-
+    std::vector<bool> indicator(m, 0); // 0: bordered; 1: unbordered
     for (int i = m/2, cnt = 0, end = 3*m/2; i < end; i++) {
         cnt += cnts[i];
         if (cnt == 0) {
-            if (i >= m) {
-                results.push_back(concated.substr(i, 2*m-i) + word.substr(0, i-m));
-            } else {
-                results.push_back(concated.substr(i, m));
-            }
+            indicator[i%m] = 1;
         }
     }
+
+    indicators.push_back(indicator);
 }
 
-void nielsen_method(int length, int alphabetSize, std::vector<std::string> &LyndonWords) {
+void nielsen_enumeration(int length, int alphabetSize, std::vector<std::string> &LyndonWords) {
     std::string alphabets = "abcdefghijklmnopqrstuvwxyz";
     
     if (length == 1) {
         for (int i = 0; i < alphabetSize; i++) { LyndonWords.push_back(std::string(1, alphabets[i])); }
     } else {
+        for (int i = 0; i < alphabetSize; i++) { LyndonWords.push_back(std::string(1, alphabets[i])); }
         for (int i = 0; i < alphabetSize; i++) {
             for (int j = 0; j < alphabetSize; j++) {
                 if (i != j) {
@@ -68,7 +69,7 @@ void nielsen_method(int length, int alphabetSize, std::vector<std::string> &Lynd
             }
         }
 
-        int p1 = 0, p2 = LyndonWords.size(), last; // [p1, p2-1]: last even range
+        int p1 = alphabetSize, p2 = LyndonWords.size(), last; // [p1, p2-1]: last even range
         int curLen = 3;
         while (curLen <= length) {
             // std::cout << curLen << "\n";
@@ -101,7 +102,46 @@ void nielsen_method(int length, int alphabetSize, std::vector<std::string> &Lynd
             curLen++;
         }
         if (length > 2) {
-            LyndonWords.erase(LyndonWords.begin(), LyndonWords.begin() + last);
+            // LyndonWords.erase(LyndonWords.begin(), LyndonWords.begin() + last);
         }
     }
+}
+
+bool enumerateLyndonWords(int length, int alphabetSize, std::vector<std::string> &LyndonWords, bool include_shorter_length, int maxCnt) {
+    std::string alphabets = "abcdefghijklmnopqrstuvwxyz";
+    
+    // To store the indices of the characters
+    std::vector<int> w = {-1};
+
+    while (w.size() > 0 && (maxCnt == 0 || LyndonWords.size() < maxCnt)) {
+        int m = w.size();
+        w.back() += 1;
+        std::string word = "";
+
+        if (!include_shorter_length) {
+            if (m == length) {
+                for (auto i : w) {
+                    word += alphabets[i];
+                }
+            }
+        } else {
+            for (auto i : w) {
+                word += alphabets[i];
+            }
+        }
+        
+        if (!word.empty()) {
+            LyndonWords.push_back(word);
+        }
+
+        while (w.size() < length) {
+            w.push_back(w[w.size() - m]);
+        }
+
+        while (w.size() && (w.back() == alphabetSize - 1)) {
+            w.pop_back();
+        }
+    }
+
+    return LyndonWords.size() == maxCnt;
 }
