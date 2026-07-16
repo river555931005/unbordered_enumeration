@@ -1,6 +1,46 @@
 #include "enumeration.h"
+#include <cstdint>
 #include <iostream>
 #include <cmath>
+
+namespace {
+
+uint64_t packed_indicator(const std::string &word) {
+    const int m = static_cast<int>(word.size());
+    if (m > 64) {
+        return 0;
+    }
+
+    std::string concated = word + word + '$';
+    const int n = static_cast<int>(concated.size());
+    std::vector<std::tuple<int, int, int>> runs;
+    find_all_repetition(concated, runs);
+
+    std::vector<int> cnts(n, 0);
+    for (const auto &r : runs) {
+        const int s = std::get<0>(r);
+        const int e = std::get<1>(r);
+        const int p = std::get<2>(r);
+        if (p <= m / 2 && s + p <= e - p + 1 && s + p < 3 * m / 2
+            && e - p + 1 >= m / 2) {
+            int w_s = std::max(s + p, m / 2);
+            int w_e = std::min(e - p + 1, 3 * m / 2 - 1);
+            ++cnts[w_s];
+            --cnts[w_e + 1];
+        }
+    }
+
+    uint64_t indicator = 0;
+    for (int i = m / 2, cnt = 0, end = 3 * m / 2; i < end; ++i) {
+        cnt += cnts[i];
+        if (cnt == 0) {
+            indicator |= uint64_t{1} << (i % m);
+        }
+    }
+    return indicator;
+}
+
+} // namespace
 
 void KMP_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::string> &results) {
     for (const auto &word : LyndonWords) {
@@ -17,6 +57,15 @@ void KMP_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::str
 void implicit_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::string> &results, std::vector<std::vector<bool>> &indicators) {
     for (const auto &word : LyndonWords) {
         implicit_enumeration_single_word(word, results, indicators);
+    }
+}
+
+void implicit_enumeration_packed(const std::vector<std::string> &LyndonWords,
+                                 std::vector<uint64_t> &indicators) {
+    indicators.clear();
+    indicators.reserve(LyndonWords.size());
+    for (const auto &word : LyndonWords) {
+        indicators.push_back(packed_indicator(word));
     }
 }
 
