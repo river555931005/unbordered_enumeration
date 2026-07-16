@@ -34,7 +34,8 @@ void KMP_LP_pattern(std::vector<int> &LP, const std::string &pattern) {
 void KMP_LP_text(std::vector<int> &LP, const std::string &pattern, const std::string &text) {
     int m = pattern.size(), n = LP.size(), l = text.size(), j = 0;
     
-    std::vector<int> LP_pattern(m, 0);
+    thread_local std::vector<int> LP_pattern;
+    LP_pattern.assign(m, 0);
     KMP_LP_pattern(LP_pattern, pattern);
     
     // necessary because k start at 1
@@ -97,7 +98,8 @@ void KMP_LS_pattern(std::vector<int> &LS, const std::string &pattern) {
 void KMP_LS_text(std::vector<int> &LS, const std::string &pattern, const std::string &text) {
     int m = pattern.size(), n = LS.size(), l = text.size(), j = 0;
 
-    std::vector<int> LS_pattern(m, 0);
+    thread_local std::vector<int> LS_pattern;
+    LS_pattern.assign(m, 0);
     KMP_LS_pattern(LS_pattern, pattern);
     
     // necessary because k start at n-2

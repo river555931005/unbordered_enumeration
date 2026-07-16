@@ -1,6 +1,6 @@
 #include "suffix_tree.h"
 #include "sa_construction.h"
-#include <stack>
+#include <vector>
 // #include <iostream>
 
 struct Node {
@@ -180,35 +180,37 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector, std::vector
 }
 
 void SA_parsing(const std::string &text, std::vector<int> &s_vector, std::vector<int> &i_vector) {
-    std::vector<int> sa, lcp;
+    thread_local std::vector<int> sa, lcp, pos, len, stack;
     int n = text.size(); // text = {input text} * 2 + '$'
     sa_lcp_construction(text, sa, lcp);
 
     int i = 1;
-    std::vector<int> pos(n, 0), len(n, 0);
-    std::stack<int> stk;
-    stk.push(0);
+    pos.assign(n, 0);
+    len.assign(n, 0);
+    stack.clear();
+    stack.reserve(n);
+    stack.push_back(0);
     while (i < n) {
-        while (i < n && lcp[i] >= lcp[stk.top()]) {
-            stk.push(i++);
+        while (i < n && lcp[i] >= lcp[stack.back()]) {
+            stack.push_back(i++);
         }
-        int i1 = stk.top(), p1 = sa[i1], l1 = lcp[i1]; stk.pop();
+        int i1 = stack.back(), p1 = sa[i1], l1 = lcp[i1]; stack.pop_back();
         do {
-            int i2 = stk.top(), p2 = sa[i2], l2 = lcp[i2]; stk.pop();
+            int i2 = stack.back(), p2 = sa[i2], l2 = lcp[i2]; stack.pop_back();
             if (p1 > p2) { std::swap(p1, p2); std::swap(i1, i2); }
 
             pos[p2] = p1;
             len[p2] = l1;
 
             l1 = l2;
-        } while (!stk.empty() && i < n && lcp[stk.top()] > lcp[i]);
+        } while (!stack.empty() && i < n && lcp[stack.back()] > lcp[i]);
         sa[i1] = p1;
         lcp[i1] = l1;
-        stk.push(i1);
+        stack.push_back(i1);
     }
-    int p1 = sa[stk.top()], l1 = lcp[stk.top()]; stk.pop();
-    while (!stk.empty()) {
-        int p2 = sa[stk.top()], l2 = lcp[stk.top()]; stk.pop();
+    int p1 = sa[stack.back()], l1 = lcp[stack.back()]; stack.pop_back();
+    while (!stack.empty()) {
+        int p2 = sa[stack.back()], l2 = lcp[stack.back()]; stack.pop_back();
         if (p1 < p2) {
             pos[p2] = p1;
             len[p2] = l1;

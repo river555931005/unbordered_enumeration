@@ -22,13 +22,18 @@ void implicit_enumeration(std::vector<std::string> &LyndonWords, std::vector<std
 
 // indicators = 0 -- border; 1 -- unbordered
 void implicit_enumeration_single_word(const std::string &word, std::vector<std::string> &results, std::vector<std::vector<bool>> &indicators) {
-    std::string concated = word + word + '$';
+    thread_local std::string concated;
+    concated.clear();
+    concated.reserve(word.size() * 2 + 1);
+    concated.append(word).append(word).push_back('$');
     int m = word.size(), n = concated.size();
 
-    std::vector<std::tuple<int, int, int>> runs;
+    thread_local std::vector<std::tuple<int, int, int>> runs;
+    runs.clear();
     find_all_repetition(concated, runs);
 
-    std::vector<int> cnts(n, 0); // [start, end)
+    thread_local std::vector<int> cnts;
+    cnts.assign(n, 0); // [start, end)
     for (const auto & r : runs) {
         int s = std::get<0>(r), e = std::get<1>(r), p = std::get<2>(r);
         // std::cout << s << ", " << e << ", " << p << "\n";

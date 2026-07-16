@@ -5,8 +5,13 @@
 // for the concatenation of two strings tu, offset = |t|
 void find_right_repetition(const int offset, const std::string &left, const std::string &right, std::vector<std::tuple<int, int, int>> &results) {
     int n = right.size();
-    std::string concate = left+right;
-    std::vector<int> LP(n, 0), LS(n, 0);
+    thread_local std::string concate;
+    thread_local std::vector<int> LP, LS;
+    concate.clear();
+    concate.reserve(left.size() + right.size());
+    concate.append(left).append(right);
+    LP.assign(n, 0);
+    LS.assign(n, 0);
     KMP_LP_pattern(LP, right);
     KMP_LS_text(LS, left, concate);
 
@@ -22,8 +27,13 @@ void find_right_repetition(const int offset, const std::string &left, const std:
 
 void find_left_repetition(const int offset, const std::string &left, const std::string &right, std::vector<std::tuple<int, int, int>> &results) {
     int n = left.size();
-    std::string concate = left+right;
-    std::vector<int> LP(n, 0), LS(n, 0);
+    thread_local std::string concate;
+    thread_local std::vector<int> LP, LS;
+    concate.clear();
+    concate.reserve(left.size() + right.size());
+    concate.append(left).append(right);
+    LP.assign(n, 0);
+    LS.assign(n, 0);
     KMP_LP_text(LP, right, concate);
     KMP_LS_pattern(LS, left);
 
@@ -39,7 +49,7 @@ void find_left_repetition(const int offset, const std::string &left, const std::
 
 // text.back() is the unique symbol, '$'
 void find_all_repetition(const std::string text, std::vector<std::tuple<int, int, int>> &results) {
-    std::vector<int> s_vector, i_vector;
+    thread_local std::vector<int> s_vector, i_vector;
     // ST_parsing(text, s_vector, i_vector);
     SA_parsing(text, s_vector, i_vector);
 
@@ -60,7 +70,11 @@ void find_all_repetition(const std::string text, std::vector<std::tuple<int, int
         find_right_repetition(s_vector[i-1]+1, left, right, results);
     }
 
-    std::vector<std::vector<std::tuple<int, int, int>>> tmp_results(text.size());
+    thread_local std::vector<std::vector<std::tuple<int, int, int>>> tmp_results;
+    tmp_results.resize(text.size());
+    for (auto &bucket : tmp_results) {
+        bucket.clear();
+    }
     for (auto r : results) {
         tmp_results[std::get<0>(r)].push_back(r);
     }

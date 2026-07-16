@@ -6,6 +6,7 @@
 #include <vector>
 #include "sa_construction.h"
 #include <string_view>
+#include <type_traits>
 
 extern "C" {
     #include "libsais.h"
@@ -30,22 +31,18 @@ std::vector<int> build_lcp_kasai(const std::string &s, const std::vector<int> &s
 }
 
 void sa_lcp_construction(const std::string &text, std::vector<int> &sa, std::vector<int> &lcp){
+    static_assert(std::is_same<int, int32_t>::value,
+                  "libsais output must match the public SA element type");
     const int32_t n = static_cast<int32_t>(text.size());
     const uint8_t* T = reinterpret_cast<const uint8_t*>(text.data());
-    std::vector<int32_t> SA(n, 0);
-    libsais(T, SA.data(), n, 0, nullptr);
-
-    std::vector<int32_t> PLCP(n, 0);
-    libsais_plcp(T, SA.data(), PLCP.data(), n);
-    std::vector<int32_t> LCP(n, 0);
-    libsais_lcp(PLCP.data(), SA.data(), LCP.data(), n);
-
     sa.resize(n);
     lcp.resize(n);
-    for (int i = 0; i < n; i++) {
-        sa[i] = SA[i];
-        lcp[i] = LCP[i];
-    }
+    thread_local std::vector<int32_t> plcp;
+    plcp.resize(n);
+
+    libsais(T, sa.data(), n, 0, nullptr);
+    libsais_plcp(T, sa.data(), plcp.data(), n);
+    libsais_lcp(plcp.data(), sa.data(), lcp.data(), n);
 }
 
 template<class Ty>
