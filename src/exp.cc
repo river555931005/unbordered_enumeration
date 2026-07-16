@@ -1,9 +1,9 @@
-#include <gtest/gtest.h>
 #include <algorithm>
 #include "../src/enumeration.h"
 #include <chrono>
 #include <iostream>
 #include <fstream>
+#include <sstream>
 
 // record the start time
 std::chrono::high_resolution_clock::time_point startTimer() {

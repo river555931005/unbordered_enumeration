@@ -1,6 +1,10 @@
-#include <bits/stdc++.h>
+#include <algorithm>
+#include <cstdint>
+#include <numeric>
+#include <string>
+#include <utility>
+#include <vector>
 #include "sa_construction.h"
-#include <divsufsort.h>
 #include <string_view>
 
 extern "C" {
