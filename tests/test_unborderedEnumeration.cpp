@@ -67,6 +67,24 @@ TEST(SingleUnborderedTest, Case3) {
     EXPECT_EQ(expected, explicit_);
 }
 
+TEST(PackedUnborderedTest, BinaryThroughLength18MatchesKMP) {
+    std::vector<std::string> words;
+    std::vector<uint64_t> indicators;
+    enumerateLyndonWords(18, 2, words, true);
+    implicit_enumeration_packed(words, indicators);
+
+    ASSERT_EQ(words.size(), indicators.size());
+    for (size_t i = 0; i < words.size(); ++i) {
+        const std::string &word = words[i];
+        for (size_t rotation = 0; rotation < word.size(); ++rotation) {
+            const std::string shifted = word.substr(rotation)
+                                      + word.substr(0, rotation);
+            EXPECT_EQ(KMP_is_unbordered(shifted),
+                      static_cast<bool>((indicators[i] >> rotation) & 1U));
+        }
+    }
+}
+
 TEST(UnborderedEnumerationTest, Length2Alphabet4) {
     int length = 2, alphabetSize = 4;
     std::vector<std::string> words, KMP, implicit_, explicit_, nielsen;

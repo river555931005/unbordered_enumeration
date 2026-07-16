@@ -22,25 +22,22 @@ uint64_t rotate_left(uint64_t value, int shift, int width, uint64_t mask) {
     return ((value << shift) | (value >> (width - shift))) & mask;
 }
 
-std::vector<bool> bit_parallel_indicator(const std::string &word) {
+uint64_t bit_parallel_indicator(const std::string &word) {
     const int n = static_cast<int>(word.size());
-    std::vector<bool> indicator(n, true);
-    if (n <= 1) {
-        return indicator;
+    if (n == 0) {
+        return 0;
+    }
+    if (n == 1) {
+        return 1;
     }
 
     const uint64_t full_mask = (uint64_t{1} << n) - 1;
-    std::array<uint64_t, 8> bit_planes{};
     std::array<unsigned char, kBitParallelMaxLength> symbols{};
     std::array<uint64_t, kBitParallelMaxLength> symbol_masks{};
     int distinct = 0;
 
     for (int i = 0; i < n; ++i) {
         const unsigned char c = static_cast<unsigned char>(word[i]);
-        for (int bit = 0; bit < 8; ++bit) {
-            bit_planes[bit] |= static_cast<uint64_t>((c >> bit) & 1U) << i;
-        }
-
         int rank = 0;
         while (rank < distinct && symbols[rank] != c) {
             ++rank;
@@ -51,10 +48,26 @@ std::vector<bool> bit_parallel_indicator(const std::string &word) {
         symbol_masks[rank] |= uint64_t{1} << i;
     }
 
+    std::array<uint64_t, 8> bit_planes{};
+    if (distinct > 8) {
+        for (int i = 0; i < n; ++i) {
+            const unsigned char c = static_cast<unsigned char>(word[i]);
+            for (int bit = 0; bit < 8; ++bit) {
+                bit_planes[bit] |= static_cast<uint64_t>((c >> bit) & 1U) << i;
+            }
+        }
+    }
+
     uint64_t bordered = 0;
     for (int border_length = 1; border_length <= n / 2; ++border_length) {
         uint64_t equal = 0;
-        if (distinct <= 8) {
+        if (distinct == 1) {
+            equal = full_mask;
+        } else if (distinct == 2) {
+            const uint64_t plane = symbol_masks[0];
+            equal = ~(plane ^ rotate_right(plane, border_length, n, full_mask))
+                  & full_mask;
+        } else if (distinct <= 8) {
             for (int rank = 0; rank < distinct; ++rank) {
                 equal |= symbol_masks[rank]
                       & rotate_right(symbol_masks[rank], border_length, n, full_mask);
@@ -74,10 +87,7 @@ std::vector<bool> bit_parallel_indicator(const std::string &word) {
         bordered |= rotate_left(square_starts, border_length, n, full_mask);
     }
 
-    for (int rotation = 0; rotation < n; ++rotation) {
-        indicator[rotation] = ((bordered >> rotation) & 1U) == 0;
-    }
-    return indicator;
+    return (~bordered) & full_mask;
 }
 
 } // namespace
@@ -95,8 +105,32 @@ void KMP_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::str
 }
 
 void implicit_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::string> &results, std::vector<std::vector<bool>> &indicators) {
+    results.reserve(results.size() + LyndonWords.size());
+    indicators.reserve(indicators.size() + LyndonWords.size());
     for (const auto &word : LyndonWords) {
         implicit_enumeration_single_word(word, results, indicators);
+    }
+}
+
+void implicit_enumeration_packed(const std::vector<std::string> &LyndonWords,
+                                 std::vector<uint64_t> &indicators) {
+    indicators.clear();
+    indicators.reserve(LyndonWords.size());
+    for (const auto &word : LyndonWords) {
+        if (word.size() <= kBitParallelMaxLength) {
+            indicators.push_back(bit_parallel_indicator(word));
+            continue;
+        }
+
+        std::vector<std::string> representative;
+        std::vector<std::vector<bool>> legacy_indicator;
+        implicit_enumeration_single_word(word, representative, legacy_indicator);
+        uint64_t packed = 0;
+        const size_t width = std::min<size_t>(legacy_indicator[0].size(), 64);
+        for (size_t bit = 0; bit < width; ++bit) {
+            packed |= static_cast<uint64_t>(legacy_indicator[0][bit]) << bit;
+        }
+        indicators.push_back(packed);
     }
 }
 
@@ -104,7 +138,11 @@ void implicit_enumeration(std::vector<std::string> &LyndonWords, std::vector<std
 void implicit_enumeration_single_word(const std::string &word, std::vector<std::string> &results, std::vector<std::vector<bool>> &indicators) {
     if (word.size() <= kBitParallelMaxLength) {
         results.push_back(word);
-        indicators.push_back(bit_parallel_indicator(word));
+        const uint64_t packed = bit_parallel_indicator(word);
+        indicators.emplace_back(word.size(), false);
+        for (size_t bit = 0; bit < word.size(); ++bit) {
+            indicators.back()[bit] = (packed >> bit) & 1U;
+        }
         return;
     }
 

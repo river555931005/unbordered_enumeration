@@ -45,6 +45,26 @@ uint64_t consume_explicit(const std::vector<std::string> &words) {
     return checksum;
 }
 
+uint64_t consume_packed(const std::vector<std::string> &words,
+                        const std::vector<uint64_t> &indicators,
+                        size_t &unbordered_count) {
+    uint64_t checksum = 1469598103934665603ULL;
+    unbordered_count = 0;
+    for (size_t i = 0; i < words.size(); ++i) {
+        checksum ^= words[i].size() + i;
+        checksum *= 1099511628211ULL;
+        const uint64_t bits = indicators[i];
+        for (size_t j = 0; j < words[i].size(); ++j) {
+            if ((bits >> j) & 1U) {
+                ++unbordered_count;
+                checksum ^= (i + 1) * 1315423911ULL + j;
+                checksum *= 1099511628211ULL;
+            }
+        }
+    }
+    return checksum;
+}
+
 long long median(std::vector<long long> values) {
     std::sort(values.begin(), values.end());
     return values[values.size() / 2];
@@ -105,14 +125,13 @@ void benchmark_exhaustive(int sigma, int max_length, int rounds) {
     size_t unbordered_count = 0;
 
     for (int round = -1; round < rounds; ++round) {
-        std::vector<std::string> representatives;
-        std::vector<std::vector<bool>> indicators;
+        std::vector<uint64_t> indicators;
         const auto start = Clock::now();
-        implicit_enumeration(lyndon_words, representatives, indicators);
+        implicit_enumeration_packed(lyndon_words, indicators);
         const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
             Clock::now() - start).count();
         checksum = checksum * 1099511628211ULL
-                 + consume_implicit(representatives, indicators, unbordered_count)
+                 + consume_packed(lyndon_words, indicators, unbordered_count)
                  + static_cast<uint64_t>(round + 2);
         if (round >= 0) {
             implicit_times.push_back(elapsed);
@@ -158,14 +177,13 @@ void benchmark_sample(int sigma, int length, size_t count, int rounds) {
     size_t unbordered_count = 0;
 
     for (int round = -1; round < rounds; ++round) {
-        std::vector<std::string> representatives;
-        std::vector<std::vector<bool>> indicators;
+        std::vector<uint64_t> indicators;
         const auto start = Clock::now();
-        implicit_enumeration(words, representatives, indicators);
+        implicit_enumeration_packed(words, indicators);
         const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
             Clock::now() - start).count();
         checksum = checksum * 1099511628211ULL
-                 + consume_implicit(representatives, indicators, unbordered_count)
+                 + consume_packed(words, indicators, unbordered_count)
                  + static_cast<uint64_t>(round + 2);
         if (round >= 0) {
             implicit_times.push_back(elapsed);
