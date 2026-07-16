@@ -8,6 +8,30 @@ namespace {
 
 constexpr int kBitParallelMaxLength = 18;
 
+struct ConsecutiveOnesTable {
+    std::array<std::array<uint8_t, 65536>, 10> starts{};
+
+    ConsecutiveOnesTable() {
+        for (int length = 1; length <= 9; ++length) {
+            const uint32_t run_mask = (uint32_t{1} << length) - 1;
+            for (uint32_t window = 0; window < 65536; ++window) {
+                uint8_t result = 0;
+                for (int offset = 0; offset < 8; ++offset) {
+                    if ((window & (run_mask << offset)) == (run_mask << offset)) {
+                        result |= static_cast<uint8_t>(1U << offset);
+                    }
+                }
+                starts[length][window] = result;
+            }
+        }
+    }
+};
+
+const ConsecutiveOnesTable &consecutive_ones_table() {
+    static const ConsecutiveOnesTable table;
+    return table;
+}
+
 uint64_t rotate_right(uint64_t value, int shift, int width, uint64_t mask) {
     if (shift == 0) {
         return value & mask;
@@ -67,10 +91,14 @@ std::vector<bool> bit_parallel_indicator(const std::string &word) {
             equal &= full_mask;
         }
 
-        uint64_t square_starts = full_mask;
-        for (int offset = 0; offset < border_length && square_starts != 0; ++offset) {
-            square_starts &= rotate_right(equal, offset, n, full_mask);
+        const uint64_t doubled_equal = equal | (equal << n);
+        uint64_t square_starts = 0;
+        const auto &lookup = consecutive_ones_table().starts[border_length];
+        for (int block = 0; block < n; block += 8) {
+            const uint16_t window = static_cast<uint16_t>(doubled_equal >> block);
+            square_starts |= static_cast<uint64_t>(lookup[window]) << block;
         }
+        square_starts &= full_mask;
         bordered |= rotate_left(square_starts, border_length, n, full_mask);
     }
 
