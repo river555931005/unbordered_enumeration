@@ -1,6 +1,86 @@
 #include "enumeration.h"
+#include <array>
+#include <cstdint>
 #include <iostream>
 #include <cmath>
+
+namespace {
+
+constexpr int kBitParallelMaxLength = 18;
+
+uint64_t rotate_right(uint64_t value, int shift, int width, uint64_t mask) {
+    if (shift == 0) {
+        return value & mask;
+    }
+    return ((value >> shift) | (value << (width - shift))) & mask;
+}
+
+uint64_t rotate_left(uint64_t value, int shift, int width, uint64_t mask) {
+    if (shift == 0) {
+        return value & mask;
+    }
+    return ((value << shift) | (value >> (width - shift))) & mask;
+}
+
+std::vector<bool> bit_parallel_indicator(const std::string &word) {
+    const int n = static_cast<int>(word.size());
+    std::vector<bool> indicator(n, true);
+    if (n <= 1) {
+        return indicator;
+    }
+
+    const uint64_t full_mask = (uint64_t{1} << n) - 1;
+    std::array<uint64_t, 8> bit_planes{};
+    std::array<unsigned char, kBitParallelMaxLength> symbols{};
+    std::array<uint64_t, kBitParallelMaxLength> symbol_masks{};
+    int distinct = 0;
+
+    for (int i = 0; i < n; ++i) {
+        const unsigned char c = static_cast<unsigned char>(word[i]);
+        for (int bit = 0; bit < 8; ++bit) {
+            bit_planes[bit] |= static_cast<uint64_t>((c >> bit) & 1U) << i;
+        }
+
+        int rank = 0;
+        while (rank < distinct && symbols[rank] != c) {
+            ++rank;
+        }
+        if (rank == distinct) {
+            symbols[distinct++] = c;
+        }
+        symbol_masks[rank] |= uint64_t{1} << i;
+    }
+
+    uint64_t bordered = 0;
+    for (int border_length = 1; border_length <= n / 2; ++border_length) {
+        uint64_t equal = 0;
+        if (distinct <= 8) {
+            for (int rank = 0; rank < distinct; ++rank) {
+                equal |= symbol_masks[rank]
+                      & rotate_right(symbol_masks[rank], border_length, n, full_mask);
+            }
+        } else {
+            equal = full_mask;
+            for (uint64_t plane : bit_planes) {
+                equal &= ~(plane ^ rotate_right(plane, border_length, n, full_mask));
+            }
+            equal &= full_mask;
+        }
+
+        uint64_t square_starts = full_mask;
+        for (int offset = 0; offset < border_length && square_starts != 0; ++offset) {
+            square_starts &= rotate_right(equal, offset, n, full_mask);
+        }
+        bordered |= rotate_left(square_starts, border_length, n, full_mask);
+    }
+
+    for (int rotation = 0; rotation < n; ++rotation) {
+        indicator[rotation] = ((bordered >> rotation) & 1U) == 0;
+    }
+    return indicator;
+}
+
+} // namespace
 
 void KMP_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::string> &results) {
     for (const auto &word : LyndonWords) {
@@ -22,6 +102,12 @@ void implicit_enumeration(std::vector<std::string> &LyndonWords, std::vector<std
 
 // indicators = 0 -- border; 1 -- unbordered
 void implicit_enumeration_single_word(const std::string &word, std::vector<std::string> &results, std::vector<std::vector<bool>> &indicators) {
+    if (word.size() <= kBitParallelMaxLength) {
+        results.push_back(word);
+        indicators.push_back(bit_parallel_indicator(word));
+        return;
+    }
+
     std::string concated = word + word + '$';
     int m = word.size(), n = concated.size();
 
