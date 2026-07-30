@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include <algorithm>
+#include <cstdint>
 #include "../src/string_utils/KMP_LP.h"
 #include "../src/run_structure/repetition.h"
 
@@ -154,4 +155,62 @@ TEST(find_all_repetition_test, Case3) {
     results.erase(last, results.end());
 
     EXPECT_EQ(results, expected);
+}
+
+namespace {
+
+void expect_square_centers_match_runs(const std::string &word) {
+    const std::string text = word + word + '$';
+    const int max_period = static_cast<int>(word.size() / 2);
+
+    std::vector<std::tuple<int, int, int>> runs;
+    find_all_repetition(text, runs);
+
+    std::vector<bool> expected(text.size(), false);
+    for (const auto &run : runs) {
+        const int start = std::get<0>(run);
+        const int end = std::get<1>(run);
+        const int period = std::get<2>(run);
+        if (period > max_period) {
+            continue;
+        }
+        for (int center = start + period; center <= end - period + 1; ++center) {
+            expected[center] = true;
+        }
+    }
+
+    std::vector<bool> actual;
+    find_square_centers(text, max_period, actual);
+    EXPECT_EQ(actual, expected) << "word=" << word;
+}
+
+} // namespace
+
+TEST(find_square_centers_test, ExhaustiveBinaryThroughLength10) {
+    for (int length = 1; length <= 10; ++length) {
+        const std::uint32_t count = std::uint32_t{1} << length;
+        for (std::uint32_t bits = 0; bits < count; ++bits) {
+            std::string word(length, 'a');
+            for (int i = 0; i < length; ++i) {
+                if ((bits >> i) & 1U) {
+                    word[i] = 'b';
+                }
+            }
+            expect_square_centers_match_runs(word);
+        }
+    }
+}
+
+TEST(find_square_centers_test, RepetitionRichWords) {
+    const std::vector<std::string> words = {
+        std::string(256, 'a'),
+        std::string(64, 'a') + std::string(64, 'b')
+            + std::string(64, 'a') + std::string(64, 'b'),
+        "abababababababababababababababab",
+        "abcabcabcabcabcabcabcabcabcabc",
+        "baaabaabaaabaabaaabaabaab"
+    };
+    for (const auto &word : words) {
+        expect_square_centers_match_runs(word);
+    }
 }

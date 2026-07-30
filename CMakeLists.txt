@@ -76,6 +76,7 @@ set(TEST_SOURCES
 add_executable(test_all ${COMMON_SOURCES} ${TEST_SOURCES})
 add_executable(exp       ${COMMON_SOURCES} src/exp.cc)
 add_executable(bench_short ${COMMON_SOURCES} tests/benchmark_short.cpp)
+add_executable(bench_run_propagation ${COMMON_SOURCES} tests/benchmark_run_propagation.cpp)
 
 # ============================================================
 # Include directories and linking
@@ -88,10 +89,12 @@ set(COMMON_LIBS
 target_include_directories(test_all PRIVATE ${libsais_SOURCE_DIR}/include)
 target_include_directories(exp PRIVATE ${libsais_SOURCE_DIR}/include)
 target_include_directories(bench_short PRIVATE ${libsais_SOURCE_DIR}/include)
+target_include_directories(bench_run_propagation PRIVATE ${libsais_SOURCE_DIR}/include)
 
 target_link_libraries(test_all PRIVATE gtest gtest_main ${COMMON_LIBS})
 target_link_libraries(exp PRIVATE ${COMMON_LIBS})
 target_link_libraries(bench_short PRIVATE ${COMMON_LIBS})
+target_link_libraries(bench_run_propagation PRIVATE ${COMMON_LIBS})
 
 # ============================================================
 # Tests
