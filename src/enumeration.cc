@@ -1,4 +1,5 @@
 #include "enumeration.h"
+#include "timing_profiler.h"
 #include <array>
 #include <cstdint>
 #include <iostream>
@@ -83,12 +84,24 @@ std::vector<bool> bit_parallel_indicator(const std::string &word) {
 } // namespace
 
 void KMP_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::string> &results) {
+    TimingProfile &profile = timing_profile();
+    profile.kmp_calls++;
     for (const auto &word : LyndonWords) {
         int n = word.size();
         for (int i = 0; i < n; i++) {
+            profile.kmp_rotations++;
+            auto stage_start = TimingClock::now();
             std::string shift = word.substr(i, n-i) + word.substr(0, i);
-            if (KMP_is_unbordered(shift)) {
+            profile.kmp_rotation_build_ns += elapsed_ns(stage_start);
+
+            stage_start = TimingClock::now();
+            const bool is_unbordered = KMP_is_unbordered(shift);
+            profile.kmp_border_check_ns += elapsed_ns(stage_start);
+
+            if (is_unbordered) {
+                stage_start = TimingClock::now();
                 results.push_back(shift);
+                profile.kmp_result_store_ns += elapsed_ns(stage_start);
             }
         }
     }
@@ -102,18 +115,30 @@ void implicit_enumeration(std::vector<std::string> &LyndonWords, std::vector<std
 
 // indicators = 0 -- border; 1 -- unbordered
 void implicit_enumeration_single_word(const std::string &word, std::vector<std::string> &results, std::vector<std::vector<bool>> &indicators) {
+    TimingProfile &profile = timing_profile();
+    profile.implicit_words++;
+
     if (word.size() <= kBitParallelMaxLength) {
+        profile.implicit_bit_parallel_words++;
+        auto stage_start = TimingClock::now();
         results.push_back(word);
         indicators.push_back(bit_parallel_indicator(word));
+        profile.implicit_bit_parallel_ns += elapsed_ns(stage_start);
         return;
     }
 
+    profile.implicit_run_based_words++;
+    auto stage_start = TimingClock::now();
     std::string concated = word + word + '$';
     int m = word.size(), n = concated.size();
+    profile.implicit_concat_ns += elapsed_ns(stage_start);
 
     std::vector<std::tuple<int, int, int>> runs;
+    stage_start = TimingClock::now();
     find_all_repetition(concated, runs);
+    profile.implicit_find_runs_ns += elapsed_ns(stage_start);
 
+    stage_start = TimingClock::now();
     std::vector<int> cnts(n, 0); // [start, end)
     for (const auto & r : runs) {
         int s = std::get<0>(r), e = std::get<1>(r), p = std::get<2>(r);
@@ -126,7 +151,9 @@ void implicit_enumeration_single_word(const std::string &word, std::vector<std::
             cnts[w_e+1]--;
         }
     }
+    profile.implicit_filter_runs_ns += elapsed_ns(stage_start);
     
+    stage_start = TimingClock::now();
     results.push_back(word);
 
     std::vector<bool> indicator(m, 0); // 0: bordered; 1: unbordered
@@ -138,6 +165,7 @@ void implicit_enumeration_single_word(const std::string &word, std::vector<std::
     }
 
     indicators.push_back(indicator);
+    profile.implicit_build_indicator_ns += elapsed_ns(stage_start);
 }
 
 void nielsen_enumeration(int length, int alphabetSize, std::vector<std::string> &LyndonWords) {

@@ -1,4 +1,5 @@
 #include "repetition.h"
+#include "../timing_profiler.h"
 #include <algorithm>
 // #include <iostream>
 
@@ -39,12 +40,16 @@ void find_left_repetition(const int offset, const std::string &left, const std::
 
 // text.back() is the unique symbol, '$'
 void find_all_repetition(const std::string text, std::vector<std::tuple<int, int, int>> &results) {
+    TimingProfile &profile = timing_profile();
     std::vector<int> s_vector, i_vector;
     // ST_parsing(text, s_vector, i_vector);
+    auto stage_start = TimingClock::now();
     SA_parsing(text, s_vector, i_vector);
+    profile.repetition_sa_parsing_ns += elapsed_ns(stage_start);
 
     int m = s_vector.size();
     // runs that cross the boundary
+    stage_start = TimingClock::now();
     for (int i = 2; i < m; i++) {
         std::string left, right;
 
@@ -59,7 +64,9 @@ void find_all_repetition(const std::string text, std::vector<std::tuple<int, int
         find_left_repetition(s_vector[i-1]+1, left, right, results);
         find_right_repetition(s_vector[i-1]+1, left, right, results);
     }
+    profile.repetition_cross_boundary_ns += elapsed_ns(stage_start);
 
+    stage_start = TimingClock::now();
     std::vector<std::vector<std::tuple<int, int, int>>> tmp_results(text.size());
     for (auto r : results) {
         tmp_results[std::get<0>(r)].push_back(r);
@@ -80,13 +87,16 @@ void find_all_repetition(const std::string text, std::vector<std::tuple<int, int
             }
         }
     }
+    profile.repetition_propagate_ns += elapsed_ns(stage_start);
 
+    stage_start = TimingClock::now();
     results.clear();
     for (auto v : tmp_results) {
         for (auto r : v) {
             results.push_back(r);
         }
     }
+    profile.repetition_flatten_ns += elapsed_ns(stage_start);
 
     // std::sort(results.begin(), results.end());
     // auto last = std::unique(results.begin(), results.end());

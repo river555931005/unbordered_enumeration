@@ -1,5 +1,6 @@
 #include "suffix_tree.h"
 #include "sa_construction.h"
+#include "../timing_profiler.h"
 #include <stack>
 // #include <iostream>
 
@@ -180,10 +181,12 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector, std::vector
 }
 
 void SA_parsing(const std::string &text, std::vector<int> &s_vector, std::vector<int> &i_vector) {
+    TimingProfile &profile = timing_profile();
     std::vector<int> sa, lcp;
     int n = text.size(); // text = {input text} * 2 + '$'
     sa_lcp_construction(text, sa, lcp);
 
+    auto stage_start = TimingClock::now();
     int i = 1;
     std::vector<int> pos(n, 0), len(n, 0);
     std::stack<int> stk;
@@ -236,4 +239,5 @@ void SA_parsing(const std::string &text, std::vector<int> &s_vector, std::vector
             i += len[i];
         }
     }
+    profile.sa_factor_postprocess_ns += elapsed_ns(stage_start);
 }

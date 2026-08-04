@@ -5,6 +5,7 @@
 #include <utility>
 #include <vector>
 #include "sa_construction.h"
+#include "../timing_profiler.h"
 #include <string_view>
 
 extern "C" {
@@ -30,22 +31,31 @@ std::vector<int> build_lcp_kasai(const std::string &s, const std::vector<int> &s
 }
 
 void sa_lcp_construction(const std::string &text, std::vector<int> &sa, std::vector<int> &lcp){
+    TimingProfile &profile = timing_profile();
     const int32_t n = static_cast<int32_t>(text.size());
     const uint8_t* T = reinterpret_cast<const uint8_t*>(text.data());
     std::vector<int32_t> SA(n, 0);
+    auto stage_start = TimingClock::now();
     libsais(T, SA.data(), n, 0, nullptr);
+    profile.sa_build_ns += elapsed_ns(stage_start);
 
     std::vector<int32_t> PLCP(n, 0);
+    stage_start = TimingClock::now();
     libsais_plcp(T, SA.data(), PLCP.data(), n);
+    profile.plcp_build_ns += elapsed_ns(stage_start);
     std::vector<int32_t> LCP(n, 0);
+    stage_start = TimingClock::now();
     libsais_lcp(PLCP.data(), SA.data(), LCP.data(), n);
+    profile.lcp_build_ns += elapsed_ns(stage_start);
 
+    stage_start = TimingClock::now();
     sa.resize(n);
     lcp.resize(n);
     for (int i = 0; i < n; i++) {
         sa[i] = SA[i];
         lcp[i] = LCP[i];
     }
+    profile.sa_copy_ns += elapsed_ns(stage_start);
 }
 
 template<class Ty>

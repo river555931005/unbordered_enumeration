@@ -1,2 +1,5 @@
 build/
 build-*/
+reference/
+implicit.bin
+explicit.bin
