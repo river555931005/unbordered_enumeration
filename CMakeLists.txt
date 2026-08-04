@@ -42,6 +42,18 @@ CPMAddPackage(
   OPTIONS "LIBSAIS_USE_OPENMP OFF" "LIBSAIS_BUILD_SHARED_LIB OFF"
 )
 
+# libdivsufsort is kept as an experimental, selectable suffix-array backend.
+# Pin the upstream release so benchmark results remain reproducible.
+CPMAddPackage(
+  NAME divsufsort
+  GITHUB_REPOSITORY y-256/libdivsufsort
+  GIT_TAG 2.0.1
+  OPTIONS
+    "BUILD_DIVSUFSORT64 OFF"
+    "BUILD_EXAMPLES OFF"
+    "BUILD_SHARED_LIBS OFF"
+)
+
 CPMAddPackage(
   NAME googletest
   GITHUB_REPOSITORY google/googletest
@@ -71,11 +83,13 @@ set(TEST_SOURCES
   tests/test_repetition.cpp
   tests/test_unborderedEnumeration.cpp
   tests/test_SA_LCP.cpp
+  tests/test_backends.cpp
 )
 
 add_executable(test_all ${COMMON_SOURCES} ${TEST_SOURCES})
 add_executable(exp       ${COMMON_SOURCES} src/exp.cc)
 add_executable(bench_short ${COMMON_SOURCES} tests/benchmark_short.cpp)
+add_executable(bench_backends ${COMMON_SOURCES} tests/benchmark_backends.cpp)
 
 # ============================================================
 # Include directories and linking
@@ -83,15 +97,30 @@ add_executable(bench_short ${COMMON_SOURCES} tests/benchmark_short.cpp)
 set(COMMON_LIBS
   Threads::Threads
   libsais
+  divsufsort
 )
 
-target_include_directories(test_all PRIVATE ${libsais_SOURCE_DIR}/include)
-target_include_directories(exp PRIVATE ${libsais_SOURCE_DIR}/include)
-target_include_directories(bench_short PRIVATE ${libsais_SOURCE_DIR}/include)
+target_include_directories(test_all PRIVATE
+  ${libsais_SOURCE_DIR}/include
+  ${divsufsort_BINARY_DIR}/include
+)
+target_include_directories(exp PRIVATE
+  ${libsais_SOURCE_DIR}/include
+  ${divsufsort_BINARY_DIR}/include
+)
+target_include_directories(bench_short PRIVATE
+  ${libsais_SOURCE_DIR}/include
+  ${divsufsort_BINARY_DIR}/include
+)
+target_include_directories(bench_backends PRIVATE
+  ${libsais_SOURCE_DIR}/include
+  ${divsufsort_BINARY_DIR}/include
+)
 
 target_link_libraries(test_all PRIVATE gtest gtest_main ${COMMON_LIBS})
 target_link_libraries(exp PRIVATE ${COMMON_LIBS})
 target_link_libraries(bench_short PRIVATE ${COMMON_LIBS})
+target_link_libraries(bench_backends PRIVATE ${COMMON_LIBS})
 
 # ============================================================
 # Tests

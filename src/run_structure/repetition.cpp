@@ -1,6 +1,71 @@
 #include "repetition.h"
 #include <algorithm>
+#include <utility>
 // #include <iostream>
+
+namespace {
+
+bool factor_less(const std::string &text, int first_begin, int first_end,
+                 int second_begin, int second_end, bool inverse_order) {
+    const int first_length = first_end - first_begin + 1;
+    const int second_length = second_end - second_begin + 1;
+    const int common_length = std::min(first_length, second_length);
+    for (int offset = 0; offset < common_length; ++offset) {
+        const auto first = static_cast<unsigned char>(text[first_begin + offset]);
+        const auto second = static_cast<unsigned char>(text[second_begin + offset]);
+        if (first != second) {
+            return inverse_order ? first > second : first < second;
+        }
+    }
+    return first_length < second_length;
+}
+
+// This stack is the implicit Lyndon forest from Bannai et al., Section 4.1.
+// The interval recorded at i is the longest Lyndon word beginning at i.
+std::vector<int> longest_lyndon_words(const std::string &text,
+                                      bool inverse_order) {
+    const int n = static_cast<int>(text.size());
+    std::vector<int> lengths(n, 1);
+    std::vector<std::pair<int, int>> forest;
+    forest.reserve(n);
+
+    for (int i = n - 1; i >= 0; --i) {
+        int end = i;
+        while (!forest.empty()) {
+            const auto [next_begin, next_end] = forest.back();
+            if (!factor_less(text, i, end, next_begin, next_end,
+                             inverse_order)) {
+                break;
+            }
+            end = next_end;
+            forest.pop_back();
+        }
+        lengths[i] = end - i + 1;
+        forest.emplace_back(i, end);
+    }
+    return lengths;
+}
+
+int common_prefix_length(const std::string &text, int first, int second) {
+    const int n = static_cast<int>(text.size());
+    int length = 0;
+    while (first + length < n && second + length < n &&
+           text[first + length] == text[second + length]) {
+        ++length;
+    }
+    return length;
+}
+
+int common_suffix_length(const std::string &text, int first, int second) {
+    int length = 0;
+    while (first - length >= 0 && second - length >= 0 &&
+           text[first - length] == text[second - length]) {
+        ++length;
+    }
+    return length;
+}
+
+} // namespace
 
 // for the concatenation of two strings tu, offset = |t|
 void find_right_repetition(const int offset, const std::string &left, const std::string &right, std::vector<std::tuple<int, int, int>> &results) {
@@ -39,9 +104,31 @@ void find_left_repetition(const int offset, const std::string &left, const std::
 
 // text.back() is the unique symbol, '$'
 void find_all_repetition(const std::string text, std::vector<std::tuple<int, int, int>> &results) {
+    find_all_repetition_sa(text, results, SuffixArrayBackend::Libsais);
+}
+
+void find_all_repetition(const std::string &text,
+                         std::vector<std::tuple<int, int, int>> &results,
+                         RepetitionBackend backend) {
+    if (backend == RepetitionBackend::LyndonTree) {
+        find_all_repetition_lyndon(text, results);
+    } else {
+        const SuffixArrayBackend sa_backend =
+            backend == RepetitionBackend::OriginalDivsufsort
+                ? SuffixArrayBackend::Divsufsort
+                : backend == RepetitionBackend::OriginalLibsaisReusableContext
+                    ? SuffixArrayBackend::LibsaisReusableContext
+                    : SuffixArrayBackend::Libsais;
+        find_all_repetition_sa(text, results, sa_backend);
+    }
+}
+
+void find_all_repetition_sa(const std::string &text,
+                            std::vector<std::tuple<int, int, int>> &results,
+                            SuffixArrayBackend backend) {
     std::vector<int> s_vector, i_vector;
     // ST_parsing(text, s_vector, i_vector);
-    SA_parsing(text, s_vector, i_vector);
+    SA_parsing(text, s_vector, i_vector, backend);
 
     int m = s_vector.size();
     // runs that cross the boundary
@@ -91,4 +178,38 @@ void find_all_repetition(const std::string text, std::vector<std::tuple<int, int
     // std::sort(results.begin(), results.end());
     // auto last = std::unique(results.begin(), results.end());
     // results.erase(last, results.end());
+}
+
+void find_all_repetition_lyndon(
+    const std::string &text,
+    std::vector<std::tuple<int, int, int>> &results) {
+    results.clear();
+    const int n = static_cast<int>(text.size());
+    if (n < 2) {
+        return;
+    }
+
+    for (bool inverse_order : {false, true}) {
+        const std::vector<int> lyndon =
+            longest_lyndon_words(text, inverse_order);
+        for (int root = 0; root < n; ++root) {
+            const int period = lyndon[root];
+            const int next = root + period;
+            if (next >= n) {
+                continue;
+            }
+
+            const int left = common_suffix_length(text, root - 1, next - 1);
+            if (left > period) {
+                continue; // root must be the leftmost L-root of this run
+            }
+            const int right = common_prefix_length(text, root, next);
+            if (left + period + right >= 2 * period) {
+                results.emplace_back(root - left, next + right - 1, period);
+            }
+        }
+    }
+
+    std::sort(results.begin(), results.end());
+    results.erase(std::unique(results.begin(), results.end()), results.end());
 }

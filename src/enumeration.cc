@@ -15,18 +15,33 @@ void KMP_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::str
 }
 
 void implicit_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::string> &results, std::vector<std::vector<bool>> &indicators) {
+    implicit_enumeration(LyndonWords, results, indicators,
+                         RepetitionBackend::OriginalLibsais);
+}
+
+void implicit_enumeration(std::vector<std::string> &LyndonWords,
+                          std::vector<std::string> &results,
+                          std::vector<std::vector<bool>> &indicators,
+                          RepetitionBackend backend) {
     for (const auto &word : LyndonWords) {
-        implicit_enumeration_single_word(word, results, indicators);
+        implicit_enumeration_single_word(word, results, indicators, backend);
     }
 }
 
 // indicators = 0 -- border; 1 -- unbordered
 void implicit_enumeration_single_word(const std::string &word, std::vector<std::string> &results, std::vector<std::vector<bool>> &indicators) {
+    implicit_enumeration_single_word(word, results, indicators,
+                                     RepetitionBackend::OriginalLibsais);
+}
+
+void implicit_enumeration_single_word(
+    const std::string &word, std::vector<std::string> &results,
+    std::vector<std::vector<bool>> &indicators, RepetitionBackend backend) {
     std::string concated = word + word + '$';
     int m = word.size(), n = concated.size();
 
     std::vector<std::tuple<int, int, int>> runs;
-    find_all_repetition(concated, runs);
+    find_all_repetition(concated, runs, backend);
 
     std::vector<int> cnts(n, 0); // [start, end)
     for (const auto & r : runs) {

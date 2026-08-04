@@ -9,9 +9,25 @@
 
 extern "C" {
     #include "libsais.h"
+    #include "divsufsort.h"
 }
 
 using namespace std;
+
+namespace {
+
+class ReusableLibsaisContext {
+public:
+    ReusableLibsaisContext() : value(libsais_create_ctx()) {}
+    ~ReusableLibsaisContext() { libsais_free_ctx(value); }
+
+    ReusableLibsaisContext(const ReusableLibsaisContext &) = delete;
+    ReusableLibsaisContext &operator=(const ReusableLibsaisContext &) = delete;
+
+    void *value;
+};
+
+} // namespace
 
 std::vector<int> build_lcp_kasai(const std::string &s, const std::vector<int> &sa) {
     int n = s.size();
@@ -30,22 +46,38 @@ std::vector<int> build_lcp_kasai(const std::string &s, const std::vector<int> &s
 }
 
 void sa_lcp_construction(const std::string &text, std::vector<int> &sa, std::vector<int> &lcp){
+    sa_lcp_construction(text, sa, lcp, SuffixArrayBackend::Libsais);
+}
+
+void sa_lcp_construction(const std::string &text, std::vector<int> &sa,
+                         std::vector<int> &lcp, SuffixArrayBackend backend) {
     const int32_t n = static_cast<int32_t>(text.size());
     const uint8_t* T = reinterpret_cast<const uint8_t*>(text.data());
-    std::vector<int32_t> SA(n, 0);
-    libsais(T, SA.data(), n, 0, nullptr);
+    sa.assign(n, 0);
 
-    std::vector<int32_t> PLCP(n, 0);
-    libsais_plcp(T, SA.data(), PLCP.data(), n);
-    std::vector<int32_t> LCP(n, 0);
-    libsais_lcp(PLCP.data(), SA.data(), LCP.data(), n);
-
-    sa.resize(n);
-    lcp.resize(n);
-    for (int i = 0; i < n; i++) {
-        sa[i] = SA[i];
-        lcp[i] = LCP[i];
+    static_assert(sizeof(saidx_t) == sizeof(int),
+                  "The 32-bit libdivsufsort API must use int-sized indexes");
+    if (backend == SuffixArrayBackend::Divsufsort) {
+        divsufsort(T, reinterpret_cast<saidx_t *>(sa.data()), n);
+        lcp = build_lcp_kasai(text, sa);
+        return;
     }
+
+    auto *SA = reinterpret_cast<int32_t *>(sa.data());
+    if (backend == SuffixArrayBackend::LibsaisReusableContext) {
+        thread_local ReusableLibsaisContext context;
+        if (context.value != nullptr) {
+            libsais_ctx(context.value, T, SA, n, 0, nullptr);
+        } else {
+            libsais(T, SA, n, 0, nullptr);
+        }
+    } else {
+        libsais(T, SA, n, 0, nullptr);
+    }
+    std::vector<int32_t> PLCP(n, 0);
+    libsais_plcp(T, SA, PLCP.data(), n);
+    lcp.assign(n, 0);
+    libsais_lcp(PLCP.data(), SA, reinterpret_cast<int32_t *>(lcp.data()), n);
 }
 
 template<class Ty>
