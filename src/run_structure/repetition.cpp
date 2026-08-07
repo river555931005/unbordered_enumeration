@@ -78,10 +78,22 @@ void find_left_repetition_impl(
 class RotationCoverage {
 public:
     explicit RotationCoverage(int word_length)
-        : word_length_(word_length), first_(word_length / 2), diff_(word_length + 1, 0) {}
+        : word_length_(word_length),
+          first_(word_length / 2),
+          bordered_(word_length, false),
+          next_uncovered_(word_length + 1),
+          covered_count_(0) {
+        for (int i = 0; i <= word_length_; ++i) {
+            next_uncovered_[i] = i;
+        }
+    }
+
+    bool period_is_relevant(int period) const {
+        return period <= word_length_ / 2;
+    }
 
     void add(int start, int end, int period) {
-        if (period > word_length_ / 2) {
+        if (!period_is_relevant(period) || complete()) {
             return;
         }
 
@@ -93,24 +105,55 @@ public:
 
         left -= first_;
         right -= first_;
-        ++diff_[left];
-        --diff_[right + 1];
+        for (int position = find_next(left); position <= right;
+             position = find_next(position)) {
+            bordered_[position] = true;
+            ++covered_count_;
+            next_uncovered_[position] = find_next(position + 1);
+        }
+    }
+
+    bool complete() const {
+        return covered_count_ == word_length_;
+    }
+
+    bool text_range_is_covered(int start, int end) {
+        const int left = std::max(start, first_) - first_;
+        const int right = std::min(end, first_ + word_length_ - 1) - first_;
+        if (left > right) {
+            return true;
+        }
+        return find_next(left) > right;
     }
 
     void finish(std::vector<bool> &indicator) const {
         indicator.assign(word_length_, false);
-        for (int i = 0, active = 0; i < word_length_; ++i) {
-            active += diff_[i];
-            if (active == 0) {
+        for (int i = 0; i < word_length_; ++i) {
+            if (!bordered_[i]) {
                 indicator[(first_ + i) % word_length_] = true;
             }
         }
     }
 
 private:
+    int find_next(int position) {
+        int root = position;
+        while (next_uncovered_[root] != root) {
+            root = next_uncovered_[root];
+        }
+        while (next_uncovered_[position] != position) {
+            const int parent = next_uncovered_[position];
+            next_uncovered_[position] = root;
+            position = parent;
+        }
+        return root;
+    }
+
     int word_length_;
     int first_;
-    std::vector<int> diff_;
+    std::vector<bool> bordered_;
+    std::vector<int> next_uncovered_;
+    int covered_count_;
 };
 
 struct RepetitionNode {
@@ -302,7 +345,7 @@ void collect_lyndon_repetitions(const std::string &text, RotationCoverage &cover
     const std::vector<int> reverse_lengths = longest_lyndon_lengths(reverse_suffix_rank);
 
     auto process_order = [&](const std::vector<int> &lengths) {
-        for (int start = 0; start + 1 < size; ++start) {
+        for (int start = 0; start + 1 < size && !coverage.complete(); ++start) {
             const int period = lengths[start];
             const int next = start + period;
             if (next >= size) {
@@ -322,7 +365,9 @@ void collect_lyndon_repetitions(const std::string &text, RotationCoverage &cover
     };
 
     process_order(normal_lengths);
-    process_order(reverse_lengths);
+    if (!coverage.complete()) {
+        process_order(reverse_lengths);
+    }
 }
 
 template <typename Reporter>
@@ -346,6 +391,65 @@ void collect_main_lorentz(
 
     collect_main_lorentz(left, offset, workspace, report);
     collect_main_lorentz(right, middle, workspace, report);
+}
+
+void collect_main_lorentz_coverage(
+    std::string_view text,
+    int offset,
+    CrossingWorkspace &workspace,
+    RotationCoverage &coverage
+) {
+    if (text.size() <= 1 ||
+        coverage.text_range_is_covered(
+            offset,
+            offset + static_cast<int>(text.size()) - 1
+        )) {
+        return;
+    }
+
+    const size_t left_length = text.size() / 2;
+    const int middle = offset + static_cast<int>(left_length);
+    const std::string_view left = text.substr(0, left_length);
+    const std::string_view right = text.substr(left_length);
+    auto cover = [&coverage](int start, int end, int period) {
+        coverage.add(start, end, period);
+    };
+
+    find_left_repetition_impl(middle, left, right, text, workspace, cover);
+    find_right_repetition_impl(middle, left, right, text, workspace, cover);
+    if (coverage.complete()) {
+        return;
+    }
+
+    // Repetitions fully contained in a child can only cover cuts inside that
+    // child's text interval, so an already-covered child is safe to prune.
+    collect_main_lorentz_coverage(left, offset, workspace, coverage);
+    collect_main_lorentz_coverage(right, middle, workspace, coverage);
+}
+
+bool prefer_main_lorentz(std::string_view text, int word_length) {
+    // With coverage pruning, Main-Lorentz wins on ordinary inputs until the
+    // recursive O(n log n) work overtakes LZ's suffix-array setup.  It also
+    // remains substantially faster on long, nearly periodic words because a
+    // few crossing repetitions cover every rotation and stop the recursion.
+    if (word_length <= 16384) {
+        return true;
+    }
+
+    const int max_period = std::min(32, word_length / 2);
+    const int mismatch_limit = std::max(2, word_length / 1024);
+    for (int period = 1; period <= max_period; ++period) {
+        int mismatches = 0;
+        for (int i = period; i < word_length; ++i) {
+            if (text[i] != text[i - period] && ++mismatches > mismatch_limit) {
+                break;
+            }
+        }
+        if (mismatches <= mismatch_limit) {
+            return true;
+        }
+    }
+    return false;
 }
 
 RepetitionBuckets build_lz_repetition_buckets(
@@ -374,6 +478,11 @@ RepetitionBuckets build_lz_repetition_buckets(
             left.size() + right.size()
         );
         auto store = [&buckets, coverage](int start, int end, int period) {
+            // A copied LZ witness keeps the same period. If it cannot mark a
+            // rotation now, no later translation can make it relevant.
+            if (coverage != nullptr && !coverage->period_is_relevant(period)) {
+                return;
+            }
             buckets.add(start, end, period);
             if (coverage != nullptr) {
                 coverage->add(start, end, period);
@@ -381,6 +490,9 @@ RepetitionBuckets build_lz_repetition_buckets(
         };
         find_left_repetition_impl(boundary, left, right, concatenated, workspace, store);
         find_right_repetition_impl(boundary, left, right, concatenated, workspace, store);
+        if (coverage != nullptr && coverage->complete()) {
+            return buckets;
+        }
     }
 
     // Repetitions wholly contained in a copied factor are translated from its
@@ -397,6 +509,9 @@ RepetitionBuckets build_lz_repetition_buckets(
         const int offset = s_vector[i - 1] + 1 - source_begin;
         for (int source = source_begin; source < source_end; ++source) {
             buckets.for_each_at(source, [&](const RepetitionNode &repetition) {
+                if (coverage != nullptr && coverage->complete()) {
+                    return;
+                }
                 if (repetition.end <= source_end) {
                     const int translated_start = repetition.start + offset;
                     const int translated_end = repetition.end + offset;
@@ -407,6 +522,9 @@ RepetitionBuckets build_lz_repetition_buckets(
                     }
                 }
             });
+            if (coverage != nullptr && coverage->complete()) {
+                return buckets;
+            }
         }
     }
 
@@ -461,9 +579,7 @@ void find_unbordered_rotation_indicators(
     RotationCoverage coverage(word_length);
 
     if (algorithm == RepetitionAlgorithm::Auto) {
-        // Main-Lorentz avoids suffix-array setup and is consistently faster
-        // for short inputs; LZ factorization wins once that setup is amortized.
-        algorithm = word_length <= 512
+        algorithm = prefer_main_lorentz(text, word_length)
             ? RepetitionAlgorithm::MainLorentz
             : RepetitionAlgorithm::LzFactorization;
     }
@@ -472,10 +588,7 @@ void find_unbordered_rotation_indicators(
         build_lz_repetition_buckets(text, &coverage);
     } else if (algorithm == RepetitionAlgorithm::MainLorentz) {
         CrossingWorkspace workspace;
-        auto cover = [&coverage](int start, int end, int period) {
-            coverage.add(start, end, period);
-        };
-        collect_main_lorentz(text, 0, workspace, cover);
+        collect_main_lorentz_coverage(text, 0, workspace, coverage);
     } else if (algorithm == RepetitionAlgorithm::LyndonTree) {
         collect_lyndon_repetitions(text, coverage);
     } else {
