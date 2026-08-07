@@ -3,7 +3,7 @@
 // An O(n log n) algorithm for finding all repetitions in a string
 // doi: 10.1016/0196-6774(84)90021-X, section_2 (algorithm_1 and 2)
 // LP[i] is the length of the LCP of pattern and text[1...n] (n = |LP|)
-void KMP_LP_pattern(std::vector<int> &LP, const std::string &pattern) {
+void KMP_LP_pattern(std::vector<int> &LP, std::string_view pattern) {
     int n = pattern.size(), j = 0;
     
     LP[0] = n;
@@ -31,10 +31,20 @@ void KMP_LP_pattern(std::vector<int> &LP, const std::string &pattern) {
     }    
 }
 
-void KMP_LP_text(std::vector<int> &LP, const std::string &pattern, const std::string &text) {
+void KMP_LP_text(std::vector<int> &LP, std::string_view pattern, std::string_view text) {
+    std::vector<int> pattern_scratch;
+    KMP_LP_text(LP, pattern, text, pattern_scratch);
+}
+
+void KMP_LP_text(
+    std::vector<int> &LP,
+    std::string_view pattern,
+    std::string_view text,
+    std::vector<int> &LP_pattern
+) {
     int m = pattern.size(), n = LP.size(), l = text.size(), j = 0;
     
-    std::vector<int> LP_pattern(m, 0);
+    LP_pattern.assign(m, 0);
     KMP_LP_pattern(LP_pattern, pattern);
     
     // necessary because k start at 1
@@ -66,7 +76,7 @@ void KMP_LP_text(std::vector<int> &LP, const std::string &pattern, const std::st
     }
 }
 
-void KMP_LS_pattern(std::vector<int> &LS, const std::string &pattern) {
+void KMP_LS_pattern(std::vector<int> &LS, std::string_view pattern) {
     int n = pattern.size(), j = 0;
     
     LS[n-1] = n;
@@ -94,10 +104,20 @@ void KMP_LS_pattern(std::vector<int> &LS, const std::string &pattern) {
     }
 }
 
-void KMP_LS_text(std::vector<int> &LS, const std::string &pattern, const std::string &text) {
+void KMP_LS_text(std::vector<int> &LS, std::string_view pattern, std::string_view text) {
+    std::vector<int> pattern_scratch;
+    KMP_LS_text(LS, pattern, text, pattern_scratch);
+}
+
+void KMP_LS_text(
+    std::vector<int> &LS,
+    std::string_view pattern,
+    std::string_view text,
+    std::vector<int> &LS_pattern
+) {
     int m = pattern.size(), n = LS.size(), l = text.size(), j = 0;
 
-    std::vector<int> LS_pattern(m, 0);
+    LS_pattern.assign(m, 0);
     KMP_LS_pattern(LS_pattern, pattern);
     
     // necessary because k start at n-2

@@ -7,7 +7,12 @@ void KMP_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::str
 
 void implicit_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::string> &results, std::vector<std::vector<bool>> &indicators);
 
-void implicit_enumeration_single_word(const std::string &word, std::vector<std::string> &results, std::vector<std::vector<bool>> &indicators);
+void implicit_enumeration_single_word(
+    const std::string &word,
+    std::vector<std::string> &results,
+    std::vector<std::vector<bool>> &indicators,
+    RepetitionAlgorithm algorithm = RepetitionAlgorithm::Auto
+);
 
 void nielsen_enumeration(int length, int alphabetSize, std::vector<std::string> &LyndonWords);
 

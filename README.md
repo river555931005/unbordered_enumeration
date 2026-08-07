@@ -12,7 +12,7 @@ The implementation supports multiple algorithms and evaluation modes for analyzi
 
 This project depends on the following external libraries:
 
-- **[libdivsufsort](https://github.com/y-256/libdivsufsort)**  
+- **[libsais](https://github.com/IlyaGrebnov/libsais)**
   Used for **suffix array** and **LCP construction** in border correlation computations.
 
 - **[GoogleTest](https://github.com/google/googletest)**  
@@ -47,9 +47,9 @@ The log is stored in the file "size_log".
 ```
 
 2. Border correlation function building evaluation
-The program will randomly generate [repeat] strings of length [length] and evaluate the time consumption (ms) for building the border correlation function by using the KMP and Algorithm~1.
+The program randomly generates [repeat] strings of length [length] and reports the average time in microseconds for KMP, specialized LZ factorization, specialized Main-Lorentz, and the Lyndon backend.
 ```bash
-./exp 1 [alphabet_size, length, repeat, len_gap]
+./exp 1 [alphabet_size, length, repeat]
 ```
 
 3. Compute the border correlation function of a string
@@ -60,4 +60,9 @@ The program will randomly generate [repeat] strings of length [length] and evalu
 4. (Sampled) enumeration evaluation between the implicit one and the Nielsen's algorithm
 ```bash
 ./exp 3 [alphabet_size, len, sample_number]
+```
+
+5. Compare the three repetition backends on a specified word without printing its conjugates
+```bash
+./exp 4 [word, repeat]
 ```

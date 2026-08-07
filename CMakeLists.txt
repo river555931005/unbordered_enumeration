@@ -1,43 +1,15 @@
 cmake_minimum_required(VERSION 3.10)
 project(MyValgrindProject LANGUAGES CXX)
 
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
 # ============================================================
 # Build configuration
 # ============================================================
 set(CMAKE_BUILD_TYPE Debug)
 set(CMAKE_CXX_FLAGS_DEBUG "-O3")
-
-# ============================================================
-# Locate dependencies (divsufsort)
-# ============================================================
-find_library(DIVSUFSORT_LIB NAMES divsufsort
-  HINTS
-    /opt/homebrew/lib
-    /usr/local/lib
-    /usr/lib
-    ${CMAKE_PREFIX_PATH}/lib
-    $ENV{HOME}/.local/lib
-)
-
-find_library(DIVSUFSORT64_LIB NAMES divsufsort64
-  HINTS
-    /opt/homebrew/lib
-    /usr/local/lib
-    /usr/lib
-    ${CMAKE_PREFIX_PATH}/lib
-    $ENV{HOME}/.local/lib
-)
-
-if(NOT DIVSUFSORT_LIB OR NOT DIVSUFSORT64_LIB)
-  message(STATUS "DIVSUFSORT_LIB    = ${DIVSUFSORT_LIB}")
-  message(STATUS "DIVSUFSORT64_LIB  = ${DIVSUFSORT64_LIB}")
-  message(FATAL_ERROR
-    "Required libraries not found.\n"
-    "Hints:\n"
-    "  1) If installed with ./install.sh \$HOME/.local, use: -DCMAKE_PREFIX_PATH=\$HOME/.local\n"
-    "  2) On macOS (Homebrew): brew install divsufsort\n"
-  )
-endif()
 
 # ============================================================
 # Threads and testing
@@ -49,7 +21,7 @@ enable_testing()
 # CPM.cmake bootstrap (for automatic dependency fetching)
 # ============================================================
 set(CPM_DOWNLOAD_VERSION 0.40.5)
-set(CPM_SOURCE_CACHE "$ENV{HOME}/.cache/CPM")
+set(CPM_SOURCE_CACHE "${CMAKE_BINARY_DIR}/cpm-cache")
 
 if(NOT EXISTS "${CMAKE_BINARY_DIR}/cmake/CPM.cmake")
   file(DOWNLOAD
@@ -69,6 +41,13 @@ CPMAddPackage(
   GITHUB_REPOSITORY IlyaGrebnov/libsais
   GIT_TAG v2.8.5
   OPTIONS "LIBSAIS_USE_OPENMP OFF" "LIBSAIS_BUILD_SHARED_LIB OFF"
+)
+
+CPMAddPackage(
+  NAME googletest
+  GITHUB_REPOSITORY google/googletest
+  GIT_TAG v1.15.2
+  OPTIONS "INSTALL_GTEST OFF"
 )
 
 message(STATUS "libsais_SOURCE_DIR = ${libsais_SOURCE_DIR}")
@@ -102,8 +81,6 @@ add_executable(exp       ${COMMON_SOURCES} src/exp.cc)
 # Include directories and linking
 # ============================================================
 set(COMMON_LIBS
-  ${DIVSUFSORT_LIB}
-  ${DIVSUFSORT64_LIB}
   Threads::Threads
   libsais
 )
@@ -111,7 +88,7 @@ set(COMMON_LIBS
 target_include_directories(test_all PRIVATE ${libsais_SOURCE_DIR}/include)
 target_include_directories(exp PRIVATE ${libsais_SOURCE_DIR}/include)
 
-target_link_libraries(test_all PRIVATE gtest gtest_main ${COMMON_LIBS})
+target_link_libraries(test_all PRIVATE GTest::gtest GTest::gtest_main ${COMMON_LIBS})
 target_link_libraries(exp PRIVATE ${COMMON_LIBS})
 
 # ============================================================

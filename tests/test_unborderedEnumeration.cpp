@@ -4,6 +4,30 @@
 #include "../src/enumeration.h"
 #include <chrono>
 #include <iostream>
+#include <random>
+
+namespace {
+
+std::vector<bool> brute_force_indicators(const std::string &word) {
+    std::vector<bool> result(word.size(), false);
+    for (size_t shift = 0; shift < word.size(); ++shift) {
+        const std::string rotation = word.substr(shift) + word.substr(0, shift);
+        result[shift] = KMP_is_unbordered(rotation);
+    }
+    return result;
+}
+
+std::string binary_word(int length, int value) {
+    std::string word(length, 'a');
+    for (int i = 0; i < length; ++i) {
+        if ((value >> i) & 1) {
+            word[i] = 'b';
+        }
+    }
+    return word;
+}
+
+} // namespace
 
 void implicit_to_explicit(
     const std::vector<std::string> &implicit_,
@@ -65,6 +89,86 @@ TEST(SingleUnborderedTest, Case3) {
     std::sort(expected.begin(), expected.end());
     std::sort(explicit_.begin(), explicit_.end());
     EXPECT_EQ(expected, explicit_);
+}
+
+TEST(UnborderedIndicatorDifferentialTest, AllBackendsMatchKmp) {
+    for (int length = 1; length <= 10; ++length) {
+        for (int value = 0; value < (1 << length); ++value) {
+            const std::string word = binary_word(length, value);
+            const std::string doubled = word + word + '$';
+            const std::vector<bool> expected = brute_force_indicators(word);
+
+            std::vector<bool> lz;
+            find_unbordered_rotation_indicators(
+                doubled,
+                length,
+                RepetitionAlgorithm::LzFactorization,
+                lz
+            );
+            EXPECT_EQ(expected, lz) << "LZ mismatch for " << word;
+
+            std::vector<bool> main_lorentz;
+            find_unbordered_rotation_indicators(
+                doubled,
+                length,
+                RepetitionAlgorithm::MainLorentz,
+                main_lorentz
+            );
+            EXPECT_EQ(expected, main_lorentz) << "Main-Lorentz mismatch for " << word;
+
+            std::vector<bool> lyndon;
+            find_unbordered_rotation_indicators(
+                doubled,
+                length,
+                RepetitionAlgorithm::LyndonTree,
+                lyndon
+            );
+            EXPECT_EQ(expected, lyndon) << "Lyndon mismatch for " << word;
+        }
+    }
+}
+
+TEST(UnborderedIndicatorDifferentialTest, RandomAndPeriodicInputsMatchKmp) {
+    std::mt19937 generator(26);
+    std::vector<std::string> words;
+    words.push_back(std::string(256, 'a'));
+    words.push_back(std::string(255, 'a') + 'b');
+
+    std::string alternating;
+    for (int i = 0; i < 256; ++i) {
+        alternating.push_back("ab"[i % 2]);
+    }
+    words.push_back(alternating);
+
+    for (int sample = 0; sample < 200; ++sample) {
+        const int length = 1 + static_cast<int>(generator() % 128);
+        const int alphabet_size = sample % 2 == 0 ? 2 : 4;
+        std::string word(length, 'a');
+        for (char &character : word) {
+            character = static_cast<char>('a' + generator() % alphabet_size);
+        }
+        words.push_back(std::move(word));
+    }
+
+    for (const std::string &word : words) {
+        const std::string doubled = word + word + '$';
+        const std::vector<bool> expected = brute_force_indicators(word);
+        for (RepetitionAlgorithm algorithm : {
+                 RepetitionAlgorithm::Auto,
+                 RepetitionAlgorithm::LzFactorization,
+                 RepetitionAlgorithm::MainLorentz,
+                 RepetitionAlgorithm::LyndonTree,
+             }) {
+            std::vector<bool> actual;
+            find_unbordered_rotation_indicators(
+                doubled,
+                static_cast<int>(word.size()),
+                algorithm,
+                actual
+            );
+            EXPECT_EQ(expected, actual) << "Mismatch for " << word;
+        }
+    }
 }
 
 TEST(UnborderedEnumerationTest, Length2Alphabet4) {

@@ -1,7 +1,9 @@
-#include <bits/stdc++.h>
 #include "sa_construction.h"
-#include <divsufsort.h>
+#include <algorithm>
+#include <cstdint>
+#include <numeric>
 #include <string_view>
+#include <utility>
 
 extern "C" {
     #include "libsais.h"
@@ -25,23 +27,23 @@ std::vector<int> build_lcp_kasai(const std::string &s, const std::vector<int> &s
     return lcp;
 }
 
+void sa_construction(const std::string &text, std::vector<int> &sa) {
+    const int32_t n = static_cast<int32_t>(text.size());
+    const uint8_t* T = reinterpret_cast<const uint8_t*>(text.data());
+    sa.assign(n, 0);
+    libsais(T, sa.data(), n, 0, nullptr);
+}
+
 void sa_lcp_construction(const std::string &text, std::vector<int> &sa, std::vector<int> &lcp){
     const int32_t n = static_cast<int32_t>(text.size());
     const uint8_t* T = reinterpret_cast<const uint8_t*>(text.data());
-    std::vector<int32_t> SA(n, 0);
-    libsais(T, SA.data(), n, 0, nullptr);
+    sa.assign(n, 0);
+    libsais(T, sa.data(), n, 0, nullptr);
 
-    std::vector<int32_t> PLCP(n, 0);
-    libsais_plcp(T, SA.data(), PLCP.data(), n);
-    std::vector<int32_t> LCP(n, 0);
-    libsais_lcp(PLCP.data(), SA.data(), LCP.data(), n);
-
-    sa.resize(n);
-    lcp.resize(n);
-    for (int i = 0; i < n; i++) {
-        sa[i] = SA[i];
-        lcp[i] = LCP[i];
-    }
+    std::vector<int> plcp(n, 0);
+    libsais_plcp(T, sa.data(), plcp.data(), n);
+    lcp.assign(n, 0);
+    libsais_lcp(plcp.data(), sa.data(), lcp.data(), n);
 }
 
 template<class Ty>
