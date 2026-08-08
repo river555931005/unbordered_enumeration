@@ -58,6 +58,7 @@ message(STATUS "libsais_SOURCE_DIR = ${libsais_SOURCE_DIR}")
 set(COMMON_SOURCES
   src/string_utils/KMP_LP.cpp
   src/string_utils/KMP_unbordered.cpp
+  src/string_utils/nielsen_unbordered.cpp
   src/string_utils/suffix_tree.cpp
   src/run_structure/repetition.cpp
   src/string_utils/sa_construction.cpp
@@ -67,6 +68,7 @@ set(COMMON_SOURCES
 set(TEST_SOURCES
   tests/test_lyndonEnumeration.cpp
   tests/test_KMP_unbordered.cpp
+  tests/test_nielsen_unbordered.cpp
   tests/test_KMP_LP.cpp
   tests/test_s_parsing.cpp
   tests/test_repetition.cpp
@@ -76,6 +78,7 @@ set(TEST_SOURCES
 
 add_executable(test_all ${COMMON_SOURCES} ${TEST_SOURCES})
 add_executable(exp       ${COMMON_SOURCES} src/exp.cc)
+add_executable(common_target_bench ${COMMON_SOURCES} benchmarks/common_target_random_window.cpp)
 
 # ============================================================
 # Include directories and linking
@@ -87,9 +90,11 @@ set(COMMON_LIBS
 
 target_include_directories(test_all PRIVATE ${libsais_SOURCE_DIR}/include)
 target_include_directories(exp PRIVATE ${libsais_SOURCE_DIR}/include)
+target_include_directories(common_target_bench PRIVATE src ${libsais_SOURCE_DIR}/include)
 
 target_link_libraries(test_all PRIVATE GTest::gtest GTest::gtest_main ${COMMON_LIBS})
 target_link_libraries(exp PRIVATE ${COMMON_LIBS})
+target_link_libraries(common_target_bench PRIVATE ${COMMON_LIBS})
 
 # ============================================================
 # Tests
