@@ -88,6 +88,7 @@ target_compile_definitions(scan_sweep_bench_counted PRIVATE BENCH_COUNTERS)
 add_executable(nielsen_amortized ${COMMON_SOURCES} benchmarks/nielsen_amortized.cpp)
 add_executable(enum_throughput ${COMMON_SOURCES} benchmarks/enum_throughput.cpp)
 add_executable(enum_ablate ${COMMON_SOURCES} benchmarks/enum_throughput.cpp)
+add_executable(nielsen_kernel ${COMMON_SOURCES} benchmarks/nielsen_kernel.cpp)
 target_compile_definitions(enum_ablate PRIVATE BENCH_ABLATE)
 
 # ============================================================
@@ -106,7 +107,7 @@ target_link_libraries(test_all PRIVATE GTest::gtest GTest::gtest_main ${COMMON_L
 target_link_libraries(exp PRIVATE ${COMMON_LIBS})
 target_link_libraries(common_target_bench PRIVATE ${COMMON_LIBS})
 
-foreach(bench_target scan_sweep_bench scan_sweep_bench_counted nielsen_amortized enum_throughput enum_ablate)
+foreach(bench_target scan_sweep_bench scan_sweep_bench_counted nielsen_amortized enum_throughput enum_ablate nielsen_kernel)
   target_include_directories(${bench_target} PRIVATE src ${libsais_SOURCE_DIR}/include)
   target_link_libraries(${bench_target} PRIVATE ${COMMON_LIBS})
 endforeach()
