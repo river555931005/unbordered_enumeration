@@ -415,6 +415,49 @@ void collect_main_lorentz(
     collect_main_lorentz(right, middle, workspace, report);
 }
 
+// Below this window size the recursion costs more in bookkeeping than the work
+// it avoids: each node resizes two vectors, rebuilds a pattern prefix table and
+// runs two KMP passes, and a length-33 doubled word produces about 130 such
+// nodes for roughly 16 units of real work.  A window this small is handled by
+// one direct scan instead.  The threshold is a constant, so the O(n log n)
+// bound is untouched -- the same trade introsort makes when it hands short
+// ranges to insertion sort.
+constexpr int kSmallWindowLimit = 64;
+
+// Reports every maximal repetition contained in text[0, len) whose period the
+// coverage still cares about.  Repetitions crossing this window's boundary were
+// already reported by an ancestor node, and one contained in a window cannot
+// extend past it, so "maximal here" and "maximal in the whole text" coincide.
+void collect_small_window(
+    std::string_view text,
+    int offset,
+    RotationCoverage &coverage
+) {
+    const int len = static_cast<int>(text.size());
+    for (int period = 1; period * 2 <= len; ++period) {
+        // A period the coverage would discard is not worth scanning for, and
+        // periods only grow, so this ends the loop rather than skipping.
+        if (!coverage.period_is_relevant(period)) break;
+
+        int i = 0;
+        while (i + period < len) {
+            if (text[i] != text[i + period]) {
+                ++i;
+                continue;
+            }
+            int j = i;
+            while (j + period < len && text[j] == text[j + period]) ++j;
+            // text[i..j-1] all match at distance `period`, so the repetition
+            // spans [i, j-1+period]; it reaches exponent 2 when j - i >= period.
+            if (j - i >= period) {
+                coverage.add(offset + i, offset + j - 1 + period, period);
+                if (coverage.complete()) return;
+            }
+            i = j + 1;
+        }
+    }
+}
+
 void collect_main_lorentz_coverage(
     std::string_view text,
     int offset,
@@ -427,6 +470,11 @@ void collect_main_lorentz_coverage(
             offset,
             offset + static_cast<int>(text.size()) - 1
         )) {
+        return;
+    }
+
+    if (text.size() <= kSmallWindowLimit) {
+        collect_small_window(text, offset, coverage);
         return;
     }
 
