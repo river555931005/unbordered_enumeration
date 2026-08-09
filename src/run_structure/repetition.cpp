@@ -603,6 +603,127 @@ void find_all_repetition_main_lorentz(
 
 namespace {
 
+// ---------------------------------------------------------------- NSS runs --
+//
+// Every maximal repetition has a Lyndon root, and the root starting at i is
+// exactly S[i, nss[i]) where nss[i] is the next position whose suffix is
+// smaller.  So the runs are recovered by computing nss once per alphabet order
+// and extending each candidate period both ways.  Two orders are needed: a run
+// whose root is Lyndon under one order need not be under the other.
+//
+// nss comes from a stack rather than a suffix array.  That matters here far
+// more than the asymptotics suggest: libsais spends 8.3 us on a 17-byte input
+// and 9.7 us on 33 bytes -- a fixed cost, independent of length -- while the
+// entire budget for a Lyndon word at n = 16 is under a microsecond.
+//
+// Suffix comparisons use direct scans.  On unstructured input those stop after
+// a character or two, but the worst case is quadratic; making the bound
+// unconditional needs Ellert-Fischer's charged ordering of the LCE queries,
+// which is the next step if the constant here proves worth it.
+
+// Length of the longest common prefix of S[i..] and S[j..].
+inline int common_prefix(const char *text, int size, int i, int j) {
+    int length = 0;
+    while (i + length < size && j + length < size &&
+           text[i + length] == text[j + length]) {
+        ++length;
+    }
+    return length;
+}
+
+// Length of the longest common suffix of S[..i) and S[..j).
+inline int common_suffix(const char *text, int i, int j) {
+    int length = 0;
+    while (i - 1 - length >= 0 && j - 1 - length >= 0 &&
+           text[i - 1 - length] == text[j - 1 - length]) {
+        ++length;
+    }
+    return length;
+}
+
+// nss[i] = min{ j > i : suffix j is smaller than suffix i }, or `size`.
+// `ascending` selects the alphabet order.
+//
+// The comparison that settles nss[i] has already measured the common prefix of
+// the two suffixes, which is exactly the right extension the run needs.  Ellert
+// and Fischer's point is to keep it: recomputing it in a second pass doubles
+// the scanning for nothing.
+void compute_nss(
+    const char *text,
+    int size,
+    bool ascending,
+    std::vector<int> &nss,
+    std::vector<int> &right_lce,
+    std::vector<int> &stack
+) {
+    nss.assign(size, size);
+    right_lce.assign(size, 0);
+    stack.clear();
+
+    for (int i = size - 1; i >= 0; --i) {
+        int shared = 0;
+        while (!stack.empty()) {
+            const int candidate = stack.back();
+            shared = common_prefix(text, size, i, candidate);
+            // A suffix that is a proper prefix of the other is the smaller one.
+            bool candidate_is_smaller;
+            if (candidate + shared == size) {
+                candidate_is_smaller = true;
+            } else if (i + shared == size) {
+                candidate_is_smaller = false;
+            } else {
+                const unsigned char left =
+                    static_cast<unsigned char>(text[candidate + shared]);
+                const unsigned char right =
+                    static_cast<unsigned char>(text[i + shared]);
+                candidate_is_smaller = ascending ? (left < right) : (left > right);
+            }
+            if (candidate_is_smaller) break;
+            stack.pop_back();
+        }
+        if (stack.empty()) {
+            nss[i] = size;
+        } else {
+            nss[i] = stack.back();
+            right_lce[i] = shared;
+        }
+        stack.push_back(i);
+    }
+}
+
+void collect_nss_runs(
+    const std::string &text,
+    RotationCoverage &coverage,
+    std::vector<int> &nss,
+    std::vector<int> &right_lce,
+    std::vector<int> &stack
+) {
+    const int size = static_cast<int>(text.size());
+    const char *data = text.data();
+
+    for (int pass = 0; pass < 2; ++pass) {
+        compute_nss(data, size, pass == 0, nss, right_lce, stack);
+
+        for (int i = 0; i < size; ++i) {
+            const int next = nss[i];
+            if (next >= size) continue;
+            const int period = next - i;
+            if (!coverage.period_is_relevant(period)) continue;
+
+            // A run needs left + right >= period to reach exponent 2, so the
+            // left scan can stop as soon as it has enough -- but the exact
+            // boundary is still needed for the interval it covers, so it only
+            // saves work when the run does not exist.
+            const int right = right_lce[i];
+            const int left = common_suffix(data, i, next);
+            if (left + right >= period) {
+                coverage.add(i - left, next + right - 1, period);
+                if (coverage.complete()) return;
+            }
+        }
+    }
+}
+
 // The shared body: fills `coverage` for the doubled text using the requested
 // backend.  Both entry points below differ only in where the storage lives.
 void cover_rotations(
@@ -624,6 +745,9 @@ void cover_rotations(
         collect_main_lorentz_coverage(text, 0, workspace, coverage);
     } else if (algorithm == RepetitionAlgorithm::LyndonTree) {
         collect_lyndon_repetitions(text, coverage);
+    } else if (algorithm == RepetitionAlgorithm::NssRuns) {
+        collect_nss_runs(text, coverage, workspace.lp, workspace.ls,
+                         workspace.pattern);
     } else {
         throw std::invalid_argument("Unknown repetition backend");
     }

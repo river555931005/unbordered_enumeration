@@ -112,6 +112,7 @@ enum class Method {
     Lz,
     MainLorentz,
     LyndonTree,
+    Nss,
     Auto,
     Original,
 };
@@ -132,6 +133,7 @@ const std::vector<MethodSpec> &method_table() {
         {"lz", Method::Lz, false},
         {"main_lorentz", Method::MainLorentz, false},
         {"lyndon_tree", Method::LyndonTree, false},
+        {"nss", Method::Nss, false},
         {"auto", Method::Auto, false},
         {"original", Method::Original, true},
     };
@@ -144,6 +146,7 @@ const std::vector<MethodSpec> &method_table() {
         {"lz", Method::Lz, true},
         {"main_lorentz", Method::MainLorentz, true},
         {"lyndon_tree", Method::LyndonTree, true},
+        {"nss", Method::Nss, true},
         {"auto", Method::Auto, true},
         {"original", Method::Original, false},
     };
@@ -162,6 +165,7 @@ RepetitionAlgorithm backend_algorithm(Method method) {
         case Method::Lz: return RepetitionAlgorithm::LzFactorization;
         case Method::MainLorentz: return RepetitionAlgorithm::MainLorentz;
         case Method::LyndonTree: return RepetitionAlgorithm::LyndonTree;
+        case Method::Nss: return RepetitionAlgorithm::NssRuns;
         default: return RepetitionAlgorithm::Auto;
     }
 }
@@ -317,7 +321,8 @@ void validate_backends(int sigma, int max_length) {
                 expected[rotation] = reference_unbordered(doubled.data() + rotation, length);
             }
             for (Method method : {Method::Lz, Method::MainLorentz,
-                                  Method::LyndonTree, Method::Auto}) {
+                                  Method::LyndonTree, Method::Nss,
+                                  Method::Auto}) {
                 if (backend_indicator(word, method) != expected) {
                     throw std::runtime_error(
                         "backend disagreement on '" + word + "'");

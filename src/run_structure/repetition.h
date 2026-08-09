@@ -12,6 +12,11 @@ enum class RepetitionAlgorithm {
     LzFactorization,
     MainLorentz,
     LyndonTree,
+    // Runs from Lyndon roots, with the next-smaller-suffix array built by a
+    // stack instead of a suffix array (Ellert-Fischer style).  The suffix-array
+    // backends carry libsais's fixed cost -- 8.3 us on a 17-byte input,
+    // independent of size -- which rules them out entirely at short lengths.
+    NssRuns,
 };
 
 // Scratch shared by the Main-Lorentz style crossing searches.

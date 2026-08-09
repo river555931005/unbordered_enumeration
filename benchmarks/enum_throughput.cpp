@@ -166,6 +166,7 @@ int main(int argc, char **argv) {
     if (algorithm_name == "lz") algorithm = RepetitionAlgorithm::LzFactorization;
     else if (algorithm_name == "main_lorentz") algorithm = RepetitionAlgorithm::MainLorentz;
     else if (algorithm_name == "lyndon_tree") algorithm = RepetitionAlgorithm::LyndonTree;
+    else if (algorithm_name == "nss") algorithm = RepetitionAlgorithm::NssRuns;
 
 #ifdef BENCH_ABLATE
     // Incremental cost of each stage, found by stopping progressively earlier
