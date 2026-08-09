@@ -434,26 +434,35 @@ void collect_small_window(
     RotationCoverage &coverage
 ) {
     const int len = static_cast<int>(text.size());
+    const char *data = text.data();
+
     for (int period = 1; period * 2 <= len; ++period) {
         // A period the coverage would discard is not worth scanning for, and
         // periods only grow, so this ends the loop rather than skipping.
         if (!coverage.period_is_relevant(period)) break;
 
-        int i = 0;
-        while (i + period < len) {
-            if (text[i] != text[i + period]) {
-                ++i;
-                continue;
-            }
-            int j = i;
-            while (j + period < len && text[j] == text[j + period]) ++j;
-            // text[i..j-1] all match at distance `period`, so the repetition
-            // spans [i, j-1+period]; it reaches exponent 2 when j - i >= period.
-            if (j - i >= period) {
-                coverage.add(offset + i, offset + j - 1 + period, period);
+        // One pass with a running match length instead of a match/extend/skip
+        // nest.  Over a sigma-letter alphabet the per-character comparison hits
+        // about one time in sigma, so a branch on it is close to unpredictable
+        // and was costing more than the comparison itself; `run` updates
+        // through a conditional move instead.  The only branch left is the
+        // report, which fires once per maximal repetition and so predicts well.
+        const int limit = len - period;
+        int run = 0;
+        for (int i = 0; i < limit; ++i) {
+            const bool match = data[i] == data[i + period];
+            if (!match && run >= period) {
+                // Matches on [i-run, i-1] mean a repetition spanning
+                // [i-run, i-1+period], which reaches exponent 2 exactly when
+                // run >= period.
+                coverage.add(offset + i - run, offset + i - 1 + period, period);
                 if (coverage.complete()) return;
             }
-            i = j + 1;
+            run = match ? run + 1 : 0;
+        }
+        if (run >= period) {
+            coverage.add(offset + limit - run, offset + limit - 1 + period, period);
+            if (coverage.complete()) return;
         }
     }
 }
@@ -645,6 +654,82 @@ void find_all_repetition_main_lorentz(
 
 namespace {
 
+// Rotate an n-bit field left by k: bit i of the result is bit (i+k mod n).
+inline std::uint64_t rotate_left(std::uint64_t bits, int k, int n,
+                                 std::uint64_t mask) {
+    if (k == 0) return bits;
+    return ((bits >> k) | (bits << (n - k))) & mask;
+}
+
+// Whole-word path for n <= 64: the indicator for every rotation fits in one
+// machine word, so the answer is computed on the cycle directly.
+//
+// Rotation r has a border of length b exactly when w[i] == w[i+d mod n] for
+// i = r .. r+b-1, where d = n-b.  Collecting those equalities per shift d into
+// a bitmask turns the whole question into "does this mask contain b consecutive
+// set bits starting at r", which is an AND of b rotations of the mask and costs
+// O(log b) word operations rather than O(n) character comparisons.  Only
+// b <= n/2 needs testing: a longer border implies a period p < n/2, and some
+// multiple of p lands in [n/2, n), giving a border of at most n/2 as well.
+//
+// This replaces the doubled text, the coverage structure, the union-find and
+// the output loop for these lengths -- together about 95% of the per-word cost.
+bool bitparallel_indicator(const char *word, int n, std::uint64_t &out) {
+    if (n > 64) return false;
+    if (n <= 1) { out = 1; return true; }
+
+    const std::uint64_t mask =
+        (n == 64) ? ~0ULL : ((1ULL << n) - 1);
+
+    // Persistent so it never has to be zeroed wholesale; every entry touched
+    // here is put back to zero before returning, so it is always all-zero on
+    // entry.  A zero entry therefore means "this symbol has not appeared yet".
+    static thread_local std::uint64_t symbol_bits[256] = {};
+    unsigned char present[64];
+    int present_count = 0;
+
+    for (int i = 0; i < n; ++i) {
+        const unsigned char c = static_cast<unsigned char>(word[i]);
+        if (symbol_bits[c] == 0) present[present_count++] = c;
+        symbol_bits[c] |= 1ULL << i;
+    }
+
+    std::uint64_t bordered = 0;
+    for (int d = (n + 1) / 2; d < n; ++d) {
+        std::uint64_t equal = 0;
+        for (int k = 0; k < present_count; ++k) {
+            const std::uint64_t bits = symbol_bits[present[k]];
+            equal |= bits & rotate_left(bits, d, n, mask);
+        }
+
+        // AND of `border` consecutive rotations of `equal`, by binary
+        // decomposition: `block` holds the AND of 2^j consecutive rotations.
+        int border = n - d;
+        std::uint64_t accumulated = mask;
+        std::uint64_t block = equal;
+        int block_span = 1;
+        int shift = 0;
+        while (border) {
+            if (border & 1) {
+                accumulated &= rotate_left(block, shift, n, mask);
+                shift += block_span;
+            }
+            border >>= 1;
+            if (border) {
+                block &= rotate_left(block, block_span, n, mask);
+                block_span <<= 1;
+            }
+        }
+        bordered |= accumulated;
+        if (bordered == mask) break;
+    }
+
+    for (int k = 0; k < present_count; ++k) symbol_bits[present[k]] = 0;
+
+    out = ~bordered & mask;
+    return true;
+}
+
 // The shared body: fills `coverage` for the doubled text using the requested
 // backend.  Both entry points below differ only in where the storage lives.
 void cover_rotations(
@@ -679,6 +764,15 @@ void find_unbordered_rotation_indicators(
     RepetitionAlgorithm algorithm,
     std::vector<bool> &indicator
 ) {
+    std::uint64_t bits = 0;
+    if (bitparallel_indicator(text.data(), word_length, bits)) {
+        indicator.assign(word_length, false);
+        for (int i = 0; i < word_length; ++i) {
+            indicator[i] = (bits >> i) & 1ULL;
+        }
+        return;
+    }
+
     std::vector<std::uint8_t> bordered;
     std::vector<int> next_uncovered;
     CrossingWorkspace workspace;
@@ -686,6 +780,12 @@ void find_unbordered_rotation_indicators(
     cover_rotations(text, word_length, algorithm, workspace, coverage);
     coverage.finish(indicator);
 }
+
+#ifdef BENCH_ABLATE
+// Diagnostic build only: 0 runs everything, 1 stops before finish(), 2 stops
+// before the repetition search, 3 stops after building the doubled text.
+int bench_ablate_level = 0;
+#endif
 
 void find_unbordered_rotations(
     std::string_view word,
@@ -695,15 +795,32 @@ void find_unbordered_rotations(
     const int word_length = static_cast<int>(word.size());
     scratch.reset(word_length);
 
+    {
+        std::uint64_t bits = 0;
+        if (bitparallel_indicator(word.data(), word_length, bits)) {
+            scratch.indicator_.assign(1, bits);
+            return;
+        }
+    }
+
     // Rebuild the doubled text in place; `assign` reuses the existing capacity.
     scratch.doubled.assign(word.begin(), word.end());
     scratch.doubled.append(word.begin(), word.end());
     scratch.doubled.push_back('$');
 
+#ifdef BENCH_ABLATE
+    if (bench_ablate_level >= 3) return;
+#endif
     RotationCoverage coverage(
         word_length, scratch.bordered, scratch.next_uncovered);
+#ifdef BENCH_ABLATE
+    if (bench_ablate_level >= 2) return;
+#endif
     cover_rotations(
         scratch.doubled, word_length, algorithm, scratch.workspace, coverage);
+#ifdef BENCH_ABLATE
+    if (bench_ablate_level >= 1) return;
+#endif
     coverage.finish(scratch.indicator_);
 }
 

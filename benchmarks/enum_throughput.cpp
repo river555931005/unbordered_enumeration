@@ -17,6 +17,10 @@
 #include <string>
 #include <vector>
 
+#ifdef BENCH_ABLATE
+extern int bench_ablate_level;
+#endif
+
 namespace {
 
 using bench::Clock;
@@ -112,6 +116,20 @@ std::uint64_t run_kmp(int n, int sigma, long long limit,
     return checksum;
 }
 
+// Ablation: the enumeration loop with no indicator work at all, so the rest of
+// the numbers can be read net of Duval generation and the output scan.
+std::uint64_t run_duval_only(int n, int sigma, long long limit,
+                             std::uint64_t &accepted, long long &words) {
+    std::uint64_t checksum = 0;
+    std::uint64_t local = 0;
+    words = for_each_lyndon(n, sigma, limit, [&](const std::string &word) {
+        checksum += static_cast<unsigned char>(word[0]);
+        local += static_cast<unsigned char>(word[n - 1]);
+    });
+    accepted = local;
+    return checksum;
+}
+
 }  // namespace
 
 int main(int argc, char **argv) {
@@ -149,6 +167,57 @@ int main(int argc, char **argv) {
     else if (algorithm_name == "main_lorentz") algorithm = RepetitionAlgorithm::MainLorentz;
     else if (algorithm_name == "lyndon_tree") algorithm = RepetitionAlgorithm::LyndonTree;
 
+#ifdef BENCH_ABLATE
+    // Incremental cost of each stage, found by stopping progressively earlier
+    // and differencing.  Guessing at the bottleneck already cost one rewrite
+    // that bought nothing.
+    std::cout << "sigma,n,stage,ns_per_word\n";
+    for (int length : lengths) {
+        double stage[4];
+        for (int level = 3; level >= 0; --level) {
+            bench_ablate_level = level;
+            double best = 1e300;
+            for (int repeat = 0; repeat < repeats + 1; ++repeat) {
+                std::uint64_t a = 0;
+                long long w = 0;
+                const auto begin = Clock::now();
+                run_reuse(length, sigma, count, algorithm, a, w);
+                const auto end = Clock::now();
+                if (repeat == 0) continue;
+                best = std::min(best,
+                    std::chrono::duration<double, std::nano>(end - begin).count()
+                        / static_cast<double>(w));
+            }
+            stage[level] = best;
+        }
+        bench_ablate_level = 0;
+
+        double duval = 1e300;
+        for (int repeat = 0; repeat < repeats; ++repeat) {
+            std::uint64_t a = 0;
+            long long w = 0;
+            const auto begin = Clock::now();
+            run_duval_only(length, sigma, count, a, w);
+            const auto end = Clock::now();
+            duval = std::min(duval,
+                std::chrono::duration<double, std::nano>(end - begin).count()
+                    / static_cast<double>(w));
+        }
+
+        const char *names[5] = {"loop+duval", "doubled_text", "coverage_ctor",
+                                "repetition_search", "finish"};
+        const double values[5] = {duval, stage[3] - duval, stage[2] - stage[3],
+                                  stage[1] - stage[2], stage[0] - stage[1]};
+        for (int k = 0; k < 5; ++k) {
+            std::cout << sigma << ',' << length << ',' << names[k] << ','
+                      << values[k] << '\n';
+        }
+        std::cout << sigma << ',' << length << ",TOTAL," << stage[0] << '\n';
+        std::cout.flush();
+    }
+    return 0;
+#endif
+
     std::cout << "sigma,n,words,variant,ns_per_word,accepted_per_word,"
                  "ns_per_output\n";
 
@@ -158,9 +227,10 @@ int main(int argc, char **argv) {
         std::uint64_t reference = 0;
         bool have_reference = false;
 
-        for (int variant = 0; variant < 3; ++variant) {
+        for (int variant = 0; variant < 4; ++variant) {
             const char *name = variant == 0 ? "alloc"
-                             : variant == 1 ? "reuse" : "kmp_per_rotation";
+                             : variant == 1 ? "reuse"
+                             : variant == 2 ? "kmp_per_rotation" : "duval_only";
             double best = 1e300;
             std::uint64_t accepted = 0, checksum = 0;
             long long words = 0;
@@ -174,8 +244,10 @@ int main(int argc, char **argv) {
                                              local_accepted, local_words)
                   : variant == 1 ? run_reuse(length, sigma, count, algorithm,
                                              local_accepted, local_words)
-                                 : run_kmp(length, sigma, count,
-                                           local_accepted, local_words);
+                  : variant == 2 ? run_kmp(length, sigma, count,
+                                           local_accepted, local_words)
+                                 : run_duval_only(length, sigma, count,
+                                                  local_accepted, local_words);
                 const auto end = Clock::now();
                 if (repeat == 0) {
                     checksum = sum; accepted = local_accepted; words = local_words;
@@ -191,7 +263,8 @@ int main(int argc, char **argv) {
                 best = std::min(best, ns / static_cast<double>(words));
             }
 
-            if (!have_reference) { reference = checksum; have_reference = true; }
+            if (variant == 3) { /* different by construction */ }
+            else if (!have_reference) { reference = checksum; have_reference = true; }
             else if (checksum != reference) {
                 std::cerr << "variant " << name << " produced a different "
                              "rotation set at n=" << length << "\n";
