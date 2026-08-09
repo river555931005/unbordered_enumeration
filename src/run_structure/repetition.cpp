@@ -1,4 +1,5 @@
 #include "repetition.h"
+#include "../bench_counters.h"
 #include "../string_utils/sa_construction.h"
 #include <algorithm>
 #include <array>
@@ -10,12 +11,6 @@
 namespace {
 
 using Repetition = std::tuple<int, int, int>;
-
-struct CrossingWorkspace {
-    std::vector<int> lp;
-    std::vector<int> ls;
-    std::vector<int> pattern;
-};
 
 template <typename Reporter>
 void find_right_repetition_impl(
@@ -77,12 +72,22 @@ void find_left_repetition_impl(
 
 class RotationCoverage {
 public:
-    explicit RotationCoverage(int word_length)
+    // Borrows its two arrays so a caller enumerating millions of words can hand
+    // the same storage back every time.  `assign`/`resize` on a vector that is
+    // already large enough does not allocate, so after the first word of a
+    // given length this constructor is pure initialisation.
+    RotationCoverage(
+        int word_length,
+        std::vector<std::uint8_t> &bordered,
+        std::vector<int> &next_uncovered
+    )
         : word_length_(word_length),
           first_(word_length / 2),
-          bordered_(word_length, false),
-          next_uncovered_(word_length + 1),
+          bordered_(bordered),
+          next_uncovered_(next_uncovered),
           covered_count_(0) {
+        bordered_.assign(word_length, 0);
+        next_uncovered_.resize(word_length + 1);
         for (int i = 0; i <= word_length_; ++i) {
             next_uncovered_[i] = i;
         }
@@ -93,9 +98,11 @@ public:
     }
 
     void add(int start, int end, int period) {
+        BENCH_COUNT(coverage_probes, 1);
         if (!period_is_relevant(period) || complete()) {
             return;
         }
+        BENCH_COUNT(repetitions, 1);
 
         int left = std::max(start + period, first_);
         int right = std::min(end - period + 1, first_ + word_length_ - 1);
@@ -107,8 +114,9 @@ public:
         right -= first_;
         for (int position = find_next(left); position <= right;
              position = find_next(position)) {
-            bordered_[position] = true;
+            bordered_[position] = 1;
             ++covered_count_;
+            BENCH_COUNT(coverage_marks, 1);
             next_uncovered_[position] = find_next(position + 1);
         }
     }
@@ -135,6 +143,20 @@ public:
         }
     }
 
+    void finish(std::vector<std::uint64_t> &indicator) const {
+        const std::size_t words =
+            (static_cast<std::size_t>(word_length_) + 63) / 64;
+        indicator.assign(words, 0);
+        for (int i = 0; i < word_length_; ++i) {
+            if (!bordered_[i]) {
+                int rotation = first_ + i;
+                if (rotation >= word_length_) rotation -= word_length_;
+                indicator[static_cast<std::size_t>(rotation) >> 6] |=
+                    1ULL << (rotation & 63);
+            }
+        }
+    }
+
 private:
     int find_next(int position) {
         int root = position;
@@ -151,8 +173,8 @@ private:
 
     int word_length_;
     int first_;
-    std::vector<bool> bordered_;
-    std::vector<int> next_uncovered_;
+    std::vector<std::uint8_t> &bordered_;
+    std::vector<int> &next_uncovered_;
     int covered_count_;
 };
 
@@ -399,6 +421,7 @@ void collect_main_lorentz_coverage(
     CrossingWorkspace &workspace,
     RotationCoverage &coverage
 ) {
+    BENCH_COUNT(ml_calls, 1);
     if (text.size() <= 1 ||
         coverage.text_range_is_covered(
             offset,
@@ -441,6 +464,7 @@ bool prefer_main_lorentz(std::string_view text, int word_length) {
     for (int period = 1; period <= max_period; ++period) {
         int mismatches = 0;
         for (int i = period; i < word_length; ++i) {
+            BENCH_COUNT(heuristic_chars, 1);
             if (text[i] != text[i - period] && ++mismatches > mismatch_limit) {
                 break;
             }
@@ -460,6 +484,7 @@ RepetitionBuckets build_lz_repetition_buckets(
     SA_parsing(text, s_vector, i_vector);
 
     const int factor_count = static_cast<int>(s_vector.size());
+    BENCH_COUNT(lz_factors, factor_count);
     RepetitionBuckets buckets(static_cast<int>(text.size()));
     CrossingWorkspace workspace;
 
@@ -570,14 +595,17 @@ void find_all_repetition_main_lorentz(
     collect_main_lorentz(text, 0, workspace, store);
 }
 
-void find_unbordered_rotation_indicators(
+namespace {
+
+// The shared body: fills `coverage` for the doubled text using the requested
+// backend.  Both entry points below differ only in where the storage lives.
+void cover_rotations(
     const std::string &text,
     int word_length,
     RepetitionAlgorithm algorithm,
-    std::vector<bool> &indicator
+    CrossingWorkspace &workspace,
+    RotationCoverage &coverage
 ) {
-    RotationCoverage coverage(word_length);
-
     if (algorithm == RepetitionAlgorithm::Auto) {
         algorithm = prefer_main_lorentz(text, word_length)
             ? RepetitionAlgorithm::MainLorentz
@@ -587,13 +615,61 @@ void find_unbordered_rotation_indicators(
     if (algorithm == RepetitionAlgorithm::LzFactorization) {
         build_lz_repetition_buckets(text, &coverage);
     } else if (algorithm == RepetitionAlgorithm::MainLorentz) {
-        CrossingWorkspace workspace;
         collect_main_lorentz_coverage(text, 0, workspace, coverage);
     } else if (algorithm == RepetitionAlgorithm::LyndonTree) {
         collect_lyndon_repetitions(text, coverage);
     } else {
         throw std::invalid_argument("Unknown repetition backend");
     }
+}
 
+}  // namespace
+
+void find_unbordered_rotation_indicators(
+    const std::string &text,
+    int word_length,
+    RepetitionAlgorithm algorithm,
+    std::vector<bool> &indicator
+) {
+    std::vector<std::uint8_t> bordered;
+    std::vector<int> next_uncovered;
+    CrossingWorkspace workspace;
+    RotationCoverage coverage(word_length, bordered, next_uncovered);
+    cover_rotations(text, word_length, algorithm, workspace, coverage);
     coverage.finish(indicator);
+}
+
+void find_unbordered_rotations(
+    std::string_view word,
+    RepetitionAlgorithm algorithm,
+    RotationScratch &scratch
+) {
+    const int word_length = static_cast<int>(word.size());
+    scratch.reset(word_length);
+
+    // Rebuild the doubled text in place; `assign` reuses the existing capacity.
+    scratch.doubled.assign(word.begin(), word.end());
+    scratch.doubled.append(word.begin(), word.end());
+    scratch.doubled.push_back('$');
+
+    RotationCoverage coverage(
+        word_length, scratch.bordered, scratch.next_uncovered);
+    cover_rotations(
+        scratch.doubled, word_length, algorithm, scratch.workspace, coverage);
+    coverage.finish(scratch.indicator_);
+}
+
+void RotationScratch::reset(int word_length) {
+    word_length_ = word_length;
+    doubled.reserve(static_cast<std::size_t>(word_length) * 2 + 1);
+    bordered.reserve(word_length);
+    next_uncovered.reserve(static_cast<std::size_t>(word_length) + 1);
+    indicator_.reserve((static_cast<std::size_t>(word_length) + 63) / 64);
+}
+
+void RotationScratch::to_vector(std::vector<bool> &out) const {
+    out.assign(word_length_, false);
+    for (int i = 0; i < word_length_; ++i) {
+        if (is_unbordered(i)) out[i] = true;
+    }
 }

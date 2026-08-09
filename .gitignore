@@ -2,3 +2,7 @@ build/
 build-linux/
 build-win/
 *.bin
+
+# Checkout of 6195eca created by benchmarks/build_original.sh for the
+# Original comparison binary; reproducible, so not tracked.
+.worktrees/

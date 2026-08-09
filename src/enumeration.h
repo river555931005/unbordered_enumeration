@@ -14,6 +14,15 @@ void implicit_enumeration_single_word(
     RepetitionAlgorithm algorithm = RepetitionAlgorithm::Auto
 );
 
+// Allocation-free form for enumeration loops: the caller owns `scratch` and
+// keeps the word, so nothing is copied per call.  Read the result with
+// scratch.is_unbordered(rotation).
+void implicit_enumeration_single_word(
+    std::string_view word,
+    RotationScratch &scratch,
+    RepetitionAlgorithm algorithm = RepetitionAlgorithm::Auto
+);
+
 void nielsen_enumeration(int length, int alphabetSize, std::vector<std::string> &LyndonWords);
 
 bool enumerateLyndonWords(int length, int alphabetSize, std::vector<std::string> &LyndonWords, bool include_shorter_length, int maxCnt = 0);

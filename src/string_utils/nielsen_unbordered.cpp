@@ -1,5 +1,7 @@
 #include "nielsen_unbordered.h"
 
+#include "../bench_counters.h"
+
 #include <algorithm>
 #include <vector>
 
@@ -12,9 +14,12 @@ std::vector<int> z_function(const std::vector<int> &values) {
         if (index <= right) {
             z[index] = std::min(right - index + 1, z[index - left]);
         }
+        BENCH_COUNT(cells, 1);
         while (index + z[index] < size && values[z[index]] == values[index + z[index]]) {
+            BENCH_COUNT(char_cmp, 1);
             ++z[index];
         }
+        BENCH_COUNT(char_cmp, 1);
         if (index + z[index] - 1 > right) {
             left = index;
             right = index + z[index] - 1;
@@ -27,6 +32,7 @@ template <typename CharacterAt>
 bool nielsen_is_unbordered_view(int length, CharacterAt character_at) {
     if (length <= 1) return true;
 
+    BENCH_COUNT(char_cmp, 1);
     if (character_at(0) == character_at(length - 1)) return false;
 
     const int half = length / 2;
@@ -56,6 +62,7 @@ bool nielsen_is_unbordered_view(int length, CharacterAt character_at) {
             interiors_equal = z[left_reversed_offset + suffix_offset] >= interior_length;
         }
 
+        BENCH_COUNT(char_cmp, 2);
         const bool nielsen_condition =
             character_at(insertion_level - 1) != character_at(length - 1) ||
             character_at(length - insertion_level) != character_at(0) ||
@@ -72,6 +79,13 @@ bool nielsen_is_unbordered(const std::string &word) {
     return nielsen_is_unbordered_view(
         length,
         [&word](int index) { return word[index]; }
+    );
+}
+
+bool nielsen_is_unbordered_ptr(const char *data, int length) {
+    return nielsen_is_unbordered_view(
+        length,
+        [data](int index) { return data[index]; }
     );
 }
 

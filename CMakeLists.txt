@@ -80,6 +80,14 @@ add_executable(test_all ${COMMON_SOURCES} ${TEST_SOURCES})
 add_executable(exp       ${COMMON_SOURCES} src/exp.cc)
 add_executable(common_target_bench ${COMMON_SOURCES} benchmarks/common_target_random_window.cpp)
 
+# v2 benchmark harness.  The counted build carries operation counters and is
+# never used for timing; the timing build compiles them out entirely.
+add_executable(scan_sweep_bench ${COMMON_SOURCES} benchmarks/scan_sweep_bench.cpp)
+add_executable(scan_sweep_bench_counted ${COMMON_SOURCES} benchmarks/scan_sweep_bench.cpp)
+target_compile_definitions(scan_sweep_bench_counted PRIVATE BENCH_COUNTERS)
+add_executable(nielsen_amortized ${COMMON_SOURCES} benchmarks/nielsen_amortized.cpp)
+add_executable(enum_throughput ${COMMON_SOURCES} benchmarks/enum_throughput.cpp)
+
 # ============================================================
 # Include directories and linking
 # ============================================================
@@ -95,6 +103,11 @@ target_include_directories(common_target_bench PRIVATE src ${libsais_SOURCE_DIR}
 target_link_libraries(test_all PRIVATE GTest::gtest GTest::gtest_main ${COMMON_LIBS})
 target_link_libraries(exp PRIVATE ${COMMON_LIBS})
 target_link_libraries(common_target_bench PRIVATE ${COMMON_LIBS})
+
+foreach(bench_target scan_sweep_bench scan_sweep_bench_counted nielsen_amortized enum_throughput)
+  target_include_directories(${bench_target} PRIVATE src ${libsais_SOURCE_DIR}/include)
+  target_link_libraries(${bench_target} PRIVATE ${COMMON_LIBS})
+endforeach()
 
 # ============================================================
 # Tests

@@ -1,5 +1,15 @@
 # Common-target random-window benchmark
 
+> **v1 record, superseded.** Kept unchanged for provenance. This protocol holds
+> `K = 100` fixed while `n` grows 1000x, so the number of scanned rotations stays
+> near 180 at every length and the scan coverage slides from 0.186 to 0.00017.
+> That is the axis which decides whether a whole-word backend or a per-rotation
+> predicate wins, so the resulting ~2.7x ratio is measured at one arbitrary
+> operating point that happens to sit almost exactly on the crossover. The
+> cross-binary hash check described below was never executed by any script in
+> this repository. See `README_methodology.md` for the v2 protocol and the full
+> list of defects.
+
 This benchmark compares every method against the same input workload and exact
 output sequence at large n.
 

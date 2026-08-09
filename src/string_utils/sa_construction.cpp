@@ -1,4 +1,5 @@
 #include "sa_construction.h"
+#include "../bench_counters.h"
 #include <algorithm>
 #include <cstdint>
 #include <numeric>
@@ -28,6 +29,7 @@ std::vector<int> build_lcp_kasai(const std::string &s, const std::vector<int> &s
 }
 
 void sa_construction(const std::string &text, std::vector<int> &sa) {
+    BENCH_COUNT(sa_calls, 1);
     const int32_t n = static_cast<int32_t>(text.size());
     const uint8_t* T = reinterpret_cast<const uint8_t*>(text.data());
     sa.assign(n, 0);
@@ -35,6 +37,7 @@ void sa_construction(const std::string &text, std::vector<int> &sa) {
 }
 
 void sa_lcp_construction(const std::string &text, std::vector<int> &sa, std::vector<int> &lcp){
+    BENCH_COUNT(sa_calls, 1);
     const int32_t n = static_cast<int32_t>(text.size());
     const uint8_t* T = reinterpret_cast<const uint8_t*>(text.data());
     sa.assign(n, 0);

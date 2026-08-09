@@ -1,5 +1,13 @@
 # Random-start / checkpoint benchmark
 
+> **v1 record, superseded.** Kept unchanged for provenance. The `nielsen_cold`
+> column here times native Nielsen enumeration against a random-access target it
+> structurally cannot serve — it builds whole length levels by center insertion —
+> which is why it reports 33 s at `n = 64000` against ~50 ms for everything else.
+> `nielsen_amortized.cpp` measures the quantity that is actually comparable: cost
+> per produced word, and the length at which its memory becomes infeasible. See
+> `README_methodology.md`.
+
 This benchmark compares output materialization under two timing boundaries.
 
 - `warm`: valid random input state is prepared before timing. KMP, LZ, Main–Lorentz,

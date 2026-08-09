@@ -37,6 +37,14 @@ void implicit_enumeration_single_word(
     indicators.push_back(indicator);
 }
 
+void implicit_enumeration_single_word(
+    std::string_view word,
+    RotationScratch &scratch,
+    RepetitionAlgorithm algorithm
+) {
+    find_unbordered_rotations(word, algorithm, scratch);
+}
+
 void nielsen_enumeration(int length, int alphabetSize, std::vector<std::string> &LyndonWords) {
     std::string alphabets = "abcdefghijklmnopqrstuvwxyz";
     

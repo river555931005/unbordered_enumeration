@@ -13,3 +13,8 @@ bool nielsen_is_unbordered_rotation(
     const std::string &word,
     std::size_t rotation_start
 );
+
+// Same recognition over an already-contiguous window of `length` characters.
+// Benchmarks use this so every rotation predicate reads the same doubled
+// buffer and none of them pays a wrap-around branch the others avoid.
+bool nielsen_is_unbordered_ptr(const char *data, int length);
