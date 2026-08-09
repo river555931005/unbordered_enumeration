@@ -44,8 +44,11 @@ void KMP_LP_text(
 ) {
     int m = pattern.size(), n = LP.size(), l = text.size(), j = 0;
     
-    LP_pattern.assign(m, 0);
+    // KMP_LP_pattern writes every entry, so zero-filling first is pure waste;
+    // at these sizes the fill was a measurable share of the call.
+    LP_pattern.resize(m);
     KMP_LP_pattern(LP_pattern, pattern);
+    const int pattern_size = m;
     
     // necessary because k start at 1
     while (j < m && j < l && pattern[j] == text[j]) { j++; }
@@ -61,7 +64,7 @@ void KMP_LP_text(
 
         for (int i = 2; i < n; i++) {
             len = k + LP[k] - i; // [i, k+LP[k]-1]
-            if (i-k < LP_pattern.size() && LP_pattern[i-k] < len) {
+            if (i-k < pattern_size && LP_pattern[i-k] < len) {
                 // std::cout << i << ",a" << "\n";
                 LP[i] = LP_pattern[i-k];
             } else {
@@ -117,8 +120,10 @@ void KMP_LS_text(
 ) {
     int m = pattern.size(), n = LS.size(), l = text.size(), j = 0;
 
-    LS_pattern.assign(m, 0);
+    // Same as above: KMP_LS_pattern fills every entry.
+    LS_pattern.resize(m);
     KMP_LS_pattern(LS_pattern, pattern);
+    const int pattern_size = m;
     
     // necessary because k start at n-2
     while (m-1-j >= 0 && l-1-j >= 0 && pattern[m-1-j] == text[l-1-j]) { j++; }
@@ -133,7 +138,7 @@ void KMP_LS_text(
 
         for (int i = n-3; i >= 0; i--) {
             len = i - k + LS[k]; // [k-LS[k]+1, i]
-            if (i+m-k-1 < LS_pattern.size() && LS_pattern[i+m-k-1] < len) { // i+(m-1-k)
+            if (i+m-k-1 < pattern_size && LS_pattern[i+m-k-1] < len) { // i+(m-1-k)
                 LS[i] = LS_pattern[i+m-k-1];
             } else {
                 if (i <= k - LS[k] + 1) { j = 0; }
