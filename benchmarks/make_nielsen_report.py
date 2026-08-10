@@ -30,11 +30,14 @@ def load(path):
         return json.load(handle)
 
 
+# Labels carry the complexity in the chart's own unit -- per output word --
+# not the per-Lyndon-word cost.  Those differ by a factor of n, which is the
+# whole point, so mixing them in one legend makes the chart contradict itself.
 SERIES = [
-    ("Nielsen, as shipped", "nielsen_orig", 2),
-    ("Nielsen, allocations removed", "nielsen_tuned", 4),
-    ("ours — NSS runs, O(n)", "nss", 1),
-    ("ours — Main-Lorentz, O(n log n)", "main_lorentz", 3),
+    ("Nielsen, as shipped — Θ(n)", "nielsen_orig", 2),
+    ("Nielsen, allocations removed — Θ(n)", "nielsen_tuned", 4),
+    ("ours, NSS runs — Θ(1)", "nss", 1),
+    ("ours, Main-Lorentz — Θ(log n)", "main_lorentz", 3),
 ]
 
 VALIDATION = [(12, 78.4, 72.7), (13, 71.9, 70.9), (14, 82.3, 74.4),
@@ -151,10 +154,20 @@ stops at 17.</p>
 </div>
 
 <h2>Cost per output word</h2>
-<p>Nielsen materialises every word it produces, so its cost per output grows
-with n. Ours computes one indicator per Lyndon word in O(n) and that word yields
-Θ(n) unbordered rotations, so the cost per output is flat. The curves therefore
-cross exactly once, and the crossing is measured rather than extrapolated.</p>
+<p>Two units are in play and they differ by a factor of n. Our per-word costs
+are O(n) for the NSS runs backend and O(n log n) for Main-Lorentz — but a Lyndon
+word of length n yields Θ(n) unbordered rotations, so <em>per output word</em>
+those become Θ(1) and Θ(log n). Nielsen materialises every word it produces, so
+it is Θ(n) in both units. The axis below is per output word, which is why our
+curve is flat and Nielsen's rises; the curves therefore cross exactly once, and
+the crossing is measured rather than extrapolated.</p>
+
+<div class="scroll"><table class="num"><thead><tr><th>method</th>
+<th>per Lyndon word</th><th>per output word</th></tr></thead><tbody>
+<tr><td>Nielsen</td><td>Θ(n)</td><td>Θ(n)</td></tr>
+<tr><td>ours, NSS runs</td><td>O(n)</td><td>Θ(1)</td></tr>
+<tr><td>ours, Main-Lorentz</td><td>O(n log n)</td><td>Θ(log n)</td></tr>
+</tbody></table></div>
 <div class="panel">{chart_cost}
 <p class="caption">σ = 3, both axes logarithmic. 20,000 sampled units per point,
 minimum of 5 repeats, ratio of sums.</p></div>
@@ -173,8 +186,8 @@ crossover sits: {ratio_note} against the shipped version,
 <h2>The ratio is the asymptotic separation</h2>
 <p>Plotting Nielsen's cost divided by ours removes the need for the curves to
 meet anywhere in particular. On log–log axes the slope is what the theory
-predicts: Θ(n) against Θ(1) gives slope 1, and a method that only wins by a
-constant gives slope 0.</p>
+predicts: Θ(n) against Θ(1) gives slope 1, Θ(n) against Θ(log n) gives slightly
+less, and a method that only wins by a constant gives slope 0.</p>
 <div class="panel">{chart_ratio}
 <p class="caption">Above 1, our method is cheaper per output word.</p></div>
 
