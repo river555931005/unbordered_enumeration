@@ -36,6 +36,7 @@ def load(path):
 SERIES = [
     ("Nielsen, as shipped — Θ(n)", "nielsen_orig", 2),
     ("Nielsen, allocations removed — Θ(n)", "nielsen_tuned", 4),
+    ("this repo at master — Θ(1)", "repo_master", 8),
     ("ours, NSS runs — Θ(1)", "nss", 1),
     ("ours, Main-Lorentz — Θ(log n)", "main_lorentz", 3),
 ]
@@ -52,13 +53,13 @@ SMALL_N = [
 ]
 
 
-def crossing(rows, key):
+def crossing(rows, key, against="nss"):
     """Largest n where Nielsen is still cheaper, and the first where it is not."""
     previous = None
     for row in rows:
-        if not row.get(key):
+        if not row.get(key) or not row.get(against):
             continue
-        ratio = row[key] / row["nss"]
+        ratio = row[key] / row[against]
         if previous and previous[1] < 1 <= ratio:
             return previous[0], row["n"]
         previous = (row["n"], ratio)
@@ -113,15 +114,18 @@ def main():
 
     cross_orig = crossing(rows, "nielsen_orig")
     cross_tuned = crossing(rows, "nielsen_tuned")
+    cross_master = crossing(rows, "nielsen_orig", "repo_master")
 
     cost_table = table(
         ["n", "Nielsen as shipped", "Nielsen, allocations removed",
-         "ours (NSS)", "ours (Main-Lorentz)", "ratio vs shipped"],
+         "this repo at master", "ours (NSS)", "ours (Main-Lorentz)",
+         "master ÷ ours"],
         [[r["n"],
           f"{r['nielsen_orig']:.0f}" if r.get("nielsen_orig") else "–",
-          f"{r['nielsen_tuned']:.0f}", f"{r['nss']:.0f}",
-          f"{r['main_lorentz']:.0f}",
-          f"{r['nielsen_orig'] / r['nss']:.2f}×" if r.get("nielsen_orig") else "–"]
+          f"{r['nielsen_tuned']:.0f}",
+          f"{r['repo_master']:.0f}" if r.get("repo_master") else "–",
+          f"{r['nss']:.0f}", f"{r['main_lorentz']:.0f}",
+          f"{r['repo_master'] / r['nss']:.1f}×" if r.get("repo_master") else "–"]
          for r in rows], "num")
 
     validation_table = table(
@@ -140,10 +144,12 @@ def main():
         [[n, f"{counts[n]:,}", f"{counts[n] * n * 3.5 / 2**30:,.1f} GB"]
          for n in (16, 18, 20, 24, 32, 48, 64)], "num")
 
-    ratio_note = (f"between n = {cross_orig[0]} and n = {cross_orig[1]}"
+    ratio_note = (f"n = {cross_orig[0]}–{cross_orig[1]}"
                   if cross_orig else "outside the measured range")
-    tuned_note = (f"between n = {cross_tuned[0]} and n = {cross_tuned[1]}"
-                  if cross_tuned else "not reached in the measured range")
+    cross_master_note = (f"n = {cross_master[0]}–{cross_master[1]}"
+                         if cross_master else "outside the measured range")
+    tuned_note = (f"n = {cross_tuned[0]}–{cross_tuned[1]}"
+                  if cross_tuned else "beyond the measured range")
 
     body = f"""<div class="wrap">
 <h1>Enumerating unbordered words: our method against Nielsen's</h1>
@@ -153,10 +159,10 @@ lets the comparison run to n = 8,192 on a machine where the shipped enumerator
 stops at 17.</p>
 
 <div class="kpis">
-<div class="kpi"><b>{ratio_note.split()[-1]}</b><span>crossover against the enumerator as shipped</span></div>
+<div class="kpi"><b>{ratio_note.split(chr(61))[-1]}</b><span>crossover, NSS backend against the shipped enumerator</span></div>
 <div class="kpi"><b>1.18×</b><span>median round-to-round spread, pinned and interleaved</span></div>
 <div class="kpi"><b>8,192</b><span>longest length measured, against a memory limit of 17</span></div>
-<div class="kpi"><b>Θ(1) vs Θ(n)</b><span>cost per output word, ours against Nielsen's</span></div>
+<div class="kpi"><b>{cross_master_note.split(chr(61))[-1]}</b><span>crossover, this repo at master against the same</span></div>
 </div>
 
 <h2>Cost per output word</h2>
@@ -184,14 +190,24 @@ leaves L2 — the Θ(1) is in the operation count, not in the memory system.</p>
 
 {cost_table}
 
-<div class="note"><b>The two Nielsen curves are the same algorithm.</b> The
-shipped enumerator allocates a <code>std::string</code> per word and, in its
-condition check, builds two substrings for every one of the σ²=9 candidates even
-though that comparison does not depend on the inserted pair. Hoisting the
-comparison and writing children into a flat buffer changes no output and no
-asymptotics — it is 3–14× faster. Which curve is the opponent decides where the
-crossover sits: {ratio_note} against the shipped version,
-{tuned_note} against the tuned one.</div>
+<div class="note"><b>Three of these five curves are the same two algorithms.</b>
+The shipped Nielsen enumerator allocates a <code>std::string</code> per word and,
+in its condition check, builds two substrings for every one of the σ²=9
+candidates even though that comparison does not depend on the inserted pair.
+Removing both changes no output and no asymptotics, and is worth 3–14×. On our
+side the same thing holds: <code>this repo at master</code> passes
+<code>w w $</code> to <code>find_all_repetition</code> <em>by value</em>,
+materialises every run into a vector of tuples, and reallocates its working
+vectors for each word; the NSS backend does the same job with one reusable
+context and no run list, and is worth 7–11×. Neither gap is algorithmic, and
+each one moves the crossover by an order of magnitude in n.</div>
+
+<div class="note"><b>Where each pairing crosses.</b> Against the enumerator as
+shipped, this repo at master crosses at {cross_master_note}, and the NSS backend
+at {ratio_note}. Against Nielsen with its allocations removed, the NSS backend
+crosses at {tuned_note} and master does not cross in the measured range. So the
+comparison has two independent implementation choices in it, and the answer
+ranges over two orders of magnitude in n depending on how they are set.</div>
 
 <div class="note"><b>How firm are these numbers?</b> Round to round on a quiet
 machine the same point varies by 1.09–1.21× at the median (worst 1.94×), and the
