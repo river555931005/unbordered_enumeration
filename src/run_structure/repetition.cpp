@@ -626,8 +626,10 @@ inline int common_prefix(const char *text, int size, int i, int j) {
     int length = 0;
     while (i + length < size && j + length < size &&
            text[i + length] == text[j + length]) {
+        BENCH_COUNT(char_cmp, 1);
         ++length;
     }
+    BENCH_COUNT(char_cmp, 1);
     return length;
 }
 
@@ -636,8 +638,10 @@ inline int common_suffix(const char *text, int i, int j) {
     int length = 0;
     while (i - 1 - length >= 0 && j - 1 - length >= 0 &&
            text[i - 1 - length] == text[j - 1 - length]) {
+        BENCH_COUNT(char_cmp, 1);
         ++length;
     }
+    BENCH_COUNT(char_cmp, 1);
     return length;
 }
 
@@ -687,6 +691,7 @@ void compute_nss(
             nss[i] = stack.back();
             right_lce[i] = shared;
         }
+        BENCH_COUNT(cells, 1);
         stack.push_back(i);
     }
 }

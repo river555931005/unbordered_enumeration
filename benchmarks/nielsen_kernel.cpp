@@ -40,6 +40,7 @@ std::string sample_unbordered(int length, int sigma, std::mt19937_64 &generator)
 // Even target: two characters inserted at the centre, guarded by Nielsen's
 // condition.  `parent` has length m = n - 2.
 std::uint64_t expand_even_faithful(const std::string &parent, int sigma,
+                                   std::vector<std::string> &level,
                                    std::uint64_t &children) {
     const int m = static_cast<int>(parent.size());
     const int half = m / 2;
@@ -48,6 +49,9 @@ std::uint64_t expand_even_faithful(const std::string &parent, int sigma,
         for (int k = 0; k < sigma; ++k) {
             const char first = static_cast<char>('a' + j);
             const char second = static_cast<char>('a' + k);
+            // Reproduced from src/enumeration.cc, including the two substr
+            // allocations the condition performs for every one of the sigma^2
+            // candidates even though it does not depend on them.
             if (first != parent[m - 1] || second != parent[0] ||
                 parent.substr(1, half - 1) != parent.substr(half, half - 1)) {
                 std::string child = parent.substr(0, half);
@@ -55,6 +59,9 @@ std::uint64_t expand_even_faithful(const std::string &parent, int sigma,
                 child.push_back(second);
                 child += parent.substr(half, half);
                 checksum += static_cast<unsigned char>(child[0]) + child.size();
+                // The shipped enumerator keeps the level, so the push and the
+                // memory it touches are part of what it costs.
+                level.push_back(std::move(child));
                 ++children;
             }
         }
@@ -117,6 +124,7 @@ std::uint64_t expand_odd_tuned(const std::string &parent, int sigma,
 }
 
 std::uint64_t expand_odd_faithful(const std::string &parent, int sigma,
+                                  std::vector<std::string> &level,
                                   std::uint64_t &children) {
     const int m = static_cast<int>(parent.size());
     const int half = m / 2;
@@ -126,6 +134,7 @@ std::uint64_t expand_odd_faithful(const std::string &parent, int sigma,
         child.push_back(static_cast<char>('a' + j));
         child += parent.substr(half, half);
         checksum += static_cast<unsigned char>(child[0]) + child.size();
+        level.push_back(std::move(child));
         ++children;
     }
     return checksum;
@@ -185,11 +194,16 @@ int main(int argc, char **argv) {
                 std::uint64_t local_children = 0, sum = 0;
                 std::vector<char> out;
                 out.reserve(static_cast<std::size_t>(n + 2) * 16);
+                // The level the shipped enumerator would be filling.  Keeping
+                // it for the whole batch is what makes the memory traffic
+                // resemble a real level rather than one hot cache line.
+                std::vector<std::string> level;
+                level.reserve(parents.size() * 9);
                 const auto begin = Clock::now();
                 for (const std::string &parent : parents) {
                     if (variant == 0) {
-                        sum += even ? expand_even_faithful(parent, sigma, local_children)
-                                    : expand_odd_faithful(parent, sigma, local_children);
+                        sum += even ? expand_even_faithful(parent, sigma, level, local_children)
+                                    : expand_odd_faithful(parent, sigma, level, local_children);
                     } else {
                         out.clear();
                         sum += even ? expand_even_tuned(parent, sigma, out, local_children)

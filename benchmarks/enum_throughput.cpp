@@ -116,6 +116,32 @@ std::uint64_t run_kmp(int n, int sigma, long long limit,
     return checksum;
 }
 
+// Sampled mode: uniform Lyndon words instead of a complete Duval enumeration,
+// so the same per-output cost can be measured at lengths where enumerating
+// every word is impossible.  A uniform primitive word canonicalised to its
+// least rotation is a uniform Lyndon word, because every primitive conjugacy
+// class has exactly n distinct rotations.
+//
+// The estimator is the ratio of sums -- total batch time over total accepted
+// rotations -- not the average of each word's own cost/output ratio.  Those
+// two differ, and only the first is the quantity a real enumeration would pay.
+std::uint64_t run_sampled(const std::vector<std::string> &words,
+                          RepetitionAlgorithm algorithm,
+                          std::uint64_t &accepted) {
+    RotationScratch scratch;
+    std::uint64_t checksum = 0;
+    std::uint64_t local = 0;
+    for (const std::string &word : words) {
+        implicit_enumeration_single_word(word, scratch, algorithm);
+        const int length = scratch.word_length();
+        for (int i = 0; i < length; ++i) {
+            if (scratch.is_unbordered(i)) { ++local; checksum += i + 1; }
+        }
+    }
+    accepted = local;
+    return checksum;
+}
+
 // Ablation: the enumeration loop with no indicator work at all, so the rest of
 // the numbers can be read net of Duval generation and the output scan.
 std::uint64_t run_duval_only(int n, int sigma, long long limit,
@@ -138,6 +164,7 @@ int main(int argc, char **argv) {
     int repeats = 5;
     std::vector<int> lengths = {8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 48, 64};
     std::string algorithm_name = "auto";
+    int sample_count = 0;
 
     for (int i = 1; i + 1 < argc; i += 2) {
         const std::string key = argv[i], value = argv[i + 1];
@@ -145,6 +172,7 @@ int main(int argc, char **argv) {
         else if (key == "--count") count = std::stoll(value);
         else if (key == "--repeats") repeats = std::stoi(value);
         else if (key == "--algorithm") algorithm_name = value;
+        else if (key == "--sample") sample_count = std::stoi(value);
         else if (key == "--lengths") {
             lengths.clear();
             std::size_t start = 0;
@@ -160,6 +188,47 @@ int main(int argc, char **argv) {
                          " [--lengths 8,16,32]\n";
             return 2;
         }
+    }
+
+    if (sample_count > 0) {
+        std::cout << "sigma,n,words,ns_per_word,accepted_per_word,ns_per_output\n";
+        RepetitionAlgorithm sampled_algorithm = RepetitionAlgorithm::Auto;
+        if (algorithm_name == "lz") sampled_algorithm = RepetitionAlgorithm::LzFactorization;
+        else if (algorithm_name == "main_lorentz") sampled_algorithm = RepetitionAlgorithm::MainLorentz;
+        else if (algorithm_name == "lyndon_tree") sampled_algorithm = RepetitionAlgorithm::LyndonTree;
+        else if (algorithm_name == "nss") sampled_algorithm = RepetitionAlgorithm::NssRuns;
+
+        for (int length : lengths) {
+            std::vector<std::string> words;
+            words.reserve(sample_count);
+            for (int i = 0; i < sample_count; ++i) {
+                words.push_back(bench::make_workload(
+                    bench::Family::Uniform, sigma, length,
+                    401017u + static_cast<unsigned>(i) * 7919u).word);
+            }
+            double best = 1e300;
+            std::uint64_t accepted = 0, checksum = 0;
+            for (int repeat = 0; repeat < repeats + 1; ++repeat) {
+                std::uint64_t local = 0;
+                const auto begin = Clock::now();
+                const std::uint64_t sum = run_sampled(words, sampled_algorithm, local);
+                const auto end = Clock::now();
+                if (repeat == 0) { accepted = local; checksum = sum; continue; }
+                if (local != accepted || sum != checksum) {
+                    std::cerr << "nondeterministic at n=" << length << "\n";
+                    return 4;
+                }
+                best = std::min(best,
+                    std::chrono::duration<double, std::nano>(end - begin).count()
+                        / static_cast<double>(words.size()));
+            }
+            const double per_word =
+                static_cast<double>(accepted) / static_cast<double>(words.size());
+            std::cout << sigma << ',' << length << ',' << words.size() << ','
+                      << best << ',' << per_word << ',' << best / per_word << '\n';
+            std::cout.flush();
+        }
+        return 0;
     }
 
     RepetitionAlgorithm algorithm = RepetitionAlgorithm::Auto;
