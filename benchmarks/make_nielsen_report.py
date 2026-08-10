@@ -154,7 +154,7 @@ stops at 17.</p>
 
 <div class="kpis">
 <div class="kpi"><b>{ratio_note.split()[-1]}</b><span>crossover against the enumerator as shipped</span></div>
-<div class="kpi"><b>1–11%</b><span>error of the sampled estimator against real enumeration</span></div>
+<div class="kpi"><b>1.18×</b><span>median round-to-round spread, pinned and interleaved</span></div>
 <div class="kpi"><b>8,192</b><span>longest length measured, against a memory limit of 17</span></div>
 <div class="kpi"><b>Θ(1) vs Θ(n)</b><span>cost per output word, ours against Nielsen's</span></div>
 </div>
@@ -176,9 +176,11 @@ the crossing is measured rather than extrapolated.</p>
 </tbody></table></div>
 <div class="panel">{chart_cost}
 <p class="caption">σ = 3, both axes logarithmic. 2,000 sampled units per point,
-5 alternating rounds pinned to one core, minimum taken, ratio of sums. The
-shipped variant is measured to n = 512; beyond that its per-word allocations
-make the sample itself the bottleneck.</p></div>
+5 rounds alternating the two sides, pinned to one core, minimum taken, ratio of
+sums. The shipped variant is measured to n = 512; beyond that its per-word
+allocations make the sample itself the bottleneck. Our curve is flat to within
+7% from n = 16 to 1,536 and rises about 40% by n = 8,192, where the working set
+leaves L2 — the Θ(1) is in the operation count, not in the memory system.</p></div>
 
 {cost_table}
 
@@ -191,15 +193,15 @@ asymptotics — it is 3–14× faster. Which curve is the opponent decides where
 crossover sits: {ratio_note} against the shipped version,
 {tuned_note} against the tuned one.</div>
 
-<div class="note"><b>How firm is the crossover position?</b> The shape is: our
-curve is flat from n = 16 to 8,192 while both Nielsen curves rise, and that holds
-in every round. The <em>position</em> where they meet is much softer. Round to
-round on this machine the same configuration varies by up to 4×, and because the
-two curves meet at a shallow angle, that noise moves the crossing a long way
-along the n axis — earlier protocols put it anywhere from n = 20 to n = 3,300.
-Pinning to one core and alternating the two sides within each round is what
-made the numbers below reproducible; a quiet machine with a fixed clock would
-tighten them further. Quote the interval, not a single n.</div>
+<div class="note"><b>How firm are these numbers?</b> Round to round on a quiet
+machine the same point varies by 1.09–1.21× at the median (worst 1.94×), and the
+two crossovers reproduce exactly against an earlier run taken while the machine
+was loaded, where the same points varied by 2.2–4.0×. Pinning to one core and
+alternating the two sides within each round is what makes that hold: measuring
+one side to completion and then the other lets the machine drift between them,
+and because the curves meet at a shallow angle that drift moves the crossing a
+long way along n. Earlier protocols without it put the first crossover anywhere
+from n = 20 to n = 3,300.</div>
 
 <h2>The ratio is the asymptotic separation</h2>
 <p>Plotting Nielsen's cost divided by ours removes the need for the curves to
