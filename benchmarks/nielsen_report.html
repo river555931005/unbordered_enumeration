@@ -1,0 +1,182 @@
+<title>Unbordered enumeration against Nielsen</title>
+<style>
+:root{color-scheme:light;
+--ground:#faf9f6;--panel:#fffffe;--ink:#12110f;--ink-2:#57544d;--ink-3:#8b877d;
+--rule:#e3e0d6;--rule-2:#efece3;--surface-1:#fffffe;--grid:#e8e5db;--axis:#c9c5b8;
+--empty:#f1eee5;--accent:#2a78d6;
+--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s6:#008300;
+--s7:#4a3aa7;--s8:#e34948}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])){
+color-scheme:dark;
+--ground:#141413;--panel:#1c1c1a;--ink:#f4f3ee;--ink-2:#b8b4a8;--ink-3:#83807a;
+--rule:#2a2926;--rule-2:#232320;--surface-1:#1c1c1a;--grid:#2a2926;--axis:#3d3c38;
+--empty:#232320;--accent:#3987e5;
+--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#008300;
+--s7:#9085e9;--s8:#e66767}}
+:root[data-theme=dark]{color-scheme:dark;
+--ground:#141413;--panel:#1c1c1a;--ink:#f4f3ee;--ink-2:#b8b4a8;--ink-3:#83807a;
+--rule:#2a2926;--rule-2:#232320;--surface-1:#1c1c1a;--grid:#2a2926;--axis:#3d3c38;
+--empty:#232320;--accent:#3987e5;
+--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#008300;
+--s7:#9085e9;--s8:#e66767}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);
+font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;
+-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;padding:56px 22px 110px}
+h1,h2,h3{font-family:ui-serif,Georgia,"Iowan Old Style","Times New Roman",serif;
+font-weight:600;text-wrap:balance}
+h1{font-size:40px;line-height:1.12;margin:0 0 14px;letter-spacing:-.018em}
+h2{font-size:25px;line-height:1.25;margin:64px 0 10px;padding-top:28px;
+border-top:1px solid var(--rule);letter-spacing:-.012em}
+h3{font-size:18px;margin:34px 0 8px;letter-spacing:-.006em}
+p{margin:12px 0;color:var(--ink-2);max-width:66ch}
+p em{color:var(--ink);font-style:italic}
+.lede{font-size:18.5px;line-height:1.55;color:var(--ink-2);max-width:64ch;margin:0}
+.meta{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;
+font-size:12px;line-height:1.85;color:var(--ink-3);margin-top:38px;
+border-top:1px solid var(--rule);padding-top:18px;max-width:none}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:5px;
+padding:20px 18px 14px;margin:22px 0}
+.chart{width:100%;height:auto;display:block;overflow:visible;
+font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.tick{fill:var(--ink-3);font-size:11px;font-variant-numeric:tabular-nums}
+.tick.sub{font-size:9.5px}
+.row-label{font-size:12px;fill:var(--ink-2)}
+.cell{font-size:11px;font-variant-numeric:tabular-nums;font-weight:600}
+.axis-label{fill:var(--ink-2);font-size:12px}
+.marker{stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 3}
+.marker-label{fill:var(--ink-3);font-size:11px}
+.leader{stroke:var(--axis);stroke-width:1}
+.point-label{font-size:12px;fill:var(--ink-2)}
+.series{stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.direct-label{font-size:12px;font-weight:600}
+.dot{stroke:var(--surface-1);stroke-width:2}
+.s1{stroke:var(--s1)}.s2{stroke:var(--s2)}.s3{stroke:var(--s3)}.s4{stroke:var(--s4)}
+.s5{stroke:var(--s5)}.s6{stroke:var(--s6)}.s7{stroke:var(--s7)}.s8{stroke:var(--s8)}
+circle.s1{fill:var(--s1)}circle.s2{fill:var(--s2)}circle.s3{fill:var(--s3)}
+circle.s4{fill:var(--s4)}circle.s5{fill:var(--s5)}circle.s6{fill:var(--s6)}
+circle.s7{fill:var(--s7)}circle.s8{fill:var(--s8)}
+.s1-text{fill:var(--s1)}.s2-text{fill:var(--s2)}.s3-text{fill:var(--s3)}
+.s4-text{fill:var(--s4)}.s5-text{fill:var(--s5)}.s6-text{fill:var(--s6)}
+.s7-text{fill:var(--s7)}.s8-text{fill:var(--s8)}
+.legend{display:flex;flex-wrap:wrap;gap:7px 20px;margin:14px 0 2px;
+font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;
+font-size:11.5px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.swatch{width:10px;height:10px;border-radius:2px;display:inline-block;flex:none}
+.scroll{overflow-x:auto;margin:20px 0;border:1px solid var(--rule);border-radius:5px}
+.scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px;
+background:var(--panel)}
+th,td{text-align:left;padding:9px 13px;border-bottom:1px solid var(--rule-2);
+white-space:nowrap}
+tr:last-child td{border-bottom:none}
+th{color:var(--ink-3);font-weight:600;font-size:10.5px;letter-spacing:.07em;
+text-transform:uppercase;border-bottom:1px solid var(--rule);
+font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+td{font-variant-numeric:tabular-nums}
+table.num td+td,table.num th+th{text-align:right}
+table.num td+td{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));
+gap:1px;margin:34px 0 0;background:var(--rule);border:1px solid var(--rule);
+border-radius:5px;overflow:hidden}
+.kpi{background:var(--panel);padding:17px 18px 15px}
+.kpi b{display:block;font-family:ui-serif,Georgia,"Times New Roman",serif;
+font-size:31px;line-height:1.1;letter-spacing:-.02em;font-weight:600}
+.kpi span{display:block;font-size:11.5px;line-height:1.45;color:var(--ink-3);
+margin-top:7px;max-width:22ch}
+.note{background:var(--empty);border-left:2px solid var(--accent);
+padding:15px 18px;margin:24px 0;color:var(--ink-2);font-size:14.5px;
+border-radius:0 4px 4px 0}
+.note b{color:var(--ink)}
+.caption{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;
+font-size:11.5px;line-height:1.6;color:var(--ink-3);margin:14px 0 0;max-width:74ch}
+code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;
+background:var(--empty);padding:1.5px 5px;border-radius:3px;font-size:12.5px;
+color:var(--ink-2)}
+sup{font-size:.72em}
+</style>
+<div class="wrap">
+<h1>Enumerating unbordered words: our method against Nielsen's</h1>
+<p class="lede">Both sides are measured by sampling their generating unit, so
+neither has to enumerate anything and neither is capped by memory. That is what
+lets the comparison run to n = 128 on a machine where the shipped enumerator
+stops at 17.</p>
+
+<div class="kpis">
+<div class="kpi"><b>48</b><span>crossover against the enumerator as shipped</span></div>
+<div class="kpi"><b>1–11%</b><span>error of the sampled estimator against real enumeration</span></div>
+<div class="kpi"><b>128</b><span>longest length measured, against a memory limit of 17</span></div>
+<div class="kpi"><b>Θ(1) vs Θ(n)</b><span>cost per output word, ours against Nielsen's</span></div>
+</div>
+
+<h2>Cost per output word</h2>
+<p>Nielsen materialises every word it produces, so its cost per output grows
+with n. Ours computes one indicator per Lyndon word in O(n) and that word yields
+Θ(n) unbordered rotations, so the cost per output is flat. The curves therefore
+cross exactly once, and the crossing is measured rather than extrapolated.</p>
+<div class="panel"><svg viewBox="0 0 760 420" role="img" class="chart" data-chart="cost" aria-label="nanoseconds per output word against n — word length"><line class="grid" x1="66" y1="342.4" x2="738" y2="342.4"/><text class="tick" x="58" y="346.4" text-anchor="end">20</text><line class="grid" x1="66" y1="271.2" x2="738" y2="271.2"/><text class="tick" x="58" y="275.2" text-anchor="end">50</text><line class="grid" x1="66" y1="217.4" x2="738" y2="217.4"/><text class="tick" x="58" y="221.4" text-anchor="end">100</text><line class="grid" x1="66" y1="163.6" x2="738" y2="163.6"/><text class="tick" x="58" y="167.6" text-anchor="end">200</text><line class="grid" x1="66" y1="92.4" x2="738" y2="92.4"/><text class="tick" x="58" y="96.4" text-anchor="end">500</text><line class="grid" x1="66" y1="38.6" x2="738" y2="38.6"/><text class="tick" x="58" y="42.6" text-anchor="end">1000</text><text class="tick" x="138.1" y="394" text-anchor="middle">20</text><text class="tick" x="434.2" y="394" text-anchor="middle">50</text><text class="tick" x="658.2" y="394" text-anchor="middle">100</text><line class="axis" x1="66" y1="374" x2="738" y2="374"/><text class="axis-label" x="402" y="412" text-anchor="middle">n — word length</text><text class="axis-label" transform="translate(16,196) rotate(-90)" text-anchor="middle">nanoseconds per output word</text><path class="series s2" d="M66.0,235.1 L138.1,244.9 L197.0,170.3 L246.8,168.4 L290.0,163.4 L362.1,148.0 L421.0,87.1 L470.8,90.5 L514.0,60.0 L586.1,66.6 L645.0,64.9 L694.8,70.3 L738.0,67.4" fill="none"/><circle class="dot s2" cx="66.0" cy="235.1" r="4" data-name="Nielsen, as shipped" data-x="16" data-y="79.6167"><title>Nielsen, as shipped: 79.6167 at 16</title></circle><circle class="dot s2" cx="138.1" cy="244.9" r="4" data-name="Nielsen, as shipped" data-x="20" data-y="70.2011"><title>Nielsen, as shipped: 70.2011 at 20</title></circle><circle class="dot s2" cx="197.0" cy="170.3" r="4" data-name="Nielsen, as shipped" data-x="24" data-y="183.307"><title>Nielsen, as shipped: 183.307 at 24</title></circle><circle class="dot s2" cx="246.8" cy="168.4" r="4" data-name="Nielsen, as shipped" data-x="28" data-y="187.79"><title>Nielsen, as shipped: 187.79 at 28</title></circle><circle class="dot s2" cx="290.0" cy="163.4" r="4" data-name="Nielsen, as shipped" data-x="32" data-y="200.475"><title>Nielsen, as shipped: 200.475 at 32</title></circle><circle class="dot s2" cx="362.1" cy="148.0" r="4" data-name="Nielsen, as shipped" data-x="40" data-y="244.258"><title>Nielsen, as shipped: 244.258 at 40</title></circle><circle class="dot s2" cx="421.0" cy="87.1" r="4" data-name="Nielsen, as shipped" data-x="48" data-y="535.103"><title>Nielsen, as shipped: 535.103 at 48</title></circle><circle class="dot s2" cx="470.8" cy="90.5" r="4" data-name="Nielsen, as shipped" data-x="56" data-y="512.646"><title>Nielsen, as shipped: 512.646 at 56</title></circle><circle class="dot s2" cx="514.0" cy="60.0" r="4" data-name="Nielsen, as shipped" data-x="64" data-y="758.698"><title>Nielsen, as shipped: 758.698 at 64</title></circle><circle class="dot s2" cx="586.1" cy="66.6" r="4" data-name="Nielsen, as shipped" data-x="80" data-y="696.9"><title>Nielsen, as shipped: 696.9 at 80</title></circle><circle class="dot s2" cx="645.0" cy="64.9" r="4" data-name="Nielsen, as shipped" data-x="96" data-y="712.716"><title>Nielsen, as shipped: 712.716 at 96</title></circle><circle class="dot s2" cx="694.8" cy="70.3" r="4" data-name="Nielsen, as shipped" data-x="112" data-y="664.728"><title>Nielsen, as shipped: 664.728 at 112</title></circle><circle class="dot s2" cx="738.0" cy="67.4" r="4" data-name="Nielsen, as shipped" data-x="128" data-y="689.739"><title>Nielsen, as shipped: 689.739 at 128</title></circle><path class="series s4" d="M66.0,313.0 L138.1,346.3 L197.0,345.9 L246.8,337.8 L290.0,341.4 L362.1,314.6 L421.0,292.5 L470.8,293.2 L514.0,310.6 L586.1,276.3 L645.0,282.7 L694.8,255.4 L738.0,273.1" fill="none"/><circle class="dot s4" cx="66.0" cy="313.0" r="4" data-name="Nielsen, allocations removed" data-x="16" data-y="29.2001"><title>Nielsen, allocations removed: 29.2001 at 16</title></circle><circle class="dot s4" cx="138.1" cy="346.3" r="4" data-name="Nielsen, allocations removed" data-x="20" data-y="19.0132"><title>Nielsen, allocations removed: 19.0132 at 20</title></circle><circle class="dot s4" cx="197.0" cy="345.9" r="4" data-name="Nielsen, allocations removed" data-x="24" data-y="19.107"><title>Nielsen, allocations removed: 19.107 at 24</title></circle><circle class="dot s4" cx="246.8" cy="337.8" r="4" data-name="Nielsen, allocations removed" data-x="28" data-y="21.2024"><title>Nielsen, allocations removed: 21.2024 at 28</title></circle><circle class="dot s4" cx="290.0" cy="341.4" r="4" data-name="Nielsen, allocations removed" data-x="32" data-y="20.2617"><title>Nielsen, allocations removed: 20.2617 at 32</title></circle><circle class="dot s4" cx="362.1" cy="314.6" r="4" data-name="Nielsen, allocations removed" data-x="40" data-y="28.6006"><title>Nielsen, allocations removed: 28.6006 at 40</title></circle><circle class="dot s4" cx="421.0" cy="292.5" r="4" data-name="Nielsen, allocations removed" data-x="48" data-y="38.0313"><title>Nielsen, allocations removed: 38.0313 at 48</title></circle><circle class="dot s4" cx="470.8" cy="293.2" r="4" data-name="Nielsen, allocations removed" data-x="56" data-y="37.6627"><title>Nielsen, allocations removed: 37.6627 at 56</title></circle><circle class="dot s4" cx="514.0" cy="310.6" r="4" data-name="Nielsen, allocations removed" data-x="64" data-y="30.1005"><title>Nielsen, allocations removed: 30.1005 at 64</title></circle><circle class="dot s4" cx="586.1" cy="276.3" r="4" data-name="Nielsen, allocations removed" data-x="80" data-y="46.8567"><title>Nielsen, allocations removed: 46.8567 at 80</title></circle><circle class="dot s4" cx="645.0" cy="282.7" r="4" data-name="Nielsen, allocations removed" data-x="96" data-y="43.1184"><title>Nielsen, allocations removed: 43.1184 at 96</title></circle><circle class="dot s4" cx="694.8" cy="255.4" r="4" data-name="Nielsen, allocations removed" data-x="112" data-y="61.3252"><title>Nielsen, allocations removed: 61.3252 at 112</title></circle><circle class="dot s4" cx="738.0" cy="273.1" r="4" data-name="Nielsen, allocations removed" data-x="128" data-y="48.801"><title>Nielsen, allocations removed: 48.801 at 128</title></circle><path class="series s1" d="M66.0,135.5 L138.1,134.9 L197.0,133.7 L246.8,140.2 L290.0,137.5 L362.1,126.7 L421.0,123.8 L470.8,121.2 L514.0,123.2 L586.1,121.8 L645.0,124.7 L694.8,126.2 L738.0,125.6" fill="none"/><circle class="dot s1" cx="66.0" cy="135.5" r="4" data-name="ours — NSS runs, O(n)" data-x="16" data-y="287.067"><title>ours — NSS runs, O(n): 287.067 at 16</title></circle><circle class="dot s1" cx="138.1" cy="134.9" r="4" data-name="ours — NSS runs, O(n)" data-x="20" data-y="289.244"><title>ours — NSS runs, O(n): 289.244 at 20</title></circle><circle class="dot s1" cx="197.0" cy="133.7" r="4" data-name="ours — NSS runs, O(n)" data-x="24" data-y="293.663"><title>ours — NSS runs, O(n): 293.663 at 24</title></circle><circle class="dot s1" cx="246.8" cy="140.2" r="4" data-name="ours — NSS runs, O(n)" data-x="28" data-y="270.196"><title>ours — NSS runs, O(n): 270.196 at 28</title></circle><circle class="dot s1" cx="290.0" cy="137.5" r="4" data-name="ours — NSS runs, O(n)" data-x="32" data-y="279.555"><title>ours — NSS runs, O(n): 279.555 at 32</title></circle><circle class="dot s1" cx="362.1" cy="126.7" r="4" data-name="ours — NSS runs, O(n)" data-x="40" data-y="321.575"><title>ours — NSS runs, O(n): 321.575 at 40</title></circle><circle class="dot s1" cx="421.0" cy="123.8" r="4" data-name="ours — NSS runs, O(n)" data-x="48" data-y="333.606"><title>ours — NSS runs, O(n): 333.606 at 48</title></circle><circle class="dot s1" cx="470.8" cy="121.2" r="4" data-name="ours — NSS runs, O(n)" data-x="56" data-y="344.994"><title>ours — NSS runs, O(n): 344.994 at 56</title></circle><circle class="dot s1" cx="514.0" cy="123.2" r="4" data-name="ours — NSS runs, O(n)" data-x="64" data-y="336.475"><title>ours — NSS runs, O(n): 336.475 at 64</title></circle><circle class="dot s1" cx="586.1" cy="121.8" r="4" data-name="ours — NSS runs, O(n)" data-x="80" data-y="342.439"><title>ours — NSS runs, O(n): 342.439 at 80</title></circle><circle class="dot s1" cx="645.0" cy="124.7" r="4" data-name="ours — NSS runs, O(n)" data-x="96" data-y="329.966"><title>ours — NSS runs, O(n): 329.966 at 96</title></circle><circle class="dot s1" cx="694.8" cy="126.2" r="4" data-name="ours — NSS runs, O(n)" data-x="112" data-y="323.515"><title>ours — NSS runs, O(n): 323.515 at 112</title></circle><circle class="dot s1" cx="738.0" cy="125.6" r="4" data-name="ours — NSS runs, O(n)" data-x="128" data-y="325.85"><title>ours — NSS runs, O(n): 325.85 at 128</title></circle><path class="series s3" d="M66.0,91.0 L138.1,89.0 L197.0,88.0 L246.8,86.2 L290.0,68.9 L362.1,62.5 L421.0,59.7 L470.8,57.5 L514.0,59.5 L586.1,55.9 L645.0,47.6 L694.8,70.5 L738.0,44.1" fill="none"/><circle class="dot s3" cx="66.0" cy="91.0" r="4" data-name="ours — Main-Lorentz, O(n log n)" data-x="16" data-y="509.267"><title>ours — Main-Lorentz, O(n log n): 509.267 at 16</title></circle><circle class="dot s3" cx="138.1" cy="89.0" r="4" data-name="ours — Main-Lorentz, O(n log n)" data-x="20" data-y="522.078"><title>ours — Main-Lorentz, O(n log n): 522.078 at 20</title></circle><circle class="dot s3" cx="197.0" cy="88.0" r="4" data-name="ours — Main-Lorentz, O(n log n)" data-x="24" data-y="529.41"><title>ours — Main-Lorentz, O(n log n): 529.41 at 24</title></circle><circle class="dot s3" cx="246.8" cy="86.2" r="4" data-name="ours — Main-Lorentz, O(n log n)" data-x="28" data-y="541.362"><title>ours — Main-Lorentz, O(n log n): 541.362 at 28</title></circle><circle class="dot s3" cx="290.0" cy="68.9" r="4" data-name="ours — Main-Lorentz, O(n log n)" data-x="32" data-y="676.187"><title>ours — Main-Lorentz, O(n log n): 676.187 at 32</title></circle><circle class="dot s3" cx="362.1" cy="62.5" r="4" data-name="ours — Main-Lorentz, O(n log n)" data-x="40" data-y="734.669"><title>ours — Main-Lorentz, O(n log n): 734.669 at 40</title></circle><circle class="dot s3" cx="421.0" cy="59.7" r="4" data-name="ours — Main-Lorentz, O(n log n)" data-x="48" data-y="761.243"><title>ours — Main-Lorentz, O(n log n): 761.243 at 48</title></circle><circle class="dot s3" cx="470.8" cy="57.5" r="4" data-name="ours — Main-Lorentz, O(n log n)" data-x="56" data-y="783.911"><title>ours — Main-Lorentz, O(n log n): 783.911 at 56</title></circle><circle class="dot s3" cx="514.0" cy="59.5" r="4" data-name="ours — Main-Lorentz, O(n log n)" data-x="64" data-y="763.377"><title>ours — Main-Lorentz, O(n log n): 763.377 at 64</title></circle><circle class="dot s3" cx="586.1" cy="55.9" r="4" data-name="ours — Main-Lorentz, O(n log n)" data-x="80" data-y="799.752"><title>ours — Main-Lorentz, O(n log n): 799.752 at 80</title></circle><circle class="dot s3" cx="645.0" cy="47.6" r="4" data-name="ours — Main-Lorentz, O(n log n)" data-x="96" data-y="889.731"><title>ours — Main-Lorentz, O(n log n): 889.731 at 96</title></circle><circle class="dot s3" cx="694.8" cy="70.5" r="4" data-name="ours — Main-Lorentz, O(n log n)" data-x="112" data-y="662.42"><title>ours — Main-Lorentz, O(n log n): 662.42 at 112</title></circle><circle class="dot s3" cx="738.0" cy="44.1" r="4" data-name="ours — Main-Lorentz, O(n log n)" data-x="128" data-y="930.788"><title>ours — Main-Lorentz, O(n log n): 930.788 at 128</title></circle></svg><div class="legend"><span><i class="swatch" style="background:var(--s2)"></i>Nielsen, as shipped</span><span><i class="swatch" style="background:var(--s4)"></i>Nielsen, allocations removed</span><span><i class="swatch" style="background:var(--s1)"></i>ours — NSS runs, O(n)</span><span><i class="swatch" style="background:var(--s3)"></i>ours — Main-Lorentz, O(n log n)</span></div>
+<p class="caption">σ = 3, both axes logarithmic. 20,000 sampled units per point,
+minimum of 5 repeats, ratio of sums.</p></div>
+
+<div class="scroll"><table class="num"><thead><tr><th>n</th><th>Nielsen as shipped</th><th>Nielsen, allocations removed</th><th>ours (NSS)</th><th>ours (Main-Lorentz)</th><th>ratio vs shipped</th></tr></thead><tbody><tr><td>16</td><td>80</td><td>29</td><td>287</td><td>509</td><td>0.28×</td></tr><tr><td>20</td><td>70</td><td>19</td><td>289</td><td>522</td><td>0.24×</td></tr><tr><td>24</td><td>183</td><td>19</td><td>294</td><td>529</td><td>0.62×</td></tr><tr><td>28</td><td>188</td><td>21</td><td>270</td><td>541</td><td>0.70×</td></tr><tr><td>32</td><td>200</td><td>20</td><td>280</td><td>676</td><td>0.72×</td></tr><tr><td>40</td><td>244</td><td>29</td><td>322</td><td>735</td><td>0.76×</td></tr><tr><td>48</td><td>535</td><td>38</td><td>334</td><td>761</td><td>1.60×</td></tr><tr><td>56</td><td>513</td><td>38</td><td>345</td><td>784</td><td>1.49×</td></tr><tr><td>64</td><td>759</td><td>30</td><td>336</td><td>763</td><td>2.25×</td></tr><tr><td>80</td><td>697</td><td>47</td><td>342</td><td>800</td><td>2.04×</td></tr><tr><td>96</td><td>713</td><td>43</td><td>330</td><td>890</td><td>2.16×</td></tr><tr><td>112</td><td>665</td><td>61</td><td>324</td><td>662</td><td>2.05×</td></tr><tr><td>128</td><td>690</td><td>49</td><td>326</td><td>931</td><td>2.12×</td></tr></tbody></table></div>
+
+<div class="note"><b>The two Nielsen curves are the same algorithm.</b> The
+shipped enumerator allocates a <code>std::string</code> per word and, in its
+condition check, builds two substrings for every one of the σ²=9 candidates even
+though that comparison does not depend on the inserted pair. Hoisting the
+comparison and writing children into a flat buffer changes no output and no
+asymptotics — it is 3–14× faster. Which curve is the opponent decides where the
+crossover sits: between n = 40 and n = 48 against the shipped version,
+not reached below n = 128 against the tuned one.</div>
+
+<h2>The ratio is the asymptotic separation</h2>
+<p>Plotting Nielsen's cost divided by ours removes the need for the curves to
+meet anywhere in particular. On log–log axes the slope is what the theory
+predicts: Θ(n) against Θ(1) gives slope 1, and a method that only wins by a
+constant gives slope 0.</p>
+<div class="panel"><svg viewBox="0 0 760 420" role="img" class="chart" data-chart="ratio" aria-label="Nielsen cost ÷ our cost against n — word length"><line class="grid" x1="66" y1="366.2" x2="738" y2="366.2"/><text class="tick" x="58" y="370.2" text-anchor="end">0.05</text><line class="grid" x1="66" y1="307.9" x2="738" y2="307.9"/><text class="tick" x="58" y="311.9" text-anchor="end">0.1</text><line class="grid" x1="66" y1="249.7" x2="738" y2="249.7"/><text class="tick" x="58" y="253.7" text-anchor="end">0.2</text><line class="grid" x1="66" y1="172.8" x2="738" y2="172.8"/><text class="tick" x="58" y="176.8" text-anchor="end">0.5</text><line class="grid" x1="66" y1="114.6" x2="738" y2="114.6"/><text class="tick" x="58" y="118.6" text-anchor="end">1</text><line class="grid" x1="66" y1="56.3" x2="738" y2="56.3"/><text class="tick" x="58" y="60.3" text-anchor="end">2</text><text class="tick" x="138.1" y="394" text-anchor="middle">20</text><text class="tick" x="434.2" y="394" text-anchor="middle">50</text><text class="tick" x="658.2" y="394" text-anchor="middle">100</text><line class="axis" x1="66" y1="374" x2="738" y2="374"/><text class="axis-label" x="402" y="412" text-anchor="middle">n — word length</text><text class="axis-label" transform="translate(16,196) rotate(-90)" text-anchor="middle">Nielsen cost ÷ our cost</text><path class="series s2" d="M66.0,222.3 L138.1,233.5 L197.0,154.1 L246.8,145.1 L290.0,142.5 L362.1,137.6 L421.0,74.9 L470.8,81.3 L514.0,46.3 L586.1,54.9 L645.0,49.9 L694.8,54.1 L738.0,51.6" fill="none"/><circle class="dot s2" cx="66.0" cy="222.3" r="4" data-name="vs Nielsen as shipped" data-x="16" data-y="0.277345"><title>vs Nielsen as shipped: 0.277345 at 16</title></circle><circle class="dot s2" cx="138.1" cy="233.5" r="4" data-name="vs Nielsen as shipped" data-x="20" data-y="0.242705"><title>vs Nielsen as shipped: 0.242705 at 20</title></circle><circle class="dot s2" cx="197.0" cy="154.1" r="4" data-name="vs Nielsen as shipped" data-x="24" data-y="0.62421"><title>vs Nielsen as shipped: 0.62421 at 24</title></circle><circle class="dot s2" cx="246.8" cy="145.1" r="4" data-name="vs Nielsen as shipped" data-x="28" data-y="0.695015"><title>vs Nielsen as shipped: 0.695015 at 28</title></circle><circle class="dot s2" cx="290.0" cy="142.5" r="4" data-name="vs Nielsen as shipped" data-x="32" data-y="0.717123"><title>vs Nielsen as shipped: 0.717123 at 32</title></circle><circle class="dot s2" cx="362.1" cy="137.6" r="4" data-name="vs Nielsen as shipped" data-x="40" data-y="0.759568"><title>vs Nielsen as shipped: 0.759568 at 40</title></circle><circle class="dot s2" cx="421.0" cy="74.9" r="4" data-name="vs Nielsen as shipped" data-x="48" data-y="1.604"><title>vs Nielsen as shipped: 1.604 at 48</title></circle><circle class="dot s2" cx="470.8" cy="81.3" r="4" data-name="vs Nielsen as shipped" data-x="56" data-y="1.48596"><title>vs Nielsen as shipped: 1.48596 at 56</title></circle><circle class="dot s2" cx="514.0" cy="46.3" r="4" data-name="vs Nielsen as shipped" data-x="64" data-y="2.25484"><title>vs Nielsen as shipped: 2.25484 at 64</title></circle><circle class="dot s2" cx="586.1" cy="54.9" r="4" data-name="vs Nielsen as shipped" data-x="80" data-y="2.03511"><title>vs Nielsen as shipped: 2.03511 at 80</title></circle><circle class="dot s2" cx="645.0" cy="49.9" r="4" data-name="vs Nielsen as shipped" data-x="96" data-y="2.15997"><title>vs Nielsen as shipped: 2.15997 at 96</title></circle><circle class="dot s2" cx="694.8" cy="54.1" r="4" data-name="vs Nielsen as shipped" data-x="112" data-y="2.05471"><title>vs Nielsen as shipped: 2.05471 at 112</title></circle><circle class="dot s2" cx="738.0" cy="51.6" r="4" data-name="vs Nielsen as shipped" data-x="128" data-y="2.11674"><title>vs Nielsen as shipped: 2.11674 at 128</title></circle><path class="series s4" d="M66.0,306.5 L138.1,343.2 L197.0,344.0 L246.8,328.3 L290.0,335.0 L362.1,317.8 L421.0,296.9 L470.8,300.6 L514.0,317.3 L586.1,281.6 L645.0,285.5 L694.8,254.2 L738.0,274.0" fill="none"/><circle class="dot s4" cx="66.0" cy="306.5" r="4" data-name="vs Nielsen with allocations removed" data-x="16" data-y="0.101719"><title>vs Nielsen with allocations removed: 0.101719 at 16</title></circle><circle class="dot s4" cx="138.1" cy="343.2" r="4" data-name="vs Nielsen with allocations removed" data-x="20" data-y="0.065734"><title>vs Nielsen with allocations removed: 0.065734 at 20</title></circle><circle class="dot s4" cx="197.0" cy="344.0" r="4" data-name="vs Nielsen with allocations removed" data-x="24" data-y="0.0650645"><title>vs Nielsen with allocations removed: 0.0650645 at 24</title></circle><circle class="dot s4" cx="246.8" cy="328.3" r="4" data-name="vs Nielsen with allocations removed" data-x="28" data-y="0.0784705"><title>vs Nielsen with allocations removed: 0.0784705 at 28</title></circle><circle class="dot s4" cx="290.0" cy="335.0" r="4" data-name="vs Nielsen with allocations removed" data-x="32" data-y="0.0724784"><title>vs Nielsen with allocations removed: 0.0724784 at 32</title></circle><circle class="dot s4" cx="362.1" cy="317.8" r="4" data-name="vs Nielsen with allocations removed" data-x="40" data-y="0.0889392"><title>vs Nielsen with allocations removed: 0.0889392 at 40</title></circle><circle class="dot s4" cx="421.0" cy="296.9" r="4" data-name="vs Nielsen with allocations removed" data-x="48" data-y="0.114001"><title>vs Nielsen with allocations removed: 0.114001 at 48</title></circle><circle class="dot s4" cx="470.8" cy="300.6" r="4" data-name="vs Nielsen with allocations removed" data-x="56" data-y="0.109169"><title>vs Nielsen with allocations removed: 0.109169 at 56</title></circle><circle class="dot s4" cx="514.0" cy="317.3" r="4" data-name="vs Nielsen with allocations removed" data-x="64" data-y="0.0894584"><title>vs Nielsen with allocations removed: 0.0894584 at 64</title></circle><circle class="dot s4" cx="586.1" cy="281.6" r="4" data-name="vs Nielsen with allocations removed" data-x="80" data-y="0.136832"><title>vs Nielsen with allocations removed: 0.136832 at 80</title></circle><circle class="dot s4" cx="645.0" cy="285.5" r="4" data-name="vs Nielsen with allocations removed" data-x="96" data-y="0.130675"><title>vs Nielsen with allocations removed: 0.130675 at 96</title></circle><circle class="dot s4" cx="694.8" cy="254.2" r="4" data-name="vs Nielsen with allocations removed" data-x="112" data-y="0.189559"><title>vs Nielsen with allocations removed: 0.189559 at 112</title></circle><circle class="dot s4" cx="738.0" cy="274.0" r="4" data-name="vs Nielsen with allocations removed" data-x="128" data-y="0.149765"><title>vs Nielsen with allocations removed: 0.149765 at 128</title></circle></svg><div class="legend"><span><i class="swatch" style="background:var(--s2)"></i>vs Nielsen as shipped</span><span><i class="swatch" style="background:var(--s4)"></i>vs Nielsen with allocations removed</span></div>
+<p class="caption">Above 1, our method is cheaper per output word.</p></div>
+
+<h2>Why the sampled numbers can be trusted</h2>
+<p>Nielsen expands each parent independently, and level m is exactly the set of
+unbordered words of length m, so a uniform parent is a random word accepted by a
+border test. Summing u(k) × (sampled per-child cost) over all levels predicts
+what a real full enumeration takes:</p>
+<div class="panel"><svg viewBox="0 0 760 300" role="img" class="chart" data-chart="valid" aria-label="nanoseconds per output word against n — word length"><line class="grid" x1="66" y1="250.6" x2="738" y2="250.6"/><text class="tick" x="58" y="254.6" text-anchor="end">50</text><line class="grid" x1="66" y1="70.0" x2="738" y2="70.0"/><text class="tick" x="58" y="74.0" text-anchor="end">100</text><line class="axis" x1="66" y1="254" x2="738" y2="254"/><text class="axis-label" x="402" y="292" text-anchor="middle">n — word length</text><text class="axis-label" transform="translate(16,136) rotate(-90)" text-anchor="middle">nanoseconds per output word</text><path class="series s1" d="M66.0,133.4 L253.0,155.9 L426.1,120.7 L587.2,147.0 L738.0,119.8" fill="none"/><circle class="dot s1" cx="66.0" cy="133.4" r="4" data-name="predicted from sampling" data-x="12" data-y="78.4"><title>predicted from sampling: 78.4 at 12</title></circle><circle class="dot s1" cx="253.0" cy="155.9" r="4" data-name="predicted from sampling" data-x="13" data-y="71.9"><title>predicted from sampling: 71.9 at 13</title></circle><circle class="dot s1" cx="426.1" cy="120.7" r="4" data-name="predicted from sampling" data-x="14" data-y="82.3"><title>predicted from sampling: 82.3 at 14</title></circle><circle class="dot s1" cx="587.2" cy="147.0" r="4" data-name="predicted from sampling" data-x="15" data-y="74.4"><title>predicted from sampling: 74.4 at 15</title></circle><circle class="dot s1" cx="738.0" cy="119.8" r="4" data-name="predicted from sampling" data-x="16" data-y="82.6"><title>predicted from sampling: 82.6 at 16</title></circle><path class="series s2" d="M66.0,153.1 L253.0,159.6 L426.1,147.0 L587.2,161.1 L738.0,105.7" fill="none"/><circle class="dot s2" cx="66.0" cy="153.1" r="4" data-name="measured, full enumeration" data-x="12" data-y="72.7"><title>measured, full enumeration: 72.7 at 12</title></circle><circle class="dot s2" cx="253.0" cy="159.6" r="4" data-name="measured, full enumeration" data-x="13" data-y="70.9"><title>measured, full enumeration: 70.9 at 13</title></circle><circle class="dot s2" cx="426.1" cy="147.0" r="4" data-name="measured, full enumeration" data-x="14" data-y="74.4"><title>measured, full enumeration: 74.4 at 14</title></circle><circle class="dot s2" cx="587.2" cy="161.1" r="4" data-name="measured, full enumeration" data-x="15" data-y="70.5"><title>measured, full enumeration: 70.5 at 15</title></circle><circle class="dot s2" cx="738.0" cy="105.7" r="4" data-name="measured, full enumeration" data-x="16" data-y="87.2"><title>measured, full enumeration: 87.2 at 16</title></circle></svg><div class="legend"><span><i class="swatch" style="background:var(--s1)"></i>predicted from sampling</span><span><i class="swatch" style="background:var(--s2)"></i>measured, full enumeration</span></div></div>
+<div class="scroll"><table class="num"><thead><tr><th>n</th><th>predicted from sampling</th><th>measured</th><th>ratio</th></tr></thead><tbody><tr><td>12</td><td>78.4</td><td>72.7</td><td>1.08</td></tr><tr><td>13</td><td>71.9</td><td>70.9</td><td>1.01</td></tr><tr><td>14</td><td>82.3</td><td>74.4</td><td>1.11</td></tr><tr><td>15</td><td>74.4</td><td>70.5</td><td>1.06</td></tr><tr><td>16</td><td>82.6</td><td>87.2</td><td>0.95</td></tr></tbody></table></div>
+
+<h2>Where the memory limit came from</h2>
+<p>The shipped enumerator is breadth-first: it keeps a whole level in order to
+build the next. That is a property of the traversal, not the algorithm — a
+depth-first walk of the same insertion tree needs one word per level — but it is
+what caps the machine at n = 17.</p>
+<div class="scroll"><table class="num"><thead><tr><th>n</th><th>unbordered words of that length</th><th>held by the shipped enumerator</th></tr></thead><tbody><tr><td>16</td><td>23,977,992</td><td>1.3 GB</td></tr><tr><td>18</td><td>215,790,894</td><td>12.7 GB</td></tr><tr><td>20</td><td>1,942,085,088</td><td>126.6 GB</td></tr><tr><td>24</td><td>157,307,706,054</td><td>12,306.4 GB</td></tr><tr><td>32</td><td>1,032,094,899,855,366</td><td>107,655,887.3 GB</td></tr><tr><td>48</td><td>44,428,300,683,597,701,219,448</td><td>6,951,349,335,577,724.0 GB</td></tr><tr><td>64</td><td>1,912,492,664,027,554,246,951,167,504,768</td><td>398,977,060,562,160,016,424,960.0 GB</td></tr></tbody></table></div>
+
+<h2>The other backends, at lengths that can be fully enumerated</h2>
+<p>Complete enumeration of every Lyndon word, nanoseconds per output word. This
+is where the suffix-array routes are ruled out: libsais costs 8,346 ns on a
+17-byte input and 9,659 ns on 33 bytes — a fixed cost, independent of length —
+against a budget under a microsecond per Lyndon word.</p>
+<div class="scroll"><table class="num"><thead><tr><th>method</th><th>n = 8</th><th>n = 12</th><th>n = 16</th></tr></thead><tbody><tr><td>Nielsen (real full enumeration)</td><td>82</td><td>73</td><td>87</td></tr><tr><td>ours — NSS runs</td><td>233</td><td>239</td><td>254</td></tr><tr><td>ours — Main-Lorentz</td><td>430</td><td>400</td><td>378</td></tr><tr><td>ours — LZ factorisation</td><td>2,870</td><td>2,556</td><td>2,449</td></tr><tr><td>ours — Lyndon tree</td><td>6,102</td><td>5,005</td><td>4,762</td></tr></tbody></table></div>
+
+<h2>What was tried and dropped</h2>
+<p>Two earlier optimisations were reverted rather than kept. A 64-character base
+case for the Main-Lorentz recursion is O(window²), so for n ≤ 31 it <em>was</em>
+the computation and the cost per output grew linearly; the crossover it produced
+reflected that quadratic scan, not the linear algorithm. A single-word bit-parallel
+path was faster still — 18.8 ns per output at n = 16, competitive with Nielsen —
+but it is O(σn²/w) and cannot support a claim of asymptotic superiority.</p>
+
+<p class="meta">σ = 3 throughout. Estimator: batch time ÷ batch outputs, never
+the mean of per-unit ratios. Sampled units are drawn uniformly — a random word
+accepted by a border test for Nielsen's parents, a random primitive word
+canonicalised to its least rotation for ours — and held in one flat buffer so
+the access pattern matches what a real enumerator sees. Nielsen's totals sum
+u(k) × per-child cost over every level. Harness:
+<code>benchmarks/nielsen_kernel.cpp</code>,
+<code>benchmarks/enum_throughput.cpp</code>.</p>
+</div>

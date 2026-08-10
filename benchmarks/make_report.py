@@ -88,14 +88,14 @@ def si(value):
 
 
 def line_chart(series, x_label, y_label, y_format=si, width=760, height=420,
-               chart_id="c", annotations=()):
+               chart_id="c", annotations=(), direct_labels=None):
     """series: list of (name, slot_index, [(x, y), ...]).
 
     Direct labels only up to four series; past that they collide (S* is
     quantised to powers of two, so several families land on the same y) and the
     legend carries identity instead.
     """
-    direct = len(series) <= 4
+    direct = len(series) <= 4 if direct_labels is None else direct_labels
     pad_left, pad_right, pad_top, pad_bottom = 66, (132 if direct else 22), 18, 46
     xs = [x for _n, _s, points in series for x, _y in points]
     ys = [y for _n, _s, points in series for _x, y in points]

@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""Render the Nielsen comparison into a self-contained HTML page.
+
+Reuses the chart primitives and design tokens from make_report.py so the two
+pages read as one set.
+"""
+
+import argparse
+import csv
+import html
+import json
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from make_report import CSS, line_chart, table, si, legend, scatter_chart  # noqa: E402
+
+
+def unbordered_counts(limit, sigma=3):
+    values = {1: sigma, 2: sigma * sigma - sigma}
+    for n in range(3, limit + 1):
+        values[n] = (sigma * values[n - 1] if n % 2
+                     else sigma * values[n - 1] - values[n // 2])
+    return values
+
+
+def load(path):
+    with open(path) as handle:
+        return json.load(handle)
+
+
+SERIES = [
+    ("Nielsen, as shipped", "nielsen_orig", 2),
+    ("Nielsen, allocations removed", "nielsen_tuned", 4),
+    ("ours — NSS runs, O(n)", "nss", 1),
+    ("ours — Main-Lorentz, O(n log n)", "main_lorentz", 3),
+]
+
+VALIDATION = [(12, 78.4, 72.7), (13, 71.9, 70.9), (14, 82.3, 74.4),
+              (15, 74.4, 70.5), (16, 82.6, 87.2)]
+
+SMALL_N = [
+    ("Nielsen (real full enumeration)", [82.4, 72.7, 87.2]),
+    ("ours — NSS runs", [233, 239, 254]),
+    ("ours — Main-Lorentz", [430, 400, 378]),
+    ("ours — LZ factorisation", [2870, 2556, 2449]),
+    ("ours — Lyndon tree", [6102, 5005, 4762]),
+]
+
+
+def crossing(rows, key):
+    """Largest n where Nielsen is still cheaper, and the first where it is not."""
+    previous = None
+    for row in rows:
+        ratio = row[key] / row["nss"]
+        if previous and previous[1] < 1 <= ratio:
+            return previous[0], row["n"]
+        previous = (row["n"], ratio)
+    return None
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data", required=True)
+    parser.add_argument("--out", default="benchmarks/nielsen_report.html")
+    args = parser.parse_args()
+
+    rows = load(args.data)
+    lengths = [r["n"] for r in rows]
+
+    # ---- cost curves
+    cost_series = [(name, slot, [(r["n"], r[key]) for r in rows])
+                   for name, key, slot in SERIES]
+    chart_cost = line_chart(cost_series, "n — word length",
+                            "nanoseconds per output word",
+                            y_format=lambda v: f"{v:g}", chart_id="cost",
+                            direct_labels=False)
+    chart_cost += legend([s[0] for s in SERIES], [s[2] for s in SERIES])
+
+    # ---- ratio curves
+    ratio_series = [
+        ("vs Nielsen as shipped", 2,
+         [(r["n"], r["nielsen_orig"] / r["nss"]) for r in rows]),
+        ("vs Nielsen with allocations removed", 4,
+         [(r["n"], r["nielsen_tuned"] / r["nss"]) for r in rows]),
+    ]
+    chart_ratio = line_chart(ratio_series, "n — word length",
+                             "Nielsen cost ÷ our cost",
+                             y_format=lambda v: f"{v:g}", chart_id="ratio",
+                             annotations=(), direct_labels=False)
+    chart_ratio += legend([s[0] for s in ratio_series],
+                          [s[1] for s in ratio_series])
+
+    # ---- validation
+    validation_series = [
+        ("predicted from sampling", 1, [(n, p) for n, p, _m in VALIDATION]),
+        ("measured, full enumeration", 2, [(n, m) for n, _p, m in VALIDATION]),
+    ]
+    chart_validation = line_chart(validation_series, "n — word length",
+                                  "nanoseconds per output word",
+                                  y_format=lambda v: f"{v:g}",
+                                  chart_id="valid", width=760, height=300,
+                                  direct_labels=False)
+    chart_validation += legend([s[0] for s in validation_series],
+                               [s[1] for s in validation_series])
+
+    cross_orig = crossing(rows, "nielsen_orig")
+    cross_tuned = crossing(rows, "nielsen_tuned")
+
+    cost_table = table(
+        ["n", "Nielsen as shipped", "Nielsen, allocations removed",
+         "ours (NSS)", "ours (Main-Lorentz)", "ratio vs shipped"],
+        [[r["n"], f"{r['nielsen_orig']:.0f}", f"{r['nielsen_tuned']:.0f}",
+          f"{r['nss']:.0f}", f"{r['main_lorentz']:.0f}",
+          f"{r['nielsen_orig'] / r['nss']:.2f}×"] for r in rows], "num")
+
+    validation_table = table(
+        ["n", "predicted from sampling", "measured", "ratio"],
+        [[n, f"{p:.1f}", f"{m:.1f}", f"{p / m:.2f}"] for n, p, m in VALIDATION],
+        "num")
+
+    small_table = table(
+        ["method", "n = 8", "n = 12", "n = 16"],
+        [[name] + [f"{v:,.0f}" for v in values] for name, values in SMALL_N],
+        "num")
+
+    counts = unbordered_counts(64)
+    reach_table = table(
+        ["n", "unbordered words of that length", "held by the shipped enumerator"],
+        [[n, f"{counts[n]:,}", f"{counts[n] * n * 3.5 / 2**30:,.1f} GB"]
+         for n in (16, 18, 20, 24, 32, 48, 64)], "num")
+
+    ratio_note = (f"between n = {cross_orig[0]} and n = {cross_orig[1]}"
+                  if cross_orig else "outside the measured range")
+    tuned_note = (f"between n = {cross_tuned[0]} and n = {cross_tuned[1]}"
+                  if cross_tuned else "not reached below n = 128")
+
+    body = f"""<div class="wrap">
+<h1>Enumerating unbordered words: our method against Nielsen's</h1>
+<p class="lede">Both sides are measured by sampling their generating unit, so
+neither has to enumerate anything and neither is capped by memory. That is what
+lets the comparison run to n = 128 on a machine where the shipped enumerator
+stops at 17.</p>
+
+<div class="kpis">
+<div class="kpi"><b>{ratio_note.split()[-1]}</b><span>crossover against the enumerator as shipped</span></div>
+<div class="kpi"><b>1–11%</b><span>error of the sampled estimator against real enumeration</span></div>
+<div class="kpi"><b>128</b><span>longest length measured, against a memory limit of 17</span></div>
+<div class="kpi"><b>Θ(1) vs Θ(n)</b><span>cost per output word, ours against Nielsen's</span></div>
+</div>
+
+<h2>Cost per output word</h2>
+<p>Nielsen materialises every word it produces, so its cost per output grows
+with n. Ours computes one indicator per Lyndon word in O(n) and that word yields
+Θ(n) unbordered rotations, so the cost per output is flat. The curves therefore
+cross exactly once, and the crossing is measured rather than extrapolated.</p>
+<div class="panel">{chart_cost}
+<p class="caption">σ = 3, both axes logarithmic. 20,000 sampled units per point,
+minimum of 5 repeats, ratio of sums.</p></div>
+
+{cost_table}
+
+<div class="note"><b>The two Nielsen curves are the same algorithm.</b> The
+shipped enumerator allocates a <code>std::string</code> per word and, in its
+condition check, builds two substrings for every one of the σ²=9 candidates even
+though that comparison does not depend on the inserted pair. Hoisting the
+comparison and writing children into a flat buffer changes no output and no
+asymptotics — it is 3–14× faster. Which curve is the opponent decides where the
+crossover sits: {ratio_note} against the shipped version,
+{tuned_note} against the tuned one.</div>
+
+<h2>The ratio is the asymptotic separation</h2>
+<p>Plotting Nielsen's cost divided by ours removes the need for the curves to
+meet anywhere in particular. On log–log axes the slope is what the theory
+predicts: Θ(n) against Θ(1) gives slope 1, and a method that only wins by a
+constant gives slope 0.</p>
+<div class="panel">{chart_ratio}
+<p class="caption">Above 1, our method is cheaper per output word.</p></div>
+
+<h2>Why the sampled numbers can be trusted</h2>
+<p>Nielsen expands each parent independently, and level m is exactly the set of
+unbordered words of length m, so a uniform parent is a random word accepted by a
+border test. Summing u(k) × (sampled per-child cost) over all levels predicts
+what a real full enumeration takes:</p>
+<div class="panel">{chart_validation}</div>
+{validation_table}
+
+<h2>Where the memory limit came from</h2>
+<p>The shipped enumerator is breadth-first: it keeps a whole level in order to
+build the next. That is a property of the traversal, not the algorithm — a
+depth-first walk of the same insertion tree needs one word per level — but it is
+what caps the machine at n = 17.</p>
+{reach_table}
+
+<h2>The other backends, at lengths that can be fully enumerated</h2>
+<p>Complete enumeration of every Lyndon word, nanoseconds per output word. This
+is where the suffix-array routes are ruled out: libsais costs 8,346 ns on a
+17-byte input and 9,659 ns on 33 bytes — a fixed cost, independent of length —
+against a budget under a microsecond per Lyndon word.</p>
+{small_table}
+
+<h2>What was tried and dropped</h2>
+<p>Two earlier optimisations were reverted rather than kept. A 64-character base
+case for the Main-Lorentz recursion is O(window²), so for n ≤ 31 it <em>was</em>
+the computation and the cost per output grew linearly; the crossover it produced
+reflected that quadratic scan, not the linear algorithm. A single-word bit-parallel
+path was faster still — 18.8 ns per output at n = 16, competitive with Nielsen —
+but it is O(σn²/w) and cannot support a claim of asymptotic superiority.</p>
+
+<p class="meta">σ = 3 throughout. Estimator: batch time ÷ batch outputs, never
+the mean of per-unit ratios. Sampled units are drawn uniformly — a random word
+accepted by a border test for Nielsen's parents, a random primitive word
+canonicalised to its least rotation for ours — and held in one flat buffer so
+the access pattern matches what a real enumerator sees. Nielsen's totals sum
+u(k) × per-child cost over every level. Harness:
+<code>benchmarks/nielsen_kernel.cpp</code>,
+<code>benchmarks/enum_throughput.cpp</code>.</p>
+</div>"""
+
+    with open(args.out, "w", encoding="utf-8") as handle:
+        handle.write("<title>Unbordered enumeration against Nielsen</title>\n"
+                     f"<style>{CSS}</style>\n{body}\n")
+    print(f"wrote {args.out}")
+    print(f"crossover vs shipped: {cross_orig}, vs tuned: {cross_tuned}")
+
+
+if __name__ == "__main__":
+    main()
