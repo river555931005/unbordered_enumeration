@@ -1,93 +1,135 @@
 [
  {
   "n": 16,
-  "nielsen_orig": 79.61670527756452,
-  "nielsen_tuned": 29.20006806551608,
-  "nss": 287.067,
-  "main_lorentz": 509.267
- },
- {
-  "n": 20,
-  "nielsen_orig": 70.20109386341913,
-  "nielsen_tuned": 19.013166597844556,
-  "nss": 289.244,
-  "main_lorentz": 522.078
+  "nielsen_orig": 41.58274762764956,
+  "nielsen_tuned": 16.761538927821807,
+  "nss": 138.121,
+  "main_lorentz": 263.542
  },
  {
   "n": 24,
-  "nielsen_orig": 183.30742860275114,
-  "nielsen_tuned": 19.10702974542731,
-  "nss": 293.663,
-  "main_lorentz": 529.41
- },
- {
-  "n": 28,
-  "nielsen_orig": 187.79040527673857,
-  "nielsen_tuned": 21.20242059798696,
-  "nss": 270.196,
-  "main_lorentz": 541.362
+  "nielsen_orig": 87.90393583014614,
+  "nielsen_tuned": 10.703720351383366,
+  "nss": 133.94,
+  "main_lorentz": 275.073
  },
  {
   "n": 32,
-  "nielsen_orig": 200.47536491362732,
-  "nielsen_tuned": 20.261706601302155,
-  "nss": 279.555,
-  "main_lorentz": 676.187
- },
- {
-  "n": 40,
-  "nielsen_orig": 244.2580042030259,
-  "nielsen_tuned": 28.600615276959168,
-  "nss": 321.575,
-  "main_lorentz": 734.669
+  "nielsen_orig": 93.08496734495961,
+  "nielsen_tuned": 11.34694604708814,
+  "nss": 137.406,
+  "main_lorentz": 289.93
  },
  {
   "n": 48,
-  "nielsen_orig": 535.1031318409657,
-  "nielsen_tuned": 38.03131949636565,
-  "nss": 333.606,
-  "main_lorentz": 761.243
- },
- {
-  "n": 56,
-  "nielsen_orig": 512.645949113232,
-  "nielsen_tuned": 37.66269227549158,
-  "nss": 344.994,
-  "main_lorentz": 783.911
+  "nielsen_orig": 181.38900006308594,
+  "nielsen_tuned": 10.916150623019908,
+  "nss": 155.35,
+  "main_lorentz": 326.68
  },
  {
   "n": 64,
-  "nielsen_orig": 758.6979382638492,
-  "nielsen_tuned": 30.100519035554875,
-  "nss": 336.475,
-  "main_lorentz": 763.377
- },
- {
-  "n": 80,
-  "nielsen_orig": 696.9000405884791,
-  "nielsen_tuned": 46.856686941591185,
-  "nss": 342.439,
-  "main_lorentz": 799.752
+  "nielsen_orig": 322.2798750373321,
+  "nielsen_tuned": 12.127081876290188,
+  "nss": 150.412,
+  "main_lorentz": 318.166
  },
  {
   "n": 96,
-  "nielsen_orig": 712.716427844087,
-  "nielsen_tuned": 43.11842744341403,
-  "nss": 329.966,
-  "main_lorentz": 889.731
- },
- {
-  "n": 112,
-  "nielsen_orig": 664.7279292249328,
-  "nielsen_tuned": 61.325209632824944,
-  "nss": 323.515,
-  "main_lorentz": 662.42
+  "nielsen_orig": 377.1088828123681,
+  "nielsen_tuned": 17.53971351561984,
+  "nss": 145.661,
+  "main_lorentz": 339.344
  },
  {
   "n": 128,
-  "nielsen_orig": 689.73907064294,
-  "nielsen_tuned": 48.80095262331386,
-  "nss": 325.85,
-  "main_lorentz": 930.788
+  "nielsen_orig": 381.25586718735104,
+  "nielsen_tuned": 18.199235156243024,
+  "nss": 143.243,
+  "main_lorentz": 355.137
+ },
+ {
+  "n": 192,
+  "nielsen_orig": 397.6294921873461,
+  "nielsen_tuned": 17.794905468742936,
+  "nss": 137.718,
+  "main_lorentz": 401.925
+ },
+ {
+  "n": 256,
+  "nielsen_orig": 465.04468359357793,
+  "nielsen_tuned": 18.77555273436777,
+  "nss": 156.905,
+  "main_lorentz": 412.434
+ },
+ {
+  "n": 384,
+  "nielsen_orig": 567.1685917966599,
+  "nielsen_tuned": 20.4020519531171,
+  "nss": 161.016,
+  "main_lorentz": 442.513
+ },
+ {
+  "n": 512,
+  "nielsen_orig": 640.9203398435038,
+  "nielsen_tuned": 24.716455664053132,
+  "nss": 165.702,
+  "main_lorentz": 480.466
+ },
+ {
+  "n": 768,
+  "nielsen_orig": null,
+  "nielsen_tuned": 35.520490136705206,
+  "nss": 153.756,
+  "main_lorentz": 572.367
+ },
+ {
+  "n": 1024,
+  "nielsen_orig": null,
+  "nielsen_tuned": 61.14988593747696,
+  "nss": 150.123,
+  "main_lorentz": 590.401
+ },
+ {
+  "n": 1536,
+  "nielsen_orig": null,
+  "nielsen_tuned": 67.33560234372362,
+  "nss": 182.649,
+  "main_lorentz": 621.616
+ },
+ {
+  "n": 2048,
+  "nielsen_orig": null,
+  "nielsen_tuned": 124.65232778315524,
+  "nss": 185.478,
+  "main_lorentz": 635.11
+ },
+ {
+  "n": 3072,
+  "nielsen_orig": null,
+  "nielsen_tuned": 173.6266024657525,
+  "nss": 181.193,
+  "main_lorentz": 679.18
+ },
+ {
+  "n": 4096,
+  "nielsen_orig": null,
+  "nielsen_tuned": 217.62851586905546,
+  "nss": 194.544,
+  "main_lorentz": 630.649
+ },
+ {
+  "n": 6144,
+  "nielsen_orig": null,
+  "nielsen_tuned": 341.99513488756133,
+  "nss": 197.967,
+  "main_lorentz": 663.424
+ },
+ {
+  "n": 8192,
+  "nielsen_orig": null,
+  "nielsen_tuned": 449.95714306622966,
+  "nss": 196.033,
+  "main_lorentz": 703.537
  }
 ]

@@ -146,12 +146,14 @@ int main(int argc, char **argv) {
     int sigma = 3;
     int samples = 200000;
     int repeats = 5;
+    int pin_core = 2;
     std::vector<int> lengths;
     for (int n = 8; n <= 64; n += 2) lengths.push_back(n);
 
     for (int i = 1; i + 1 < argc; i += 2) {
         const std::string key = argv[i], value = argv[i + 1];
         if (key == "--sigma") sigma = std::stoi(value);
+        else if (key == "--pin-core") pin_core = std::stoi(value);
         else if (key == "--samples") samples = std::stoi(value);
         else if (key == "--repeats") repeats = std::stoi(value);
         else if (key == "--lengths") {
@@ -168,6 +170,10 @@ int main(int argc, char **argv) {
                          " [--repeats R] [--lengths 8,16,32]\n";
             return 2;
         }
+    }
+
+    if (!bench::pin_to_core(pin_core)) {
+        return 5;
     }
 
     std::cout << "sigma,n,parents,variant,ns_per_parent,children_per_parent,"

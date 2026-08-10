@@ -8,6 +8,12 @@
 
 #include "bench_counters.h"
 
+#if defined(_WIN32)
+#include <windows.h>
+#elif defined(__linux__)
+#include <sched.h>
+#endif
+
 #include <algorithm>
 #include <chrono>
 #include <cstddef>
@@ -21,6 +27,26 @@
 namespace bench {
 
 using Clock = std::chrono::steady_clock;
+
+// Pin the process to one core.  Without it the scheduler migrates a
+// single-threaded measurement mid-run and the cache it just warmed goes with
+// it, which shows up as run-to-run spread rather than as anything about the
+// algorithm.
+inline bool pin_to_core(int core) {
+    if (core < 0) return true;
+#if defined(_WIN32)
+    const DWORD_PTR mask = static_cast<DWORD_PTR>(1) << core;
+    return SetProcessAffinityMask(GetCurrentProcess(), mask) != 0;
+#elif defined(__linux__)
+    cpu_set_t set;
+    CPU_ZERO(&set);
+    CPU_SET(core, &set);
+    return sched_setaffinity(0, sizeof(set), &set) == 0;
+#else
+    (void)core;
+    return true;
+#endif
+}
 
 // ---------------------------------------------------------------- hashing --
 

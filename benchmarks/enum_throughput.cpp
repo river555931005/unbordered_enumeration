@@ -175,10 +175,12 @@ int main(int argc, char **argv) {
     std::vector<int> lengths = {8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 48, 64};
     std::string algorithm_name = "auto";
     int sample_count = 0;
+    int pin_core = 2;
 
     for (int i = 1; i + 1 < argc; i += 2) {
         const std::string key = argv[i], value = argv[i + 1];
         if (key == "--sigma") sigma = std::stoi(value);
+        else if (key == "--pin-core") pin_core = std::stoi(value);
         else if (key == "--count") count = std::stoll(value);
         else if (key == "--repeats") repeats = std::stoi(value);
         else if (key == "--algorithm") algorithm_name = value;
@@ -198,6 +200,10 @@ int main(int argc, char **argv) {
                          " [--lengths 8,16,32]\n";
             return 2;
         }
+    }
+
+    if (!bench::pin_to_core(pin_core)) {
+        return 5;
     }
 
     if (sample_count > 0) {

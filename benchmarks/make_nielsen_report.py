@@ -56,6 +56,8 @@ def crossing(rows, key):
     """Largest n where Nielsen is still cheaper, and the first where it is not."""
     previous = None
     for row in rows:
+        if not row.get(key):
+            continue
         ratio = row[key] / row["nss"]
         if previous and previous[1] < 1 <= ratio:
             return previous[0], row["n"]
@@ -73,7 +75,7 @@ def main():
     lengths = [r["n"] for r in rows]
 
     # ---- cost curves
-    cost_series = [(name, slot, [(r["n"], r[key]) for r in rows])
+    cost_series = [(name, slot, [(r["n"], r[key]) for r in rows if r.get(key)])
                    for name, key, slot in SERIES]
     chart_cost = line_chart(cost_series, "n — word length",
                             "nanoseconds per output word",
@@ -84,7 +86,8 @@ def main():
     # ---- ratio curves
     ratio_series = [
         ("vs Nielsen as shipped", 2,
-         [(r["n"], r["nielsen_orig"] / r["nss"]) for r in rows]),
+         [(r["n"], r["nielsen_orig"] / r["nss"]) for r in rows
+          if r.get("nielsen_orig")]),
         ("vs Nielsen with allocations removed", 4,
          [(r["n"], r["nielsen_tuned"] / r["nss"]) for r in rows]),
     ]
@@ -114,9 +117,12 @@ def main():
     cost_table = table(
         ["n", "Nielsen as shipped", "Nielsen, allocations removed",
          "ours (NSS)", "ours (Main-Lorentz)", "ratio vs shipped"],
-        [[r["n"], f"{r['nielsen_orig']:.0f}", f"{r['nielsen_tuned']:.0f}",
-          f"{r['nss']:.0f}", f"{r['main_lorentz']:.0f}",
-          f"{r['nielsen_orig'] / r['nss']:.2f}×"] for r in rows], "num")
+        [[r["n"],
+          f"{r['nielsen_orig']:.0f}" if r.get("nielsen_orig") else "–",
+          f"{r['nielsen_tuned']:.0f}", f"{r['nss']:.0f}",
+          f"{r['main_lorentz']:.0f}",
+          f"{r['nielsen_orig'] / r['nss']:.2f}×" if r.get("nielsen_orig") else "–"]
+         for r in rows], "num")
 
     validation_table = table(
         ["n", "predicted from sampling", "measured", "ratio"],
@@ -137,19 +143,19 @@ def main():
     ratio_note = (f"between n = {cross_orig[0]} and n = {cross_orig[1]}"
                   if cross_orig else "outside the measured range")
     tuned_note = (f"between n = {cross_tuned[0]} and n = {cross_tuned[1]}"
-                  if cross_tuned else "not reached below n = 128")
+                  if cross_tuned else "not reached in the measured range")
 
     body = f"""<div class="wrap">
 <h1>Enumerating unbordered words: our method against Nielsen's</h1>
 <p class="lede">Both sides are measured by sampling their generating unit, so
 neither has to enumerate anything and neither is capped by memory. That is what
-lets the comparison run to n = 128 on a machine where the shipped enumerator
+lets the comparison run to n = 8,192 on a machine where the shipped enumerator
 stops at 17.</p>
 
 <div class="kpis">
 <div class="kpi"><b>{ratio_note.split()[-1]}</b><span>crossover against the enumerator as shipped</span></div>
 <div class="kpi"><b>1–11%</b><span>error of the sampled estimator against real enumeration</span></div>
-<div class="kpi"><b>128</b><span>longest length measured, against a memory limit of 17</span></div>
+<div class="kpi"><b>8,192</b><span>longest length measured, against a memory limit of 17</span></div>
 <div class="kpi"><b>Θ(1) vs Θ(n)</b><span>cost per output word, ours against Nielsen's</span></div>
 </div>
 
@@ -169,8 +175,10 @@ the crossing is measured rather than extrapolated.</p>
 <tr><td>ours, Main-Lorentz</td><td>O(n log n)</td><td>Θ(log n)</td></tr>
 </tbody></table></div>
 <div class="panel">{chart_cost}
-<p class="caption">σ = 3, both axes logarithmic. 20,000 sampled units per point,
-minimum of 5 repeats, ratio of sums.</p></div>
+<p class="caption">σ = 3, both axes logarithmic. 2,000 sampled units per point,
+5 alternating rounds pinned to one core, minimum taken, ratio of sums. The
+shipped variant is measured to n = 512; beyond that its per-word allocations
+make the sample itself the bottleneck.</p></div>
 
 {cost_table}
 
@@ -182,6 +190,16 @@ comparison and writing children into a flat buffer changes no output and no
 asymptotics — it is 3–14× faster. Which curve is the opponent decides where the
 crossover sits: {ratio_note} against the shipped version,
 {tuned_note} against the tuned one.</div>
+
+<div class="note"><b>How firm is the crossover position?</b> The shape is: our
+curve is flat from n = 16 to 8,192 while both Nielsen curves rise, and that holds
+in every round. The <em>position</em> where they meet is much softer. Round to
+round on this machine the same configuration varies by up to 4×, and because the
+two curves meet at a shallow angle, that noise moves the crossing a long way
+along the n axis — earlier protocols put it anywhere from n = 20 to n = 3,300.
+Pinning to one core and alternating the two sides within each round is what
+made the numbers below reproducible; a quiet machine with a fixed clock would
+tighten them further. Quote the interval, not a single n.</div>
 
 <h2>The ratio is the asymptotic separation</h2>
 <p>Plotting Nielsen's cost divided by ours removes the need for the curves to
