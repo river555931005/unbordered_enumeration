@@ -15,6 +15,7 @@
 #include <cstring>
 #include <iostream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #ifdef BENCH_ABLATE
@@ -125,15 +126,24 @@ std::uint64_t run_kmp(int n, int sigma, long long limit,
 // The estimator is the ratio of sums -- total batch time over total accepted
 // rotations -- not the average of each word's own cost/output ratio.  Those
 // two differ, and only the first is the quantity a real enumeration would pay.
-std::uint64_t run_sampled(const std::vector<std::string> &words,
+// Samples live in one contiguous buffer, not a vector<std::string>.  A real
+// enumerator writes each word into a small buffer with Duval and processes it
+// hot; walking a vector of separately allocated strings instead adds a pointer
+// chase to scattered heap blocks that the real algorithm never pays, and at
+// these lengths that was worth about 10%.  A flat array keeps the access
+// sequential and prefetchable, which is as close as sampling can get.
+std::uint64_t run_sampled(const std::vector<char> &flat, int length, int count,
                           RepetitionAlgorithm algorithm,
                           std::uint64_t &accepted) {
     RotationScratch scratch;
     std::uint64_t checksum = 0;
     std::uint64_t local = 0;
-    for (const std::string &word : words) {
-        implicit_enumeration_single_word(word, scratch, algorithm);
-        const int length = scratch.word_length();
+    const char *base = flat.data();
+    for (int index = 0; index < count; ++index) {
+        implicit_enumeration_single_word(
+            std::string_view(base + static_cast<std::size_t>(index) * length,
+                             static_cast<std::size_t>(length)),
+            scratch, algorithm);
         for (int i = 0; i < length; ++i) {
             if (scratch.is_unbordered(i)) { ++local; checksum += i + 1; }
         }
@@ -199,19 +209,21 @@ int main(int argc, char **argv) {
         else if (algorithm_name == "nss") sampled_algorithm = RepetitionAlgorithm::NssRuns;
 
         for (int length : lengths) {
-            std::vector<std::string> words;
-            words.reserve(sample_count);
+            std::vector<char> flat;
+            flat.reserve(static_cast<std::size_t>(sample_count) * length);
             for (int i = 0; i < sample_count; ++i) {
-                words.push_back(bench::make_workload(
+                const std::string word = bench::make_workload(
                     bench::Family::Uniform, sigma, length,
-                    401017u + static_cast<unsigned>(i) * 7919u).word);
+                    401017u + static_cast<unsigned>(i) * 7919u).word;
+                flat.insert(flat.end(), word.begin(), word.end());
             }
             double best = 1e300;
             std::uint64_t accepted = 0, checksum = 0;
             for (int repeat = 0; repeat < repeats + 1; ++repeat) {
                 std::uint64_t local = 0;
                 const auto begin = Clock::now();
-                const std::uint64_t sum = run_sampled(words, sampled_algorithm, local);
+                const std::uint64_t sum = run_sampled(flat, length, sample_count,
+                                                      sampled_algorithm, local);
                 const auto end = Clock::now();
                 if (repeat == 0) { accepted = local; checksum = sum; continue; }
                 if (local != accepted || sum != checksum) {
@@ -220,11 +232,11 @@ int main(int argc, char **argv) {
                 }
                 best = std::min(best,
                     std::chrono::duration<double, std::nano>(end - begin).count()
-                        / static_cast<double>(words.size()));
+                        / static_cast<double>(sample_count));
             }
             const double per_word =
-                static_cast<double>(accepted) / static_cast<double>(words.size());
-            std::cout << sigma << ',' << length << ',' << words.size() << ','
+                static_cast<double>(accepted) / static_cast<double>(sample_count);
+            std::cout << sigma << ',' << length << ',' << sample_count << ','
                       << best << ',' << per_word << ',' << best / per_word << '\n';
             std::cout.flush();
         }
