@@ -17,3 +17,7 @@ benchmarks/*_large_*.csv
 benchmarks/nielsen_kernel_*.csv
 benchmarks/nielsen_amortized_*.csv
 benchmarks/enum_sampled_*.csv
+
+# Python bytecode from the report generators.
+__pycache__/
+*.pyc
