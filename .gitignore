@@ -3,6 +3,17 @@ build-linux/
 build-win/
 *.bin
 
-# Checkout of 6195eca created by benchmarks/build_original.sh for the
-# Original comparison binary; reproducible, so not tracked.
+# Checkouts created by benchmarks/build_original.sh and build_repo_baseline.sh
+# for the comparison binaries; reproducible, so not tracked.
 .worktrees/
+
+# Raw measurement output.  Regenerating it is a matter of running the harness;
+# carrying it would put tens of megabytes in the history for numbers that are
+# machine-specific anyway.  The small summary that make_nielsen_report.py reads
+# is tracked; everything the runs emit is not.
+benchmarks/scan_sweep_*.csv
+benchmarks/*_pinned_*.csv
+benchmarks/*_large_*.csv
+benchmarks/nielsen_kernel_*.csv
+benchmarks/nielsen_amortized_*.csv
+benchmarks/enum_sampled_*.csv

@@ -15,9 +15,12 @@ files and their CSVs are kept unchanged as the v1 record; the section
 | toolchain | clang/LLVM 19.1.4 via llvm-mingw, `-O3 -std=c++17`; cross-checked with g++ on WSL2 |
 | Original | rebuilt from `6195eca`, same toolchain, same shuffled task list |
 
-Data files: `scan_sweep_results_2026-08-08.csv`, `scan_sweep_deep_1m_2026-08-09.csv`,
-`scan_sweep_counted_2026-08-09.csv`, `scan_sweep_linux_2026-08-09.csv`,
-`nielsen_amortized_2026-08-09.csv`. Rendered report: `report.html`.
+Raw measurement output is not tracked — it runs to tens of megabytes and is
+machine-specific. `.gitignore` lists the patterns the harness emits; regenerate
+with the commands under "Reproducing". The rendered reports (`report.html`,
+`nielsen_report.html`) are self-contained and carry their own numbers, and
+`nielsen_comparison_2026-08-10.json` is the small summary
+`make_nielsen_report.py` reads.
 
 ### Headline results
 
