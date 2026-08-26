@@ -20,7 +20,7 @@ import math
 import statistics
 import sys
 
-BACKENDS = ["lz", "main_lorentz", "lyndon_tree", "auto", "original"]
+BACKENDS = ["lz", "main_lorentz", "lyndon_tree", "nss", "auto", "original"]
 PREDICATES = ["kmp", "kmp_fast", "naive", "nielsen"]
 
 
@@ -145,10 +145,42 @@ def crossovers(summary, path):
     return rows
 
 
+def nominal_work_slope(method, n1, n2, s1, s2):
+    """Expected log-log slope of work against n, from the method's own cost model.
+
+    The two kinds do not share one: a predicate decides one rotation at a time
+    and costs about a*n*S, so its work is `S*n`; a backend builds the indicator
+    for every rotation in one pass and costs about c*n whatever S is, so its
+    work is `n` alone.
+
+    Using `S*n` for both -- which this function used to do -- makes every
+    backend look superlinear the moment the scan budget starts capping S.  Above
+    n^2 > 5e8 the cap holds `S*n` constant while a backend's time still grows
+    with n, so the comparison reported an excess near 1.0 for lz, main_lorentz,
+    lyndon_tree, nss, auto and original alike.  That was an artefact of the work
+    model, not a bandwidth effect.
+
+    The operation counters cannot stand in here.  They cover the backends
+    unevenly -- nss increments char_cmp and cells, main_lorentz only ml_calls,
+    lz only lz_factors and sa_calls, lyndon_tree nothing -- so char_cmp+cells is
+    zero for three of the five and no counter is common to all.  Where the
+    counters do exist they agree with this model: at n 64000->256000, uniform
+    sigma=3, nss counts work^0.978 against time^1.019, and auto work^0.993
+    against time^1.027, both an excess under 0.05.
+    """
+    if n2 <= n1 or n1 <= 0:
+        return float("nan")
+    if method in BACKENDS:
+        return 1.0
+    if s1 * n1 <= 0:
+        return float("nan")
+    return math.log((s2 * n2) / (s1 * n1)) / math.log(n2 / n1)
+
+
 def linearity(summary, path):
     """log-log slope of median time against n, at full available coverage.
 
-    Slope ~1 is linear.  A slope well above the operation-count slope is a
+    Slope ~1 is linear.  A slope well above the method's own work model is a
     memory effect, not an algorithmic one: the v1 data jumped 4.9-5.4x for a 4x
     increase in n uniformly across all six methods, which is bandwidth.
     """
@@ -170,8 +202,7 @@ def linearity(summary, path):
             if t1 <= 0 or t2 <= 0:
                 continue
             slope = math.log(t2 / t1) / math.log(n2 / n1)
-            work_slope = (math.log((s2 * n2) / (s1 * n1)) / math.log(n2 / n1)
-                          if s1 * n1 > 0 else float("nan"))
+            work_slope = nominal_work_slope(method, n1, n2, s1, s2)
             rows.append([platform, build, method, family, sigma, mode, n1, n2,
                          s1, s2, f"{slope:.3f}", f"{work_slope:.3f}",
                          f"{slope - work_slope:.3f}"])

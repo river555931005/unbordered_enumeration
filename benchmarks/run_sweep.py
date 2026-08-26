@@ -13,8 +13,8 @@ Design points that exist because the v1 harness lacked them:
   check; no script in the repository performed it.
 * A per-process deadline, so an O(n^2) method on an adversarial family degrades
   to missing rows instead of stalling the run.
-* Tuning and evaluation seeds are disjoint, because prefer_main_lorentz's
-  16384 threshold was fitted on the same lengths the results were reported at.
+* Tuning and evaluation seeds are disjoint, because `auto` carries a fitted
+  threshold and v1 fitted it on the same lengths the results were reported at.
 """
 
 import argparse
@@ -50,7 +50,7 @@ COMBOS = [
 
 OPTIMIZED_METHODS = [
     "kmp", "kmp_fast", "naive", "nielsen",
-    "lz", "main_lorentz", "lyndon_tree", "auto",
+    "lz", "main_lorentz", "lyndon_tree", "nss", "auto",
 ]
 ORIGINAL_METHODS = ["original", "kmp"]
 
@@ -87,6 +87,8 @@ def scan_cap(n, scan_budget=SCAN_BUDGET):
 
 
 def seeds_for(n, args):
+    if args.single_seed:
+        return [TUNING_SEEDS[0]]
     count = args.seeds if n < LARGE_N else max(2, (args.seeds * 3 + 4) // 5)
     return list(TUNING_SEEDS[:count]) + list(EVAL_SEEDS[:count])
 
@@ -107,13 +109,21 @@ def build_tasks(args):
             common = dict(family=family, sigma=sigma, n=n, seed=seed, role=role,
                           repeats=repeats_for(n, args))
             for method in OPTIMIZED_METHODS:
-                tasks.append(dict(binary="optimized", method=method, mode="decide",
-                                  max_scan=scan_cap(n, args.scan_budget), **common))
+                if args.target_count:
+                    tasks.append(dict(binary="optimized", method=method, mode="target",
+                                      max_scan=n, target_count=args.target_count, **common))
+                else:
+                    tasks.append(dict(binary="optimized", method=method, mode="decide",
+                                      max_scan=scan_cap(n, args.scan_budget), **common))
             if args.with_original:
                 for method in ORIGINAL_METHODS:
-                    tasks.append(dict(binary="original", method=method, mode="decide",
-                                      max_scan=scan_cap(n, args.scan_budget), **common))
-            if args.materialize:
+                    if args.target_count:
+                        tasks.append(dict(binary="original", method=method, mode="target",
+                                          max_scan=n, target_count=args.target_count, **common))
+                    else:
+                        tasks.append(dict(binary="original", method=method, mode="decide",
+                                          max_scan=scan_cap(n, args.scan_budget), **common))
+            if args.materialize and not args.target_count:
                 cap = max(1, min(scan_cap(n), MATERIALIZE_BUDGET // n))
                 for method in OPTIMIZED_METHODS:
                     tasks.append(dict(binary="optimized", method=method,
@@ -139,6 +149,8 @@ def command_for(task, args):
         "--mode", task["mode"],
         "--repeats", str(task["repeats"]),
         "--max-scan", str(task["max_scan"]),
+        *( ["--target-count", str(task["target_count"])]
+           if task.get("target_count") else [] ),
         "--deadline-sec", str(args.deadline),
         "--min-span-ms", str(args.min_span_ms),
         "--platform", args.platform,
@@ -203,6 +215,8 @@ def main():
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--seeds", type=int, default=6,
                         help="seeds taken from each of the tuning and eval pools")
+    parser.add_argument("--single-seed", action="store_true",
+                        help="use one deterministic tuning seed at every length")
     parser.add_argument("--lengths", type=int, nargs="*", default=LENGTHS)
     parser.add_argument("--families", nargs="*", default=None,
                         help="restrict to these families, or family:sigma pairs")
@@ -223,6 +237,8 @@ def main():
     parser.add_argument("--counted-binary",
                         default="build-win/scan_sweep_bench_counted.exe")
     parser.add_argument("--materialize", action="store_true")
+    parser.add_argument("--target-count", type=int, default=0,
+                        help="secondary mode: stop after K accepted rotations")
     parser.add_argument("--shuffle-seed", type=int, default=20260808)
     args = parser.parse_args()
     if args.counted:

@@ -5,14 +5,39 @@ This supersedes the measurement protocol used by
 files and their CSVs are kept unchanged as the v1 record; the section
 "What changed from v1 and why" lists the specific defects this protocol fixes.
 
-## Recorded run, 2026-08-08/09
+## Fixed-output secondary mode
+
+The harness also supports the teacher's stricter protocol: use the same word,
+the same starting rotation, and stop every method after the same number `K` of
+accepted rotations.  The command-line option is `--target-count K`; it reports
+the actual number of candidate rotations scanned, while `accept_count` is
+exactly `K` whenever the word contains that many accepted rotations.  For
+example:
+
+```text
+scan_sweep_bench.exe run --method auto --family uniform --sigma 3 --n 16000 \
+  --seed 1 --target-count 64 --max-scan 16000
+```
+
+This mode is deliberately secondary.  A fixed `K` makes the scanned prefix
+depend on the word's unbordered density, so it is useful for equal-output
+throughput but not for locating the backend/predicate crossover.  The primary
+`S` sweep remains the fairer algorithmic comparison; both modes use the same
+deterministic word and rotation start and checksum the accepted indices.
+
+## Recorded run, 2026-08-12
+
+Re-measured after the `nss` backend was added to the sweep list; the
+2026-08-08/09 run had no column for it, because the method existed but was
+never wired into `run_sweep.py`.
 
 | | |
 |---|---|
-| main sweep | 4,160 tasks, 137,280 rows, 4,864 configurations, 163 min |
-| deep n=10^6 sweep | 80 tasks, 800 rows (closes the crossover at the largest length) |
-| verification | 0 output mismatches, 0 failures, 0 truncations |
-| toolchain | clang/LLVM 19.1.4 via llvm-mingw, `-O3 -std=c++17`; cross-checked with g++ on WSL2 |
+| main sweep | 4,608 tasks, 53,324 rows, 5,952 configurations, 126 min |
+| counted sweep | 4,608 tasks, operation counts only, never timed |
+| verification | 0 output mismatches, 0 failures, 16 truncations |
+| truncations | all `nss` on `almost_unary` at n = 256,000 and 1,024,000 — its quadratic case, stopped by the hard timeout with completed scan points kept |
+| toolchain | clang/LLVM 19.1.4 via llvm-mingw, `-O3 -std=c++17` |
 | Original | rebuilt from `6195eca`, same toolchain, same shuffled task list |
 
 Raw measurement output is not tracked — it runs to tens of megabytes and is
@@ -57,9 +82,26 @@ suffix-array construction, 2,064 LZ factors).
 where the backend wins (128/128, 256/256, 512/512); advantages agree within
 10–20%.
 
-**No bandwidth artefacts.** No length step shows a time slope more than 0.25 above
-its operation-count slope, unlike the v1 data where all six methods grew 4.9–5.4×
-for a 4× increase in n.
+**No bandwidth artefacts of the v1 kind.** 26 of 438 length steps show a time
+slope more than 0.25 above the method's own work model, and they are specific
+rather than uniform: 3 are `nss` on `almost_unary`, where the excess of
+0.70–1.01 *is* its quadratic case and the check is correctly reporting it; the
+rest are the smallest length step and the predicates whose per-candidate cost
+is itself superlinear on structured input. That is nothing like the v1 data,
+where all six methods grew 4.9–5.4× for a 4× increase in n uniformly.
+
+> Earlier revisions of this file claimed the comparison was against an
+> *operation-count* slope. It was not, and could not have been: `linearity()`
+> compared time against `S*n`, and the counters cover the backends too unevenly
+> to serve as a common work model — `char_cmp + cells` is zero for `lz`,
+> `main_lorentz` and `lyndon_tree`. Worse, `S*n` is the wrong model for a
+> backend, whose cost is `c*n` regardless of `S`; once the scan budget caps
+> `S*n` at a constant, every backend's honest linear growth read as an excess
+> near 1.0. That produced 152 flagged steps, all but a handful of them
+> artefacts, and it buried the one real signal. `nominal_work_slope` now uses
+> `n` for backends and `S*n` for predicates. Where counters do exist they
+> agree: `nss` counts work^0.978 against time^1.019 at n 64,000→256,000,
+> uniform σ=3.
 
 **Native Nielsen** costs ~0.08–0.13 µs per produced word, which is fast; the
 binding constraint is memory, not time. At σ=3, target length 15 it already holds
@@ -67,9 +109,25 @@ binding constraint is memory, not time. At σ=3, target length 15 it already hol
 structurally unable to reach the lengths this benchmark measures, which is a very
 different claim from v1's "33 s at n=64000".
 
-**Original vs optimized**: at n=16,000, uniform σ=3, `original` is 16,565 µs
-against `auto` at 10,371 µs — a 1.6× improvement, now measured inside the same
-shuffled protocol with cross-binary output hashes verified.
+**Original vs optimized**: at n=16,000, uniform σ=3, full coverage `S = n`,
+`original` is 15,698 µs against `auto` at 2,545 µs — a **6.2× improvement**,
+measured inside the same shuffled protocol with cross-binary output hashes
+verified. The 2026-08-08/09 run put this at 1.6× (`auto` 10,371 µs), when
+`auto` still resolved to Main-Lorentz; the gain is the NSS backend now being
+selected. Ranked at that point:
+
+| method | kind | µs |
+|---|---|---|
+| `auto` | backend | 2,545 |
+| `nss` | backend | 2,593 |
+| `lz` | backend | 9,903 |
+| `main_lorentz` | backend | 10,001 |
+| `original` | backend | 15,698 |
+| `lyndon_tree` | backend | 17,516 |
+| `naive` | predicate | 451,705 |
+| `kmp_fast` | predicate | 571,603 |
+| `nielsen` | predicate | 799,418 |
+| `kmp` | predicate | 855,660 |
 
 ## What is being measured
 
@@ -130,7 +188,8 @@ cost.
 | `lz` | backend | LZ-factorization repetition search |
 | `main_lorentz` | backend | Main-Lorentz repetition search |
 | `lyndon_tree` | backend | Lyndon-tree repetition search |
-| `auto` | backend | `prefer_main_lorentz` heuristic picks between LZ and ML |
+| `nss` | backend | runs from Lyndon roots, next-smaller-suffix built by a stack instead of a suffix array. Added after the 2026-08-08/09 run, so it has no column there; the sweep list includes it now |
+| `auto` | backend | `select_backend` picks NSS unless the word has a small period, then Main-Lorentz |
 | `original` | backend | commit `6195eca`, pre-optimization sources |
 
 Fairness rules applied uniformly:
@@ -249,12 +308,41 @@ cost about `10^12` character operations for a single measurement.
 
 ### Tuning and evaluation seeds are disjoint
 
-`prefer_main_lorentz` in `src/run_structure/repetition.cpp` switches on
-`word_length <= 16384`, a threshold that sits inside the length grid it was
-reported on, and it reads up to `32*n` characters per call inside the timed
-region.  Seeds 104729-373587 are the tuning pool and 401017-694847 the
+`select_backend` in `src/run_structure/repetition.cpp` reads up to `32*n`
+characters per call inside the timed region, and its length gate is a fitted
+number.  Seeds 104729-373587 are the tuning pool and 401017-694847 the
 evaluation pool; only evaluation seeds may be quoted for `auto`.  The
 heuristic's own scanning cost is counted separately as `heuristic_chars`.
+
+The `auto` thresholds in force were set this way: the backends were swept
+against each other on the tuning pool at `--max-scan 1` (one whole-word
+indicator per process, so nothing is amortized over a rotation scan), across
+all five families and `n` from 16 to 65536, and the gate was chosen from that.
+The 200-point evaluation-pool run that confirms it never fed back into the
+threshold.
+
+### What the backend sweep found
+
+NSS is the cheapest backend on every aperiodic family at every length
+measured — uniform at all four sigmas and Thue-Morse — by 3-5x over
+Main-Lorentz, widening with `n`. There is no crossover to find on those, which
+is why `auto` is no longer a length rule.
+
+Its failure mode is structural, not asymptotic: the LCE scans are direct, so a
+long low-period stretch makes them quadratic. On `a^(n-1)b` NSS falls behind at
+`n = 32` and then diverges without bound — 14.2 s against Main-Lorentz's 9.3 ms
+at `n = 65536`, a factor of 1,548. `select_backend` exists to avoid that cliff,
+and on the evaluation pool it does: `auto` is 9.18 ms at that point.
+
+LZ did not win a single point in the grid, so `auto` never selects it now. It
+remains available as an explicit method.
+
+Two residual gaps are accepted and measured rather than fixed:
+
+| case | `auto` / best | why it is left |
+|---|---|---|
+| `n` = 48, 64 on periodic input | up to 1.93x | below the gate NSS runs unconditionally, so the enumeration hot path never pays the scan; the quadratic is capped at `64^2` here |
+| Sturmian, `n >= 4096` | 1.39-1.56x | a Fibonacci word has no small period, so the scan correctly does not fire; the miss is a constant, not a cliff, and detecting it would charge every word |
 
 ## Operation counters
 
@@ -320,7 +408,31 @@ for the backends, and every family at `n` in {31, 64, 127, 256}.
 | Original measured in a separate binary and process, outside the shuffle | Original rebuilt from `6195eca` under the same toolchain, in the same shuffled task list, with a `kmp` bridge method |
 | README claimed cross-binary hash verification; no script performed it | `run_sweep.py` enforces it and fails the run on mismatch |
 | six-way in-process shuffle could not remove allocator and page-fault order effects | one process per measurement, process-level shuffle, CPU pinning, per-point warm-up |
-| `prefer_main_lorentz` threshold fitted on the reported length grid | disjoint tuning and evaluation seed pools; heuristic cost counted separately |
+| `prefer_main_lorentz` threshold fitted on the reported length grid | disjoint tuning and evaluation seed pools; heuristic cost counted separately. That function no longer exists — `select_backend` replaced it, and its gate was set under the same seed discipline |
 | KMP was both the oracle and a listed "verified" method | independent brute-force oracle in `validate`; no privileged method during the sweep |
 | wall-clock only, so a bandwidth effect was indistinguishable from an asymptotic one | operation counters in a separate untimed binary; automatic superlinearity flagging |
 | materialization mixed into every measurement, and `S = n` therefore unreachable | `decide` and `materialize` split into separate modes |
+
+## Fixed-output Duval crossover: complete Master, not output selection
+
+The streamed fixed-output harness also has a full-indicator optimization named
+`master-sparse-transitions`. It does not skip parents or choose only a known
+Lyndon representative. For every consumed parent it still returns the complete
+indicator for all `n` rotations, and the harness still materializes exactly K
+full output strings.
+
+For a cyclic cut whose two adjacent characters are equal, the corresponding
+rotation has a border of length one. Therefore only run boundaries can be
+unbordered. When a word has at most 32 cyclic runs and no run crosses index
+zero, the backend run-length encodes the word and decides every remaining cut
+by exact run alignment. The result is written directly into the full bit
+indicator. Words outside that regime fall back to no-LCP/shared-crossing LZ.
+
+The restored benchmark's verified crossover is sigma=3, n=16384, K=1024,
+seed=104729. The original preparation step selects 252 common-prefix Lyndon
+words and is outside all method timers. Across 15 shuffled fresh-process
+repeats, medians were 32.141 ms for Nielsen, 1116.881 ms for the previous
+optimized full Master, and 9.606 ms for sparse-transition full Master. Both
+Master variants consumed the same 252 parents and produced the same checksum.
+Raw data and the generated summary are in
+`full_master_crossover_sigma3_n16384_k1024_2026-08-21.csv` and `.md`.

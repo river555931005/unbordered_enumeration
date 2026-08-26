@@ -196,7 +196,7 @@ int main(int argc, char **argv) {
             }
         } else {
             std::cerr << "usage: enum_throughput [--sigma S] [--count N]"
-                         " [--repeats R] [--algorithm auto|lz|main_lorentz|lyndon_tree]"
+                         " [--repeats R] [--algorithm auto|lz|main_lorentz|lyndon_tree|nss]"
                          " [--lengths 8,16,32]\n";
             return 2;
         }

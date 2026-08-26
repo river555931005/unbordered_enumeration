@@ -1,6 +1,7 @@
 build/
 build-linux/
 build-win/
+build-profile/
 *.bin
 
 # Checkouts created by benchmarks/build_original.sh and build_repo_baseline.sh
@@ -18,6 +19,20 @@ benchmarks/nielsen_kernel_*.csv
 benchmarks/nielsen_amortized_*.csv
 benchmarks/enum_sampled_*.csv
 
+# WPR/WPA sampling traces are machine-specific and can be hundreds of MB.
+benchmarks/profiles/
+
 # Python bytecode from the report generators.
 __pycache__/
 *.pyc
+
+# Generated benchmark tables and profiling configuration.
+benchmarks/*_20??-??-??.csv
+benchmarks/*.wprp
+
+# Generated presentation build output.
+deck_build/node_modules/
+deck_build/rendered/
+*.pptx
+*.inspect.ndjson
+unbordered_methods_and_benchmark/

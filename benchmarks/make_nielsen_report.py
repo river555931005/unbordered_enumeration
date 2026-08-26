@@ -37,7 +37,7 @@ SERIES = [
     ("Nielsen, as shipped — Θ(n)", "nielsen_orig", 2),
     ("Nielsen, allocations removed — Θ(n)", "nielsen_tuned", 4),
     ("this repo at master — Θ(1)", "repo_master", 8),
-    ("ours, NSS runs — Θ(1)", "nss", 1),
+    ("ours, NSS runs (what Auto picks) — Θ(1)", "nss", 1),
     ("ours, Main-Lorentz — Θ(log n)", "main_lorentz", 3),
 ]
 
@@ -208,6 +208,27 @@ at {ratio_note}. Against Nielsen with its allocations removed, the NSS backend
 crosses at {tuned_note} and master does not cross in the measured range. So the
 comparison has two independent implementation choices in it, and the answer
 ranges over two orders of magnitude in n depending on how they are set.</div>
+
+<div class="note"><b>The NSS row is what the library now picks by default.</b>
+When this page was first written it was not: <code>Auto</code> chose between
+Main-Lorentz and LZ, and the NSS backend was reachable only by naming it. A
+backend sweep since then — one whole-word indicator per process, five input
+families, n from 16 to 65,536 — found no crossover to look for on aperiodic
+input. NSS is the cheapest backend at every length on uniform words at σ =
+2/3/4/26 and on Thue-Morse, by 3–5× over Main-Lorentz, widening with n. LZ won
+no point at all.
+<br><br>
+It has one failure mode, and it is structural rather than asymptotic: its LCE
+scans are direct, so a long low-period stretch turns them quadratic. On
+<code>a^(n-1)b</code> it falls behind at n = 32 and then diverges — 14.2 s
+against Main-Lorentz's 9.3 ms at n = 65,536. <code>select_backend</code>
+therefore runs NSS unless a period scan finds a small period, in which case
+Main-Lorentz takes over. Confirmed on a disjoint evaluation seed pool over 200
+points: <code>Auto</code> is within 1.13× of the best named backend except at
+n = 48–64 on periodic input (1.93×, the cost of leaving the enumeration hot
+path unscanned) and on Sturmian input above n = 4,096 (1.39–1.56×, where a
+Fibonacci word has no small period for the scan to find). The cliff is gone:
+<code>Auto</code> costs 9.18 ms at the point raw NSS costs 14.2 s.</div>
 
 <div class="note"><b>How firm are these numbers?</b> Round to round on a quiet
 machine the same point varies by 1.09–1.21× at the median (worst 1.94×), and the

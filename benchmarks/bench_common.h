@@ -305,6 +305,7 @@ inline Workload make_workload(Family family, int requested_sigma, int n, unsigne
 struct AcceptSink {
     std::uint64_t hash = kFnvOffset;
     std::uint64_t count = 0;
+    std::uint64_t scanned = 0;
 
     void accept_index(int rotation) {
         hash = hash_u64(hash, static_cast<std::uint64_t>(rotation));

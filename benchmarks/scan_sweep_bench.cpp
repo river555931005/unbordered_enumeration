@@ -189,7 +189,8 @@ std::vector<bool> backend_indicator(const std::string &word, Method method) {
 // One measured operation.  `materialize` selects whether the accepted rotations
 // are only checksummed (O(n) memory, so S = n stays feasible) or actually built
 // as strings (Theta(S*n) memory, hence capped by the runner).
-AcceptSink run_once(const Workload &workload, int scan, Method method, bool materialize) {
+AcceptSink run_once(const Workload &workload, int scan, Method method, bool materialize,
+                    std::uint64_t target_count = 0) {
     const int length = static_cast<int>(workload.word.size());
     AcceptSink sink;
     std::vector<std::string> materialized;
@@ -201,6 +202,7 @@ AcceptSink run_once(const Workload &workload, int scan, Method method, bool mate
         std::vector<int> scratch;
         scratch.reserve(static_cast<std::size_t>(length));
         for (int step = 0; step < scan; ++step) {
+            sink.scanned = static_cast<std::uint64_t>(step + 1);
             int rotation = workload.rotation_start + step;
             if (rotation >= length) rotation -= length;
             const char *window = base + rotation;
@@ -219,16 +221,19 @@ AcceptSink run_once(const Workload &workload, int scan, Method method, bool mate
             if (unbordered) {
                 sink.accept_index(rotation);
                 if (materialize) materialized.emplace_back(window, window + length);
+                if (target_count != 0 && sink.count >= target_count) break;
             }
         }
     } else {
         const std::vector<bool> indicator = backend_indicator(workload.word, method);
         for (int step = 0; step < scan; ++step) {
+            sink.scanned = static_cast<std::uint64_t>(step + 1);
             int rotation = workload.rotation_start + step;
             if (rotation >= length) rotation -= length;
             if (indicator[rotation]) {
                 sink.accept_index(rotation);
                 if (materialize) materialized.push_back(bench::rotate(workload.word, rotation));
+                if (target_count != 0 && sink.count >= target_count) break;
             }
         }
     }
@@ -386,6 +391,12 @@ struct Options {
     int n = 1000;
     unsigned seed = 1;
     bool materialize = false;
+    // If non-zero, stop after exactly this many accepted rotations (or after
+    // the scan cap if the word contains fewer).  This is a secondary mode for
+    // the teacher's "same amount of output" protocol; the default sweep still
+    // uses a fixed scan length S so backend setup and predicate work are both
+    // exposed directly.
+    std::uint64_t target_count = 0;
     int repeats = 3;
     double deadline_seconds = 0.0;
     double min_span_ms = 5.0;
@@ -413,6 +424,7 @@ bool parse_options(int argc, char **argv, Options &options) {
         else if (key == "n") options.n = std::stoi(value);
         else if (key == "seed") options.seed = static_cast<unsigned>(std::stoul(value));
         else if (key == "mode") options.materialize = (value == "materialize");
+        else if (key == "target-count") options.target_count = std::stoull(value);
         else if (key == "repeats") options.repeats = std::stoi(value);
         else if (key == "deadline-sec") options.deadline_seconds = std::stod(value);
         else if (key == "min-span-ms") options.min_span_ms = std::stod(value);
@@ -469,11 +481,18 @@ int run(const Options &options) {
 
     const Workload workload = bench::make_workload(family, options.sigma, options.n, options.seed);
     const auto process_begin = bench::Clock::now();
+    const char *mode_name = options.target_count != 0
+        ? "target"
+        : (options.materialize ? "materialize" : "decide");
 
     if (options.header) std::cout << kHeader << "\n";
 
     bool warmed = false;
-    for (int scan : scan_points(options.n, options.max_scan)) {
+    std::vector<int> points = options.target_count == 0
+        ? scan_points(options.n, options.max_scan)
+        : std::vector<int>{static_cast<int>(std::min<long long>(
+              options.n, options.max_scan))};
+    for (int scan : points) {
         if (options.deadline_seconds > 0.0) {
             const double elapsed = std::chrono::duration<double>(
                 bench::Clock::now() - process_begin).count();
@@ -483,13 +502,22 @@ int run(const Options &options) {
 #ifdef BENCH_COUNTERS
         // Counted build: no timing, one exact accounting pass per scan point.
         bench_counters::current().reset();
-        const AcceptSink sink = run_once(workload, scan, spec->method, options.materialize);
+        const AcceptSink sink = run_once(workload, scan, spec->method, options.materialize,
+                                         options.target_count);
+        if (options.target_count != 0 && sink.count != options.target_count) {
+            std::cerr << "target-count " << options.target_count
+                      << " was not reached (only " << sink.count
+                      << " accepted rotations in the scan cap)\n";
+            return 6;
+        }
+        const std::uint64_t reported_scan = options.target_count != 0
+            ? sink.scanned : static_cast<std::uint64_t>(scan);
         const bench_counters::Counters &counters = bench_counters::current();
         std::cout << options.platform << ',' << kBuild << ',' << spec->name << ','
                   << bench::family_name(family) << ',' << workload.sigma << ','
                   << options.n << ',' << options.seed << ','
-                  << (options.materialize ? "materialize" : "decide") << ','
-                  << scan << ',' << sink.count << ',' << workload.word_hash << ','
+                  << mode_name << ','
+                  << reported_scan << ',' << sink.count << ',' << workload.word_hash << ','
                   << sink.hash << ',' << counters.char_cmp << ',' << counters.cells << ','
                   << counters.coverage_marks << ',' << counters.coverage_probes << ','
                   << counters.repetitions << ',' << counters.lz_factors << ','
@@ -506,7 +534,7 @@ int run(const Options &options) {
         // scan point just doubles the run.  In materialize mode the output
         // vector grows with the scan, so each point needs its own.
         if (options.materialize || !warmed) {
-            run_once(workload, scan, spec->method, options.materialize);
+            run_once(workload, scan, spec->method, options.materialize, options.target_count);
             warmed = true;
         }
 
@@ -515,11 +543,18 @@ int run(const Options &options) {
         for (int repeat = 0; repeat < options.repeats; ++repeat) {
             AcceptSink sink;
             const bench::Timing timing = bench::time_operation(
-                [&] { sink = run_once(workload, scan, spec->method, options.materialize); },
+                [&] { sink = run_once(workload, scan, spec->method, options.materialize,
+                                      options.target_count); },
                 options.min_span_ms);
             if (!have_reference) {
                 reference = sink;
                 have_reference = true;
+                if (options.target_count != 0 && sink.count != options.target_count) {
+                    std::cerr << "target-count " << options.target_count
+                              << " was not reached (only " << sink.count
+                              << " accepted rotations in the scan cap)\n";
+                    return 6;
+                }
             } else if (sink.hash != reference.hash || sink.count != reference.count) {
                 std::cerr << "nondeterministic result at scan=" << scan << "\n";
                 return 4;
@@ -527,8 +562,9 @@ int run(const Options &options) {
             std::cout << options.platform << ',' << kBuild << ',' << spec->name << ','
                       << bench::family_name(family) << ',' << workload.sigma << ','
                       << options.n << ',' << options.seed << ','
-                      << (options.materialize ? "materialize" : "decide") << ','
-                      << scan << ',' << repeat << ','
+                      << mode_name << ','
+                      << (options.target_count != 0 ? sink.scanned :
+                          static_cast<std::uint64_t>(scan)) << ',' << repeat << ','
                       << timing.nanoseconds_per_op << ',' << timing.inner_iterations << ','
                       << sink.count << ',' << workload.word_hash << ',' << sink.hash << '\n';
         }
@@ -582,7 +618,8 @@ int main(int argc, char **argv) {
             << "  scan_sweep_bench methods\n"
             << "  scan_sweep_bench run --method M --family F --sigma S --n N --seed s\n"
             << "        [--mode decide|materialize] [--repeats R] [--deadline-sec D]\n"
-            << "        [--min-span-ms X] [--max-scan S] [--platform NAME] [--header]\n";
+            << "        [--min-span-ms X] [--max-scan S] [--target-count K]\n"
+            << "        [--platform NAME] [--header]\n";
         return 2;
     }
 

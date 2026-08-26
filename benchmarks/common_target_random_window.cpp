@@ -18,7 +18,7 @@ namespace {
 
 using Clock = std::chrono::steady_clock;
 constexpr int kAlphabetSize = 3;
-constexpr char kAlphabet[] = "abc";
+constexpr char kAlphabet[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 struct TraceEntry {
     std::string representative;
@@ -105,6 +105,36 @@ std::string next_random_lyndon(
         std::string representative = word.substr(rotation) + word.substr(0, rotation);
         if (seen.insert(representative).second) return representative;
     }
+}
+
+// Duval's next-Lyndon-word loop, streamed without storing the word list.  The
+// generated words are all Lyndon words of exactly `length`, in lexicographic
+// order.  A single benchmark trace can therefore contain more than n output
+// rotations by moving to the next Lyndon word after the current word is
+// exhausted.
+template <typename Fn>
+long long for_each_duval_lyndon(int length, int sigma, Fn &&fn) {
+    std::vector<int> state = {-1};
+    std::string word(length, 'a');
+    long long count = 0;
+    while (!state.empty()) {
+        state.back() += 1;
+        const int period = static_cast<int>(state.size());
+        if (period == length) {
+            for (int i = 0; i < length; ++i) {
+                word[i] = kAlphabet[state[i]];
+            }
+            ++count;
+            if (fn(word)) return count;
+        }
+        while (static_cast<int>(state.size()) < length) {
+            state.push_back(state[state.size() - period]);
+        }
+        while (!state.empty() && state.back() == sigma - 1) {
+            state.pop_back();
+        }
+    }
+    return count;
 }
 
 std::string materialize_rotation(const std::string &word, int rotation) {
@@ -248,6 +278,64 @@ WorkloadTrace build_trace(int length, std::size_t limit, unsigned seed) {
     return trace;
 }
 
+WorkloadTrace build_trace_duval(
+    int length,
+    std::size_t limit,
+    unsigned seed,
+    int sigma
+) {
+    if (sigma < 2 || sigma > 52) {
+        throw std::runtime_error("Duval sigma must be in [2, 52]");
+    }
+
+    WorkloadTrace trace;
+    trace.expected_outputs.reserve(limit);
+    std::mt19937 generator(seed);
+    std::uniform_int_distribution<int> rotation_distribution(0, length - 1);
+
+    const auto begin = Clock::now();
+    for_each_duval_lyndon(length, sigma, [&](const std::string &representative) {
+        if (trace.expected_outputs.size() >= limit) return true;
+        TraceEntry entry{representative, rotation_distribution(generator)};
+        trace.entries.push_back(std::move(entry));
+        const TraceEntry &stored = trace.entries.back();
+        for (int offset = 0;
+             offset < length && trace.expected_outputs.size() < limit;
+             ++offset) {
+            const int rotation = (stored.rotation_start + offset) % length;
+            ++trace.candidates_scanned;
+            if (cyclic_kmp_is_unbordered(stored.representative, rotation)) {
+                trace.expected_outputs.push_back(
+                    materialize_rotation(stored.representative, rotation)
+                );
+            }
+        }
+        return trace.expected_outputs.size() >= limit;
+    });
+    const auto end = Clock::now();
+    trace.setup_microseconds =
+        std::chrono::duration_cast<std::chrono::microseconds>(end - begin).count();
+
+    if (trace.expected_outputs.size() != limit) {
+        throw std::runtime_error(
+            "Duval sequence exhausted before reaching the requested target"
+        );
+    }
+
+    std::uint64_t trace_hash = 1469598103934665603ULL;
+    for (const TraceEntry &entry : trace.entries) {
+        trace_hash = hash_bytes(
+            trace_hash, entry.representative.data(), entry.representative.size()
+        );
+        trace_hash = hash_bytes(
+            trace_hash, &entry.rotation_start, sizeof(entry.rotation_start)
+        );
+    }
+    trace.trace_hash = trace_hash;
+    trace.output_hash = hash_strings(trace.expected_outputs);
+    return trace;
+}
+
 template <typename Operation>
 long long measure_and_verify(const WorkloadTrace &trace, Operation operation) {
     const auto begin = Clock::now();
@@ -277,6 +365,7 @@ void validate_common_targets() {
             for (RepetitionAlgorithm algorithm : {
                 RepetitionAlgorithm::LzFactorization,
                 RepetitionAlgorithm::MainLorentz,
+                RepetitionAlgorithm::NssRuns,
                 RepetitionAlgorithm::LyndonTree,
                 RepetitionAlgorithm::Auto
             }) {
@@ -299,8 +388,8 @@ int main(int argc, char **argv) {
         std::cout << "validated\n";
         return 0;
     }
-    if (argc != 4) {
-        std::cerr << "usage: common_target_bench <n> <K> <seed>\n";
+    if (argc < 4) {
+        std::cerr << "usage: common_target_bench <n> <K> <seed> [--duval] [--sigma S]\n";
         return 2;
     }
 
@@ -309,7 +398,23 @@ int main(int argc, char **argv) {
     const unsigned seed = static_cast<unsigned>(std::stoul(argv[3]));
     if (length < 2 || limit == 0) return 2;
 
-    const WorkloadTrace trace = build_trace(length, limit, seed);
+    bool duval = false;
+    int sigma = kAlphabetSize;
+    for (int index = 4; index < argc; ++index) {
+        const std::string option = argv[index];
+        if (option == "--duval") {
+            duval = true;
+        } else if (option == "--sigma" && index + 1 < argc) {
+            sigma = std::stoi(argv[++index]);
+        } else {
+            std::cerr << "unknown option: " << option << "\n";
+            return 2;
+        }
+    }
+
+    const WorkloadTrace trace = duval
+        ? build_trace_duval(length, limit, seed, sigma)
+        : build_trace(length, limit, seed);
 
 #ifdef ORIGINAL_BACKEND
     const long long original = measure_and_verify(trace, [&] {
@@ -320,7 +425,7 @@ int main(int argc, char **argv) {
               << trace.setup_microseconds << ',' << trace.trace_hash << ','
               << trace.output_hash << ',' << original << '\n';
 #else
-    enum Task { Kmp, Nielsen, Lz, Main, Lyndon, Automatic, TaskCount };
+    enum Task { Kmp, Nielsen, Lz, Main, Nss, Lyndon, Automatic, TaskCount };
     std::array<int, TaskCount> order{};
     std::iota(order.begin(), order.end(), 0);
     std::mt19937 order_generator(seed ^ 0x9e3779b9u);
@@ -349,6 +454,7 @@ int main(int argc, char **argv) {
         } else {
             RepetitionAlgorithm algorithm = RepetitionAlgorithm::LzFactorization;
             if (task == Main) algorithm = RepetitionAlgorithm::MainLorentz;
+            if (task == Nss) algorithm = RepetitionAlgorithm::NssRuns;
             if (task == Lyndon) algorithm = RepetitionAlgorithm::LyndonTree;
             if (task == Automatic) algorithm = RepetitionAlgorithm::Auto;
             elapsed[task] = measure_and_verify(trace, [&] {

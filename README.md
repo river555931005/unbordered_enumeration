@@ -47,7 +47,7 @@ The log is stored in the file "size_log".
 ```
 
 2. Border correlation function building evaluation
-The program randomly generates [repeat] strings of length [length] and reports the average time in microseconds for KMP, specialized LZ factorization, specialized Main-Lorentz, and the Lyndon backend.
+The program randomly generates [repeat] strings of length [length] and reports the average time in microseconds for KMP, specialized LZ factorization, specialized Main-Lorentz, the Lyndon backend, and the NSS runs backend. All four backends must agree on the indicator or the run aborts.
 ```bash
 ./exp 1 [alphabet_size, length, repeat]
 ```
@@ -62,7 +62,7 @@ The program randomly generates [repeat] strings of length [length] and reports t
 ./exp 3 [alphabet_size, len, sample_number]
 ```
 
-5. Compare the three repetition backends on a specified word without printing its conjugates
+5. Compare the four repetition backends on a specified word without printing its conjugates
 ```bash
 ./exp 4 [word, repeat]
 ```
