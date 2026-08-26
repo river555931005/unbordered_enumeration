@@ -42,12 +42,21 @@ void KMP_LP_text(
     std::string_view text,
     std::vector<int> &LP_pattern
 ) {
-    int m = pattern.size(), n = LP.size(), l = text.size(), j = 0;
-    
+    int m = pattern.size();
     // KMP_LP_pattern writes every entry, so zero-filling first is pure waste;
     // at these sizes the fill was a measurable share of the call.
     LP_pattern.resize(m);
     KMP_LP_pattern(LP_pattern, pattern);
+    KMP_LP_text_preprocessed(LP, pattern, text, LP_pattern);
+}
+
+void KMP_LP_text_preprocessed(
+    std::vector<int> &LP,
+    std::string_view pattern,
+    std::string_view text,
+    const std::vector<int> &LP_pattern
+) {
+    int m = pattern.size(), n = LP.size(), l = text.size(), j = 0;
     const int pattern_size = m;
     
     // necessary because k start at 1
@@ -118,11 +127,20 @@ void KMP_LS_text(
     std::string_view text,
     std::vector<int> &LS_pattern
 ) {
-    int m = pattern.size(), n = LS.size(), l = text.size(), j = 0;
-
+    int m = pattern.size();
     // Same as above: KMP_LS_pattern fills every entry.
     LS_pattern.resize(m);
     KMP_LS_pattern(LS_pattern, pattern);
+    KMP_LS_text_preprocessed(LS, pattern, text, LS_pattern);
+}
+
+void KMP_LS_text_preprocessed(
+    std::vector<int> &LS,
+    std::string_view pattern,
+    std::string_view text,
+    const std::vector<int> &LS_pattern
+) {
+    int m = pattern.size(), n = LS.size(), l = text.size(), j = 0;
     const int pattern_size = m;
     
     // necessary because k start at n-2

@@ -5,6 +5,15 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Build a symbol-rich executable for sampling profilers such as Windows
+# Performance Recorder/Analyzer.  This is deliberately opt-in: benchmark
+# timings must continue to use the ordinary Release build, while the sampling
+# build keeps frame pointers and source symbols for reliable call stacks.
+option(UNBORDERED_SAMPLING_PROFILE
+  "Build the streaming benchmark with symbols and frame pointers"
+  OFF
+)
+
 # ============================================================
 # Build configuration
 # ============================================================
@@ -79,6 +88,9 @@ set(TEST_SOURCES
 add_executable(test_all ${COMMON_SOURCES} ${TEST_SOURCES})
 add_executable(exp       ${COMMON_SOURCES} src/exp.cc)
 add_executable(common_target_bench ${COMMON_SOURCES} benchmarks/common_target_random_window.cpp)
+add_executable(duval_full_enumeration ${COMMON_SOURCES} benchmarks/duval_full_enumeration.cpp)
+add_executable(duval_k_output_benchmark ${COMMON_SOURCES} benchmarks/duval_k_output_benchmark.cpp)
+add_executable(duval_k_output_stream_benchmark ${COMMON_SOURCES} benchmarks/duval_k_output_stream_benchmark.cpp)
 
 # v2 benchmark harness.  The counted build carries operation counters and is
 # never used for timing; the timing build compiles them out entirely.
@@ -102,10 +114,52 @@ set(COMMON_LIBS
 target_include_directories(test_all PRIVATE ${libsais_SOURCE_DIR}/include)
 target_include_directories(exp PRIVATE ${libsais_SOURCE_DIR}/include)
 target_include_directories(common_target_bench PRIVATE src ${libsais_SOURCE_DIR}/include)
+target_include_directories(duval_full_enumeration PRIVATE src ${libsais_SOURCE_DIR}/include)
+target_include_directories(duval_k_output_benchmark PRIVATE src ${libsais_SOURCE_DIR}/include)
+target_include_directories(duval_k_output_stream_benchmark PRIVATE src ${libsais_SOURCE_DIR}/include)
 
 target_link_libraries(test_all PRIVATE GTest::gtest GTest::gtest_main ${COMMON_LIBS})
 target_link_libraries(exp PRIVATE ${COMMON_LIBS})
 target_link_libraries(common_target_bench PRIVATE ${COMMON_LIBS})
+target_link_libraries(duval_full_enumeration PRIVATE ${COMMON_LIBS})
+target_link_libraries(duval_k_output_benchmark PRIVATE ${COMMON_LIBS})
+target_link_libraries(duval_k_output_stream_benchmark PRIVATE ${COMMON_LIBS})
+
+if(UNBORDERED_SAMPLING_PROFILE)
+  if(MSVC)
+    target_compile_options(duval_k_output_stream_benchmark PRIVATE /Zi /Oy-)
+    set_property(TARGET duval_k_output_stream_benchmark
+      APPEND_STRING PROPERTY LINK_FLAGS " /DEBUG")
+    if(TARGET libsais)
+      target_compile_options(libsais PRIVATE /Zi /Oy-)
+      set_property(TARGET libsais APPEND_STRING PROPERTY LINK_FLAGS " /DEBUG")
+    endif()
+  elseif(WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    # WPA resolves native user stacks from PDB files, not the DWARF sections
+    # emitted by Clang's plain -g option in MinGW mode.  CodeView plus lld's
+    # --pdb output preserves optimized function names and source information.
+    target_compile_options(duval_k_output_stream_benchmark PRIVATE
+      -gcodeview -fno-omit-frame-pointer -fno-optimize-sibling-calls)
+    set_property(TARGET duval_k_output_stream_benchmark APPEND_STRING
+      PROPERTY LINK_FLAGS
+      " -Wl,--pdb=duval_k_output_stream_benchmark.pdb")
+    if(TARGET libsais)
+      target_compile_options(libsais PRIVATE
+        -gcodeview -fno-omit-frame-pointer -fno-optimize-sibling-calls)
+    endif()
+  elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+    target_compile_options(duval_k_output_stream_benchmark PRIVATE
+      -g -fno-omit-frame-pointer -fno-optimize-sibling-calls)
+    if(TARGET libsais)
+      target_compile_options(libsais PRIVATE
+        -g -fno-omit-frame-pointer -fno-optimize-sibling-calls)
+    endif()
+  else()
+    message(WARNING
+      "UNBORDERED_SAMPLING_PROFILE is enabled, but this compiler has no "
+      "configured symbol/frame-pointer flags")
+  endif()
+endif()
 
 foreach(bench_target scan_sweep_bench scan_sweep_bench_counted nielsen_amortized enum_throughput enum_ablate nielsen_kernel)
   target_include_directories(${bench_target} PRIVATE src ${libsais_SOURCE_DIR}/include)

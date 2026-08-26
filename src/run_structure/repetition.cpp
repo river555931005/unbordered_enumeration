@@ -3,6 +3,8 @@
 #include "../string_utils/sa_construction.h"
 #include <algorithm>
 #include <array>
+#include <chrono>
+#include <cstring>
 #include <cstdint>
 #include <stdexcept>
 #include <string_view>
@@ -11,6 +13,26 @@
 namespace {
 
 using Repetition = std::tuple<int, int, int>;
+
+class ScopedPhaseTimer {
+public:
+    explicit ScopedPhaseTimer(std::int64_t *target)
+        : target_(target), begin_(target == nullptr
+              ? std::chrono::steady_clock::time_point{}
+              : std::chrono::steady_clock::now()) {}
+
+    ~ScopedPhaseTimer() {
+        if (target_ != nullptr) {
+            *target_ += std::chrono::duration_cast<std::chrono::nanoseconds>(
+                std::chrono::steady_clock::now() - begin_
+            ).count();
+        }
+    }
+
+private:
+    std::int64_t *target_;
+    std::chrono::steady_clock::time_point begin_;
+};
 
 template <typename Reporter>
 void find_right_repetition_impl(
@@ -73,6 +95,69 @@ void find_left_repetition_impl(
                 n - i
             );
         }
+    }
+}
+
+// The two crossing directions need the same Z/KMP information: LP(right) and
+// LS(left).  The generic entry points compute each twice because they can be
+// called independently.  LZ boundaries always need both, so share the tables.
+template <typename Reporter, typename StopPredicate>
+void find_both_repetitions_shared_impl(
+    int offset,
+    std::string_view left,
+    std::string_view right,
+    std::string_view concatenated,
+    CrossingWorkspace &workspace,
+    Reporter &report,
+    StopPredicate &should_stop
+) {
+    const int left_size = static_cast<int>(left.size());
+    const int right_size = static_cast<int>(right.size());
+
+    // pattern holds LP(right), ls holds LS(left), and lp is reused for the two
+    // text-scan outputs after the left-crossing candidates have been reported.
+    workspace.pattern.resize(right_size);
+    KMP_LP_pattern(workspace.pattern, right);
+    workspace.lp.resize(left_size);
+    KMP_LP_text_preprocessed(
+        workspace.lp, right, concatenated, workspace.pattern);
+    workspace.ls.resize(left_size);
+    KMP_LS_pattern(workspace.ls, left);
+
+    if (workspace.lp[0] >= left_size) {
+        report(offset - left_size, offset + workspace.lp[0] - 1, left_size);
+        if (should_stop()) return;
+    }
+    for (int i = 1; i < left_size; ++i) {
+        if (workspace.ls[i - 1] + workspace.lp[i] >= left_size - i) {
+            report(
+                offset - workspace.ls[i - 1] - left_size + i,
+                offset + workspace.lp[i] - 1,
+                left_size - i
+            );
+            if (should_stop()) return;
+        }
+    }
+
+    workspace.lp.resize(right_size);
+    KMP_LS_text_preprocessed(
+        workspace.lp, left, concatenated, workspace.ls);
+    for (int i = 0; i + 1 < right_size; ++i) {
+        if (workspace.lp[i] + workspace.pattern[i + 1] >= i + 1) {
+            report(
+                offset - workspace.lp[i],
+                offset + i + workspace.pattern[i + 1],
+                i + 1
+            );
+            if (should_stop()) return;
+        }
+    }
+    if (workspace.lp[right_size - 1] >= right_size) {
+        report(
+            offset - workspace.lp[right_size - 1],
+            offset + right_size - 1,
+            right_size
+        );
     }
 }
 
@@ -183,6 +268,112 @@ private:
     std::vector<int> &next_uncovered_;
     int covered_count_;
 };
+
+// Exact full-indicator path for low-transition cyclic words.  Equal characters
+// around a cut give an immediate border of length one.  Only transition cuts
+// can remain unbordered, so when there are few of them it is cheaper to run a
+// linear prefix-function predicate on those rotations than to construct an LZ
+// parse and enumerate every factor-boundary crossing.
+template <typename Reporter>
+bool classify_sparse_transition_rotations(
+    std::string_view word,
+    int word_length,
+    CrossingWorkspace &workspace,
+    Reporter &report_unbordered
+) {
+    if (word_length <= 1) {
+        if (word_length == 1) report_unbordered(0);
+        return true;
+    }
+    constexpr int kMaxTransitions = 32;
+    if (word[0] == word[word_length - 1]) {
+        // A cyclic run crosses index zero.  The compact run argument below is
+        // simplest and cheapest when every run has one linear representative;
+        // use the general LZ path otherwise.
+        return false;
+    }
+
+    std::vector<int> &run_starts = workspace.lp;
+    std::vector<int> &run_lengths = workspace.ls;
+    std::vector<int> &run_characters = workspace.pattern;
+    run_starts.clear();
+    run_lengths.clear();
+    run_characters.clear();
+    int start = 0;
+    while (start < word_length) {
+        if (static_cast<int>(run_starts.size()) == kMaxTransitions) {
+            return false;
+        }
+        const unsigned char character =
+            static_cast<unsigned char>(word[start]);
+        run_starts.push_back(start);
+        run_characters.push_back(character);
+
+        // Sparse-transition inputs have long equal-character runs.  Compare
+        // eight bytes at a time so discovering their boundaries does not pay
+        // one branch per character.  memcpy keeps unaligned loads defined and
+        // is lowered to a plain load by optimizing compilers.
+        const std::uint64_t repeated =
+            UINT64_C(0x0101010101010101) * character;
+        int next = start + 1;
+        while (next + 8 <= word_length) {
+            std::uint64_t chunk;
+            std::memcpy(&chunk, word.data() + next, sizeof(chunk));
+            if (chunk != repeated) break;
+            next += 8;
+        }
+        while (next < word_length &&
+               static_cast<unsigned char>(word[next]) == character) {
+            ++next;
+        }
+        run_lengths.push_back(next - start);
+        start = next;
+    }
+    const int run_count = static_cast<int>(run_starts.size());
+
+    // At a run boundary j, any border is a square centred at that cut.  Its
+    // left arm starts in some earlier run k carrying the same character as j.
+    // Once the first partial run is aligned, all internal run lengths must be
+    // equal and only the last right-hand run may be longer.  Enumerating those
+    // O(R^2) alignments avoids O(n) character scans for R <= 32.
+    const int half = word_length / 2;
+    for (int j = 0; j < run_count; ++j) {
+        bool bordered = false;
+        for (int distance = 1; distance < run_count && !bordered; ++distance) {
+            const int k = (j - distance + run_count) % run_count;
+            if (run_characters[k] != run_characters[j] ||
+                run_lengths[k] < run_lengths[j]) {
+                continue;
+            }
+
+            int border_length = run_lengths[j];
+            bool matches = true;
+            for (int step = 1; step < distance; ++step) {
+                const int left_run = (k + step) % run_count;
+                const int right_run = (j + step) % run_count;
+                border_length += run_lengths[left_run];
+                if (border_length > half ||
+                    run_characters[left_run] != run_characters[right_run]) {
+                    matches = false;
+                    break;
+                }
+                const bool last = step + 1 == distance;
+                if ((!last && run_lengths[left_run] != run_lengths[right_run]) ||
+                    (last && run_lengths[left_run] > run_lengths[right_run])) {
+                    matches = false;
+                    break;
+                }
+            }
+            if (matches && distance > 1 && border_length <= half) {
+                bordered = true;
+            }
+        }
+        if (!bordered) {
+            report_unbordered(run_starts[j]);
+        }
+    }
+    return true;
+}
 
 struct RepetitionNode {
     int start;
@@ -456,15 +647,13 @@ void collect_main_lorentz_coverage(
     collect_main_lorentz_coverage(right, middle, workspace, coverage);
 }
 
-bool prefer_main_lorentz(std::string_view text, int word_length) {
-    // With coverage pruning, Main-Lorentz wins on ordinary inputs until the
-    // recursive O(n log n) work overtakes LZ's suffix-array setup.  It also
-    // remains substantially faster on long, nearly periodic words because a
-    // few crossing repetitions cover every rotation and stop the recursion.
-    if (word_length <= 16384) {
-        return true;
-    }
-
+// True when the word is within a small mismatch budget of having a period of
+// 32 or less -- the shape that makes the NSS backend's direct LCE scans long.
+//
+// Early exit does the work here: on unstructured input the mismatch budget is
+// exhausted after a handful of positions, so the scan reads a few hundred
+// characters rather than 32n.
+bool has_small_period(std::string_view text, int word_length) {
     const int max_period = std::min(32, word_length / 2);
     const int mismatch_limit = std::max(2, word_length / 1024);
     for (int period = 1; period <= max_period; ++period) {
@@ -482,79 +671,176 @@ bool prefer_main_lorentz(std::string_view text, int word_length) {
     return false;
 }
 
+// Below this length NSS runs unconditionally, without paying for the scan
+// above.  Its worst case is quadratic, but 64^2 character operations is a few
+// microseconds in absolute terms, and this is the range the enumeration loop
+// lives in -- where the scan would itself be a fifth of the budget.  Measured
+// worst case in that range, on the most adversarial family, is 1.9x.
+constexpr int kNssUnconditionalBelow = 64;
+
+// Which backend `Auto` should use.
+//
+// Measured on the tuning seed pool under the README_methodology.md protocol,
+// one backend call per word (`--max-scan 1`), n from 16 to 65536:
+//
+//   * NSS is the cheapest backend on every aperiodic family at every length --
+//     uniform sigma 2/3/4/26 and Thue-Morse, by 3-5x over Main-Lorentz, and
+//     the margin widens with n.  There is no crossover to find on those.
+//   * Its one failure mode is a long low-period stretch, which makes the
+//     direct LCE scans quadratic.  On a^(n-1)b it loses from n = 32 and the
+//     penalty diverges: 1,605x at n = 65536, 14.9 s against Main-Lorentz's
+//     9.3 ms.  That cliff, not a length, is what this predicate exists to
+//     avoid.
+//   * Main-Lorentz is the right fallback for those words: it beat LZ on every
+//     periodic point measured, including 9.3 ms against 20.8 ms on a^(n-1)b
+//     and 6.5 ms against 25.6 ms on Fibonacci, both at n = 65536.
+//
+// LZ never won a point in that grid, so Auto no longer selects it; it stays
+// available as an explicit choice.  That supersedes the old length-based
+// ML-versus-LZ split, whose LZ branch NSS now dominates outright.
+//
+// Confirmed on the disjoint evaluation pool, 200 points: Auto is within 1.13x
+// of the best named backend everywhere except two known cases, and the
+// a^(n-1)b cliff is gone -- 9.18 ms against raw NSS's 14.2 s at n = 65536.
+// The two residuals are deliberate, not oversights:
+//
+//   * n = 48 and 64 on the periodic families, up to 1.93x.  That is the price
+//     of the gate above, paid so that the enumeration hot path never runs the
+//     scan.  It is bounded: the quadratic cannot exceed 64^2 here.
+//   * Sturmian input at n >= 4096, 1.39-1.56x.  A Fibonacci word has no small
+//     period, so `has_small_period` correctly does not fire, and NSS is chosen
+//     while Main-Lorentz would be somewhat better.  Detecting it needs more
+//     than a period scan, and the miss is a constant factor rather than a
+//     cliff, so it is not worth charging every word for.
+RepetitionAlgorithm select_backend(std::string_view text, int word_length) {
+    if (word_length <= kNssUnconditionalBelow) {
+        return RepetitionAlgorithm::NssRuns;
+    }
+    if (has_small_period(text, word_length)) {
+        return RepetitionAlgorithm::MainLorentz;
+    }
+    return RepetitionAlgorithm::NssRuns;
+}
+
 RepetitionBuckets build_lz_repetition_buckets(
     const std::string &text,
-    RotationCoverage *coverage = nullptr
+    RotationCoverage *coverage = nullptr,
+    MasterPhaseProfile *profile = nullptr,
+    bool no_lcp = false,
+    bool shared_crossing = false
 ) {
     std::vector<int> s_vector, i_vector;
-    SA_parsing(text, s_vector, i_vector);
+    SAParsingPhaseProfile parsing_profile;
+    if (no_lcp) {
+        SA_parsing_no_lcp(
+            text, s_vector, i_vector,
+            profile == nullptr ? nullptr : &parsing_profile);
+    } else {
+        SA_parsing(
+            text, s_vector, i_vector,
+            profile == nullptr ? nullptr : &parsing_profile);
+    }
+    if (profile != nullptr) {
+        profile->sa_build_ns += parsing_profile.suffix.sa_build_ns;
+        profile->plcp_build_ns += parsing_profile.suffix.plcp_build_ns;
+        profile->lcp_build_ns += parsing_profile.suffix.lcp_build_ns;
+        profile->lz_factor_postprocess_ns += parsing_profile.factor_postprocess_ns;
+    }
 
     const int factor_count = static_cast<int>(s_vector.size());
     BENCH_COUNT(lz_factors, factor_count);
+    const auto bucket_begin = profile == nullptr
+        ? std::chrono::steady_clock::time_point{}
+        : std::chrono::steady_clock::now();
     RepetitionBuckets buckets(static_cast<int>(text.size()));
+    if (profile != nullptr) {
+        profile->lz_bucket_init_ns +=
+            std::chrono::duration_cast<std::chrono::nanoseconds>(
+                std::chrono::steady_clock::now() - bucket_begin
+            ).count();
+    }
     CrossingWorkspace workspace;
 
     // Repetitions that cross an LZ factor boundary.
-    for (int i = 2; i < factor_count; ++i) {
-        const int left_len = 2 * (s_vector[i - 1] - s_vector[i - 2])
-                           + (s_vector[i] - s_vector[i - 1]);
-        const int requested_left_begin = s_vector[i - 1] - left_len + 1;
-        const int left_begin = std::max(requested_left_begin, 0);
-        const int boundary = s_vector[i - 1] + 1;
-        const std::string_view text_view(text);
-        const std::string_view left = text_view.substr(left_begin, boundary - left_begin);
-        const std::string_view right = text_view.substr(boundary, s_vector[i] - s_vector[i - 1]);
-        const std::string_view concatenated = text_view.substr(
-            left_begin,
-            left.size() + right.size()
-        );
-        auto store = [&buckets, coverage](int start, int end, int period) {
-            // A copied LZ witness keeps the same period. If it cannot mark a
-            // rotation now, no later translation can make it relevant.
-            if (coverage != nullptr && !coverage->period_is_relevant(period)) {
-                return;
+    {
+        ScopedPhaseTimer crossing_timer(
+            profile == nullptr ? nullptr : &profile->lz_crossing_ns);
+        for (int i = 2; i < factor_count; ++i) {
+            const int left_len = 2 * (s_vector[i - 1] - s_vector[i - 2])
+                               + (s_vector[i] - s_vector[i - 1]);
+            const int requested_left_begin = s_vector[i - 1] - left_len + 1;
+            const int left_begin = std::max(requested_left_begin, 0);
+            const int boundary = s_vector[i - 1] + 1;
+            const std::string_view text_view(text);
+            const std::string_view left = text_view.substr(left_begin, boundary - left_begin);
+            const std::string_view right = text_view.substr(boundary, s_vector[i] - s_vector[i - 1]);
+            const std::string_view concatenated = text_view.substr(
+                left_begin,
+                left.size() + right.size()
+            );
+            auto store = [&buckets, coverage](int start, int end, int period) {
+                // A copied LZ witness keeps the same period. If it cannot mark a
+                // rotation now, no later translation can make it relevant.
+                if (coverage != nullptr && !coverage->period_is_relevant(period)) {
+                    return;
+                }
+                buckets.add(start, end, period);
+                if (coverage != nullptr) {
+                    coverage->add(start, end, period);
+                }
+            };
+            if (shared_crossing) {
+                auto should_stop = [coverage]() {
+                    return coverage != nullptr && coverage->complete();
+                };
+                find_both_repetitions_shared_impl(
+                    boundary, left, right, concatenated, workspace,
+                    store, should_stop);
+            } else {
+                find_left_repetition_impl(
+                    boundary, left, right, concatenated, workspace, store);
+                find_right_repetition_impl(
+                    boundary, left, right, concatenated, workspace, store);
             }
-            buckets.add(start, end, period);
-            if (coverage != nullptr) {
-                coverage->add(start, end, period);
+            if (coverage != nullptr && coverage->complete()) {
+                return buckets;
             }
-        };
-        find_left_repetition_impl(boundary, left, right, concatenated, workspace, store);
-        find_right_repetition_impl(boundary, left, right, concatenated, workspace, store);
-        if (coverage != nullptr && coverage->complete()) {
-            return buckets;
         }
     }
 
     // Repetitions wholly contained in a copied factor are translated from its
     // source. Keep the witness until propagation is complete; a boolean alone
     // would lose the containment information needed by later factors.
-    for (int i = 1; i < factor_count; ++i) {
-        const int length = s_vector[i] - s_vector[i - 1];
-        const int source_begin = i_vector[i];
-        const int source_end = source_begin + length - 1;
-        if (source_begin == -1) {
-            continue;
-        }
+    {
+        ScopedPhaseTimer propagation_timer(
+            profile == nullptr ? nullptr : &profile->lz_propagation_ns);
+        for (int i = 1; i < factor_count; ++i) {
+            const int length = s_vector[i] - s_vector[i - 1];
+            const int source_begin = i_vector[i];
+            const int source_end = source_begin + length - 1;
+            if (source_begin == -1) {
+                continue;
+            }
 
-        const int offset = s_vector[i - 1] + 1 - source_begin;
-        for (int source = source_begin; source < source_end; ++source) {
-            buckets.for_each_at(source, [&](const RepetitionNode &repetition) {
-                if (coverage != nullptr && coverage->complete()) {
-                    return;
-                }
-                if (repetition.end <= source_end) {
-                    const int translated_start = repetition.start + offset;
-                    const int translated_end = repetition.end + offset;
-                    const int period = repetition.period;
-                    buckets.add(translated_start, translated_end, period);
-                    if (coverage != nullptr) {
-                        coverage->add(translated_start, translated_end, period);
+            const int offset = s_vector[i - 1] + 1 - source_begin;
+            for (int source = source_begin; source < source_end; ++source) {
+                buckets.for_each_at(source, [&](const RepetitionNode &repetition) {
+                    if (coverage != nullptr && coverage->complete()) {
+                        return;
                     }
+                    if (repetition.end <= source_end) {
+                        const int translated_start = repetition.start + offset;
+                        const int translated_end = repetition.end + offset;
+                        const int period = repetition.period;
+                        buckets.add(translated_start, translated_end, period);
+                        if (coverage != nullptr) {
+                            coverage->add(translated_start, translated_end, period);
+                        }
+                    }
+                });
+                if (coverage != nullptr && coverage->complete()) {
+                    return buckets;
                 }
-            });
-            if (coverage != nullptr && coverage->complete()) {
-                return buckets;
             }
         }
     }
@@ -739,13 +1025,18 @@ void cover_rotations(
     RotationCoverage &coverage
 ) {
     if (algorithm == RepetitionAlgorithm::Auto) {
-        algorithm = prefer_main_lorentz(text, word_length)
-            ? RepetitionAlgorithm::MainLorentz
-            : RepetitionAlgorithm::LzFactorization;
+        algorithm = select_backend(text, word_length);
     }
 
-    if (algorithm == RepetitionAlgorithm::LzFactorization) {
-        build_lz_repetition_buckets(text, &coverage);
+    if (algorithm == RepetitionAlgorithm::LzFactorization ||
+        algorithm == RepetitionAlgorithm::LzNoLcp ||
+        algorithm == RepetitionAlgorithm::LzNoLcpSharedCrossing ||
+        algorithm == RepetitionAlgorithm::LzSparseTransitions) {
+        build_lz_repetition_buckets(
+            text, &coverage, nullptr,
+            algorithm != RepetitionAlgorithm::LzFactorization,
+            algorithm == RepetitionAlgorithm::LzNoLcpSharedCrossing ||
+                algorithm == RepetitionAlgorithm::LzSparseTransitions);
     } else if (algorithm == RepetitionAlgorithm::MainLorentz) {
         collect_main_lorentz_coverage(text, 0, workspace, coverage);
     } else if (algorithm == RepetitionAlgorithm::LyndonTree) {
@@ -766,6 +1057,19 @@ void find_unbordered_rotation_indicators(
     RepetitionAlgorithm algorithm,
     std::vector<bool> &indicator
 ) {
+    if (algorithm == RepetitionAlgorithm::LzSparseTransitions) {
+        indicator.assign(word_length, false);
+        CrossingWorkspace sparse_workspace;
+        auto report = [&indicator](int rotation) {
+            indicator[rotation] = true;
+        };
+        if (classify_sparse_transition_rotations(
+                std::string_view(text).substr(0, word_length),
+                word_length, sparse_workspace, report)) {
+            return;
+        }
+    }
+
     std::vector<std::uint8_t> bordered;
     std::vector<int> next_uncovered;
     CrossingWorkspace workspace;
@@ -788,6 +1092,24 @@ void find_unbordered_rotations(
     const int word_length = static_cast<int>(word.size());
     scratch.reset(word_length);
 
+    if (algorithm == RepetitionAlgorithm::LzSparseTransitions) {
+        const std::size_t indicator_words =
+            (static_cast<std::size_t>(word_length) + 63) / 64;
+        scratch.indicator_.assign(indicator_words, 0);
+        scratch.sparse_unbordered_rotations_.clear();
+        auto report = [&scratch](int rotation) {
+            scratch.indicator_[static_cast<std::size_t>(rotation) >> 6] |=
+                1ULL << (rotation & 63);
+            scratch.sparse_unbordered_rotations_.push_back(rotation);
+        };
+        if (classify_sparse_transition_rotations(
+                word, word_length, scratch.workspace, report)) {
+            scratch.sparse_unbordered_rotations_valid_ = true;
+            return;
+        }
+        scratch.sparse_unbordered_rotations_.clear();
+    }
+
     // Rebuild the doubled text in place; `assign` reuses the existing capacity.
     scratch.doubled.assign(word.begin(), word.end());
     scratch.doubled.append(word.begin(), word.end());
@@ -809,8 +1131,55 @@ void find_unbordered_rotations(
     coverage.finish(scratch.indicator_);
 }
 
+void find_unbordered_rotations_profiled_master(
+    std::string_view word,
+    RotationScratch &scratch,
+    MasterPhaseProfile &profile,
+    RepetitionAlgorithm algorithm
+) {
+    if (algorithm != RepetitionAlgorithm::LzFactorization &&
+        algorithm != RepetitionAlgorithm::LzNoLcp &&
+        algorithm != RepetitionAlgorithm::LzNoLcpSharedCrossing) {
+        throw std::invalid_argument("profiled Master requires an LZ backend");
+    }
+    const int word_length = static_cast<int>(word.size());
+
+    {
+        ScopedPhaseTimer timer(&profile.scratch_reset_ns);
+        scratch.reset(word_length);
+    }
+    {
+        ScopedPhaseTimer timer(&profile.doubled_text_ns);
+        scratch.doubled.assign(word.begin(), word.end());
+        scratch.doubled.append(word.begin(), word.end());
+        scratch.doubled.push_back('$');
+    }
+
+    // Keep the coverage object's lifetime through finish(), but time only its
+    // O(n) array initialization here.
+    const auto coverage_begin = std::chrono::steady_clock::now();
+    RotationCoverage coverage(
+        word_length, scratch.bordered, scratch.next_uncovered);
+    profile.coverage_init_ns +=
+        std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::steady_clock::now() - coverage_begin
+        ).count();
+
+    build_lz_repetition_buckets(
+        scratch.doubled, &coverage, &profile,
+        algorithm != RepetitionAlgorithm::LzFactorization,
+        algorithm == RepetitionAlgorithm::LzNoLcpSharedCrossing);
+
+    {
+        ScopedPhaseTimer timer(&profile.indicator_finish_ns);
+        coverage.finish(scratch.indicator_);
+    }
+}
+
 void RotationScratch::reset(int word_length) {
     word_length_ = word_length;
+    sparse_unbordered_rotations_valid_ = false;
+    sparse_unbordered_rotations_.clear();
     doubled.reserve(static_cast<std::size_t>(word_length) * 2 + 1);
     bordered.reserve(word_length);
     next_uncovered.reserve(static_cast<std::size_t>(word_length) + 1);

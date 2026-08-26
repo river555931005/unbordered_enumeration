@@ -10,6 +10,9 @@
 enum class RepetitionAlgorithm {
     Auto,
     LzFactorization,
+    LzNoLcp,
+    LzNoLcpSharedCrossing,
+    LzSparseTransitions,
     MainLorentz,
     LyndonTree,
     // Runs from Lyndon roots, with the next-smaller-suffix array built by a
@@ -47,6 +50,18 @@ public:
                 >> (rotation & 63)) & 1ULL;
     }
 
+    // The sparse-transition backend already discovers the unbordered
+    // rotations one by one while filling the complete indicator.  Exposing
+    // that exact list lets enumeration consumers avoid scanning all n bits a
+    // second time.  Other backends leave the list invalid and retain the
+    // ordinary full-indicator scan.
+    bool has_sparse_unbordered_rotations() const {
+        return sparse_unbordered_rotations_valid_;
+    }
+    const std::vector<int> &sparse_unbordered_rotations() const {
+        return sparse_unbordered_rotations_;
+    }
+
     // Compatibility shim for callers still holding std::vector<bool>.
     void to_vector(std::vector<bool> &out) const;
 
@@ -57,7 +72,25 @@ public:
     std::vector<std::uint8_t> bordered;
     std::vector<int> next_uncovered;
     std::vector<std::uint64_t> indicator_;
+    std::vector<int> sparse_unbordered_rotations_;
+    bool sparse_unbordered_rotations_valid_ = false;
     int word_length_ = 0;
+};
+
+// Opt-in timings for the optimized Master/LZ path. Normal enumeration uses
+// find_unbordered_rotations() and therefore pays no profiling-clock overhead.
+struct MasterPhaseProfile {
+    std::int64_t scratch_reset_ns = 0;
+    std::int64_t doubled_text_ns = 0;
+    std::int64_t coverage_init_ns = 0;
+    std::int64_t sa_build_ns = 0;
+    std::int64_t plcp_build_ns = 0;
+    std::int64_t lcp_build_ns = 0;
+    std::int64_t lz_factor_postprocess_ns = 0;
+    std::int64_t lz_bucket_init_ns = 0;
+    std::int64_t lz_crossing_ns = 0;
+    std::int64_t lz_propagation_ns = 0;
+    std::int64_t indicator_finish_ns = 0;
 };
 
 void find_right_repetition(const int offset, const std::string &left, const std::string &right, std::vector<std::tuple<int, int, int>> &results);
@@ -81,4 +114,11 @@ void find_unbordered_rotations(
     std::string_view word,
     RepetitionAlgorithm algorithm,
     RotationScratch &scratch
+);
+
+void find_unbordered_rotations_profiled_master(
+    std::string_view word,
+    RotationScratch &scratch,
+    MasterPhaseProfile &profile,
+    RepetitionAlgorithm algorithm = RepetitionAlgorithm::LzFactorization
 );

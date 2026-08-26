@@ -28,7 +28,7 @@ struct Counters {
     std::uint64_t lz_factors = 0;       // LZ factors produced
     std::uint64_t ml_calls = 0;         // Main-Lorentz recursive calls
     std::uint64_t sa_calls = 0;         // suffix-array constructions
-    std::uint64_t heuristic_chars = 0;  // characters read by prefer_main_lorentz
+    std::uint64_t heuristic_chars = 0;  // characters read by has_small_period
 
     void reset() { *this = Counters(); }
 };

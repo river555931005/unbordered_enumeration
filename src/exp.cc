@@ -163,6 +163,7 @@ void border_correlation_function_build_eval(int alphabet_size, int len, int repe
     long long lz_total_time = 0;
     long long main_lorentz_total_time = 0;
     long long lyndon_total_time = 0;
+    long long nss_total_time = 0;
 
     for (int r = 0; r < repeat; r++) {
         std::string word;
@@ -218,21 +219,38 @@ void border_correlation_function_build_eval(int alphabet_size, int len, int repe
             throw std::runtime_error("LZ and Lyndon indicators disagree");
         }
 
+        auto t5 = startTimer();
+        std::vector<std::string> nss_results;
+        std::vector<std::vector<bool>> nss_indicators;
+        implicit_enumeration_single_word(
+            word,
+            nss_results,
+            nss_indicators,
+            RepetitionAlgorithm::NssRuns
+        );
+        long long nss_time = stopTimer(t5);
+
+        if (lz_indicators != nss_indicators) {
+            throw std::runtime_error("LZ and NSS indicators disagree");
+        }
+
         KMP_total_time += naive_time;
         lz_total_time += lz_time;
         main_lorentz_total_time += main_lorentz_time;
         lyndon_total_time += lyndon_time;
+        nss_total_time += nss_time;
     }
 
     long long naive_avg = KMP_total_time / repeat;
     long long lz_avg = lz_total_time / repeat;
     long long main_lorentz_avg = main_lorentz_total_time / repeat;
     long long lyndon_avg = lyndon_total_time / repeat;
-    
+    long long nss_avg = nss_total_time / repeat;
+
     std::cout << "L" << len << "A" << alphabet_size << "R" << repeat;
-    std::cout << "[kmp, lz, main_lorentz, lyndon](us): "
+    std::cout << "[kmp, lz, main_lorentz, lyndon, nss](us): "
               << naive_avg << ", " << lz_avg << ", " << main_lorentz_avg
-              << ", " << lyndon_avg << "\n";
+              << ", " << lyndon_avg << ", " << nss_avg << "\n";
 }
 
 bool isPrimitive(const std::string &word) {
@@ -281,6 +299,7 @@ void single_word_backend_eval(const std::string &word, int repeat) {
     long long lz_total = 0;
     long long main_lorentz_total = 0;
     long long lyndon_total = 0;
+    long long nss_total = 0;
 
     std::vector<bool> reference;
     for (int run = 0; run < repeat; ++run) {
@@ -321,13 +340,26 @@ void single_word_backend_eval(const std::string &word, int repeat) {
         if (indicator != reference) {
             throw std::runtime_error("Lyndon indicator disagrees with LZ");
         }
+
+        start = startTimer();
+        find_unbordered_rotation_indicators(
+            text,
+            static_cast<int>(word.size()),
+            RepetitionAlgorithm::NssRuns,
+            indicator
+        );
+        nss_total += stopTimer(start);
+        if (indicator != reference) {
+            throw std::runtime_error("NSS indicator disagrees with LZ");
+        }
     }
 
     std::cout << "L" << word.size() << "R" << repeat;
-    std::cout << "[lz, main_lorentz, lyndon](us): "
+    std::cout << "[lz, main_lorentz, lyndon, nss](us): "
               << lz_total / repeat << ", "
               << main_lorentz_total / repeat << ", "
-              << lyndon_total / repeat << "\n";
+              << lyndon_total / repeat << ", "
+              << nss_total / repeat << "\n";
 }
 
 int main(int argc, char** argv) {

@@ -107,6 +107,36 @@ TEST(UnborderedIndicatorDifferentialTest, AllBackendsMatchKmp) {
             );
             EXPECT_EQ(expected, lz) << "LZ mismatch for " << word;
 
+            std::vector<bool> no_lcp_lz;
+            find_unbordered_rotation_indicators(
+                doubled,
+                length,
+                RepetitionAlgorithm::LzNoLcp,
+                no_lcp_lz
+            );
+            EXPECT_EQ(expected, no_lcp_lz)
+                << "no-LCP LZ mismatch for " << word;
+
+            std::vector<bool> shared_crossing_lz;
+            find_unbordered_rotation_indicators(
+                doubled,
+                length,
+                RepetitionAlgorithm::LzNoLcpSharedCrossing,
+                shared_crossing_lz
+            );
+            EXPECT_EQ(expected, shared_crossing_lz)
+                << "shared-crossing LZ mismatch for " << word;
+
+            std::vector<bool> sparse_transition_lz;
+            find_unbordered_rotation_indicators(
+                doubled,
+                length,
+                RepetitionAlgorithm::LzSparseTransitions,
+                sparse_transition_lz
+            );
+            EXPECT_EQ(expected, sparse_transition_lz)
+                << "sparse-transition LZ mismatch for " << word;
+
             std::vector<bool> main_lorentz;
             find_unbordered_rotation_indicators(
                 doubled,
@@ -124,6 +154,15 @@ TEST(UnborderedIndicatorDifferentialTest, AllBackendsMatchKmp) {
                 lyndon
             );
             EXPECT_EQ(expected, lyndon) << "Lyndon mismatch for " << word;
+
+            std::vector<bool> nss;
+            find_unbordered_rotation_indicators(
+                doubled,
+                length,
+                RepetitionAlgorithm::NssRuns,
+                nss
+            );
+            EXPECT_EQ(expected, nss) << "NSS mismatch for " << word;
         }
     }
 }
@@ -156,8 +195,12 @@ TEST(UnborderedIndicatorDifferentialTest, RandomAndPeriodicInputsMatchKmp) {
         for (RepetitionAlgorithm algorithm : {
                  RepetitionAlgorithm::Auto,
                  RepetitionAlgorithm::LzFactorization,
+                 RepetitionAlgorithm::LzNoLcp,
+                 RepetitionAlgorithm::LzNoLcpSharedCrossing,
+                 RepetitionAlgorithm::LzSparseTransitions,
                  RepetitionAlgorithm::MainLorentz,
                  RepetitionAlgorithm::LyndonTree,
+                 RepetitionAlgorithm::NssRuns,
              }) {
             std::vector<bool> actual;
             find_unbordered_rotation_indicators(
@@ -167,6 +210,109 @@ TEST(UnborderedIndicatorDifferentialTest, RandomAndPeriodicInputsMatchKmp) {
                 actual
             );
             EXPECT_EQ(expected, actual) << "Mismatch for " << word;
+        }
+    }
+}
+
+TEST(UnborderedIndicatorDifferentialTest, SparseTransitionsMatchesTernaryExhaustively) {
+    for (int length = 1; length <= 9; ++length) {
+        int count = 1;
+        for (int i = 0; i < length; ++i) count *= 3;
+        for (int value = 0; value < count; ++value) {
+            int encoded = value;
+            std::string word(length, 'a');
+            for (char &character : word) {
+                character = static_cast<char>('a' + encoded % 3);
+                encoded /= 3;
+            }
+            const std::vector<bool> expected = brute_force_indicators(word);
+            std::vector<bool> actual;
+            find_unbordered_rotation_indicators(
+                word + word + '$', length,
+                RepetitionAlgorithm::LzSparseTransitions, actual);
+            EXPECT_EQ(expected, actual) << "word=" << word;
+        }
+    }
+}
+
+TEST(UnborderedIndicatorDifferentialTest, SparseRotationListMatchesFullIndicator) {
+    const std::vector<std::string> words = {
+        "aaaaab", "aaaabaaab", "aabbaaab", "abacabad",
+        std::string(255, 'a') + 'b'
+    };
+    RotationScratch scratch;
+    for (const std::string &word : words) {
+        const std::vector<bool> expected = brute_force_indicators(word);
+        find_unbordered_rotations(
+            word, RepetitionAlgorithm::LzSparseTransitions, scratch);
+        ASSERT_TRUE(scratch.has_sparse_unbordered_rotations()) << word;
+
+        std::vector<int> expected_rotations;
+        for (int rotation = 0;
+             rotation < static_cast<int>(word.size()); ++rotation) {
+            EXPECT_EQ(expected[rotation], scratch.is_unbordered(rotation))
+                << "word=" << word << " rotation=" << rotation;
+            if (expected[rotation]) expected_rotations.push_back(rotation);
+        }
+        EXPECT_EQ(expected_rotations, scratch.sparse_unbordered_rotations())
+            << word;
+    }
+}
+
+// `select_backend` switches on a length gate and on a period scan, so Auto
+// takes a different branch either side of the gate and on low-period input.
+// Those are behavioural boundaries introduced by the selector, not by any
+// backend, so they need their own coverage: a routing bug here would send a
+// word to a backend that is merely slow, or -- if the branch is wrong -- to
+// one whose answer never gets checked against anything.
+TEST(BackendSelectionTest, AutoMatchesBruteForceAcrossTheLengthGate) {
+    // The gate sits at 64; 63/64/65 straddle it, and the rest cover the range
+    // where the quadratic failure mode would otherwise appear.
+    for (int length : {2, 31, 62, 63, 64, 65, 66, 127, 128, 129, 200}) {
+        std::vector<std::string> words;
+
+        // a^(n-1)b -- period 1, the shape the period scan exists to catch.
+        words.push_back(std::string(length - 1, 'a') + 'b');
+        // Unary: every rotation is bordered for length > 1.
+        words.push_back(std::string(length, 'a'));
+
+        // Small periods either side of the scan's 32-period ceiling.
+        for (int period : {2, 3, 7, 31, 32, 33, 40}) {
+            if (period >= length) continue;
+            std::string periodic;
+            while (static_cast<int>(periodic.size()) < length) {
+                periodic.push_back(static_cast<char>('a' + periodic.size() % period));
+            }
+            periodic.resize(length);
+            words.push_back(periodic);
+            // The same word with one character disturbed, which is what keeps
+            // it inside the scan's mismatch budget rather than exactly periodic.
+            std::string disturbed = periodic;
+            disturbed[length / 2] = 'z';
+            words.push_back(std::move(disturbed));
+        }
+
+        for (const std::string &word : words) {
+            const std::string doubled = word + word + '$';
+            const std::vector<bool> expected = brute_force_indicators(word);
+
+            std::vector<bool> chosen;
+            find_unbordered_rotation_indicators(
+                doubled, length, RepetitionAlgorithm::Auto, chosen);
+            EXPECT_EQ(expected, chosen)
+                << "Auto mismatch at length " << length << " for " << word;
+
+            // Whichever branch Auto took, the backend it could have taken has
+            // to agree, so a future change to the thresholds cannot silently
+            // change an answer.
+            for (RepetitionAlgorithm algorithm : {RepetitionAlgorithm::NssRuns,
+                                                  RepetitionAlgorithm::MainLorentz}) {
+                std::vector<bool> actual;
+                find_unbordered_rotation_indicators(
+                    doubled, length, algorithm, actual);
+                EXPECT_EQ(expected, actual)
+                    << "backend mismatch at length " << length << " for " << word;
+            }
         }
     }
 }

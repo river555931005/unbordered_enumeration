@@ -1,6 +1,7 @@
 #include "sa_construction.h"
 #include "../bench_counters.h"
 #include <algorithm>
+#include <chrono>
 #include <cstdint>
 #include <numeric>
 #include <string_view>
@@ -36,17 +37,46 @@ void sa_construction(const std::string &text, std::vector<int> &sa) {
     libsais(T, sa.data(), n, 0, nullptr);
 }
 
-void sa_lcp_construction(const std::string &text, std::vector<int> &sa, std::vector<int> &lcp){
+void sa_lcp_construction(
+    const std::string &text,
+    std::vector<int> &sa,
+    std::vector<int> &lcp,
+    SaLcpPhaseProfile *profile
+){
     BENCH_COUNT(sa_calls, 1);
     const int32_t n = static_cast<int32_t>(text.size());
     const uint8_t* T = reinterpret_cast<const uint8_t*>(text.data());
+    const auto sa_begin = profile == nullptr
+        ? std::chrono::steady_clock::time_point{}
+        : std::chrono::steady_clock::now();
     sa.assign(n, 0);
     libsais(T, sa.data(), n, 0, nullptr);
+    if (profile != nullptr) {
+        profile->sa_build_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::steady_clock::now() - sa_begin
+        ).count();
+    }
 
+    const auto plcp_begin = profile == nullptr
+        ? std::chrono::steady_clock::time_point{}
+        : std::chrono::steady_clock::now();
     std::vector<int> plcp(n, 0);
     libsais_plcp(T, sa.data(), plcp.data(), n);
+    if (profile != nullptr) {
+        profile->plcp_build_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::steady_clock::now() - plcp_begin
+        ).count();
+    }
+    const auto lcp_begin = profile == nullptr
+        ? std::chrono::steady_clock::time_point{}
+        : std::chrono::steady_clock::now();
     lcp.assign(n, 0);
     libsais_lcp(plcp.data(), sa.data(), lcp.data(), n);
+    if (profile != nullptr) {
+        profile->lcp_build_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(
+            std::chrono::steady_clock::now() - lcp_begin
+        ).count();
+    }
 }
 
 template<class Ty>
