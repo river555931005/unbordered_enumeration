@@ -32,16 +32,17 @@ std::string sample_unbordered(int length, int sigma, std::mt19937_64 &generator)
     std::uniform_int_distribution<int> letter(0, sigma - 1);
     std::string word(length, 'a');
     for (;;) {
-        for (char &value : word) value = static_cast<char>('a' + letter(generator));
-        if (KMP_is_unbordered(word)) return word;
+        for (char &value : word)
+            value = static_cast<char>('a' + letter(generator));
+        if (KMP_is_unbordered(word))
+            return word;
     }
 }
 
 // Even target: two characters inserted at the centre, guarded by Nielsen's
 // condition.  `parent` has length m = n - 2.
 std::uint64_t expand_even_faithful(const std::string &parent, int sigma,
-                                   std::vector<std::string> &level,
-                                   std::uint64_t &children) {
+                                   std::vector<std::string> &level, std::uint64_t &children) {
     const int m = static_cast<int>(parent.size());
     const int half = m / 2;
     std::uint64_t checksum = 0;
@@ -69,23 +70,23 @@ std::uint64_t expand_even_faithful(const std::string &parent, int sigma,
     return checksum;
 }
 
-std::uint64_t expand_even_tuned(const std::string &parent, int sigma,
-                                std::vector<char> &out, std::uint64_t &children) {
+std::uint64_t expand_even_tuned(const std::string &parent, int sigma, std::vector<char> &out,
+                                std::uint64_t &children) {
     const int m = static_cast<int>(parent.size());
     const int half = m / 2;
     const char *data = parent.data();
     // The interior comparison does not depend on the inserted pair, so it is
     // hoisted out of both loops; the shipped version reruns it inside them.
     const bool interior_equal =
-        half >= 1 && std::memcmp(data + 1, data + half,
-                                 static_cast<std::size_t>(half - 1)) == 0;
+        half >= 1 && std::memcmp(data + 1, data + half, static_cast<std::size_t>(half - 1)) == 0;
     std::uint64_t checksum = 0;
     for (int j = 0; j < sigma; ++j) {
         const char first = static_cast<char>('a' + j);
         const bool first_blocks = (first == data[m - 1]);
         for (int k = 0; k < sigma; ++k) {
             const char second = static_cast<char>('a' + k);
-            if (first_blocks && second == data[0] && interior_equal) continue;
+            if (first_blocks && second == data[0] && interior_equal)
+                continue;
             // Each child is a distinct output, so it costs a distinct copy.
             // Writing them all into one reused buffer would measure a rotation
             // of two characters rather than an enumeration.
@@ -104,8 +105,8 @@ std::uint64_t expand_even_tuned(const std::string &parent, int sigma,
 }
 
 // Odd target: one character inserted, no condition.  `parent` has length n - 1.
-std::uint64_t expand_odd_tuned(const std::string &parent, int sigma,
-                               std::vector<char> &out, std::uint64_t &children) {
+std::uint64_t expand_odd_tuned(const std::string &parent, int sigma, std::vector<char> &out,
+                               std::uint64_t &children) {
     const int m = static_cast<int>(parent.size());
     const int half = m / 2;
     const char *data = parent.data();
@@ -124,8 +125,7 @@ std::uint64_t expand_odd_tuned(const std::string &parent, int sigma,
 }
 
 std::uint64_t expand_odd_faithful(const std::string &parent, int sigma,
-                                  std::vector<std::string> &level,
-                                  std::uint64_t &children) {
+                                  std::vector<std::string> &level, std::uint64_t &children) {
     const int m = static_cast<int>(parent.size());
     const int half = m / 2;
     std::uint64_t checksum = 0;
@@ -140,7 +140,7 @@ std::uint64_t expand_odd_faithful(const std::string &parent, int sigma,
     return checksum;
 }
 
-}  // namespace
+} // namespace
 
 int main(int argc, char **argv) {
     int sigma = 3;
@@ -148,20 +148,26 @@ int main(int argc, char **argv) {
     int repeats = 5;
     int pin_core = 2;
     std::vector<int> lengths;
-    for (int n = 8; n <= 64; n += 2) lengths.push_back(n);
+    for (int n = 8; n <= 64; n += 2)
+        lengths.push_back(n);
 
     for (int i = 1; i + 1 < argc; i += 2) {
         const std::string key = argv[i], value = argv[i + 1];
-        if (key == "--sigma") sigma = std::stoi(value);
-        else if (key == "--pin-core") pin_core = std::stoi(value);
-        else if (key == "--samples") samples = std::stoi(value);
-        else if (key == "--repeats") repeats = std::stoi(value);
+        if (key == "--sigma")
+            sigma = std::stoi(value);
+        else if (key == "--pin-core")
+            pin_core = std::stoi(value);
+        else if (key == "--samples")
+            samples = std::stoi(value);
+        else if (key == "--repeats")
+            repeats = std::stoi(value);
         else if (key == "--lengths") {
             lengths.clear();
             std::size_t start = 0;
             while (start < value.size()) {
                 std::size_t comma = value.find(',', start);
-                if (comma == std::string::npos) comma = value.size();
+                if (comma == std::string::npos)
+                    comma = value.size();
                 lengths.push_back(std::stoi(value.substr(start, comma - start)));
                 start = comma + 1;
             }
@@ -182,7 +188,8 @@ int main(int argc, char **argv) {
     for (int n : lengths) {
         const bool even = (n % 2) == 0;
         const int parent_length = even ? n - 2 : n - 1;
-        if (parent_length < 2) continue;
+        if (parent_length < 2)
+            continue;
 
         std::mt19937_64 generator(401017u + static_cast<unsigned>(n) * 7919u);
         std::vector<std::string> parents;
@@ -217,23 +224,28 @@ int main(int argc, char **argv) {
                     }
                 }
                 const auto end = Clock::now();
-                if (repeat == 0) { children = local_children; checksum = sum; continue; }
+                if (repeat == 0) {
+                    children = local_children;
+                    checksum = sum;
+                    continue;
+                }
                 if (local_children != children) {
-                    std::cerr << "variant " << name << " produced a different "
-                                 "child count at n=" << n << "\n";
+                    std::cerr << "variant " << name
+                              << " produced a different "
+                                 "child count at n="
+                              << n << "\n";
                     return 3;
                 }
                 (void)checksum;
-                best = std::min(best,
-                    std::chrono::duration<double, std::nano>(end - begin).count()
-                        / static_cast<double>(parents.size()));
+                best =
+                    std::min(best, std::chrono::duration<double, std::nano>(end - begin).count() /
+                                       static_cast<double>(parents.size()));
             }
 
             const double per_parent =
                 static_cast<double>(children) / static_cast<double>(parents.size());
-            std::cout << sigma << ',' << n << ',' << parents.size() << ','
-                      << name << ',' << best << ',' << per_parent << ','
-                      << best / per_parent << '\n';
+            std::cout << sigma << ',' << n << ',' << parents.size() << ',' << name << ',' << best
+                      << ',' << per_parent << ',' << best / per_parent << '\n';
             std::cout.flush();
         }
     }

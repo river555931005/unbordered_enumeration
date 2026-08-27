@@ -1,5 +1,6 @@
-#include <gtest/gtest.h>
 #include "../src/string_utils/KMP_LP.h"
+
+#include <gtest/gtest.h>
 
 TEST(KMP_LP_pattern, Case1) {
     std::string pattern = "baa";
@@ -55,7 +56,7 @@ TEST(KMP_LP_text, Case3) {
     EXPECT_EQ(LP, expected);
 }
 
-TEST(KMP_LP_text, Case4) {    
+TEST(KMP_LP_text, Case4) {
     std::string left = "aba", right = "ba", concate = left + right;
     std::vector<int> LP;
     LP.resize(left.size());
@@ -64,7 +65,7 @@ TEST(KMP_LP_text, Case4) {
     EXPECT_EQ(LP, expected);
 }
 
-TEST(KMP_LP_text, Case5) {    
+TEST(KMP_LP_text, Case5) {
     std::string left = "baaabaa", right = "baaabaabaaabaabaa", concate = left + right;
     std::vector<int> LP;
     LP.resize(left.size());
@@ -73,12 +74,12 @@ TEST(KMP_LP_text, Case5) {
     EXPECT_EQ(LP, expected);
 }
 
-TEST(KMP_LP_text, Case6) {    
+TEST(KMP_LP_text, Case6) {
     std::string left = "abacbabdbab", right = "acbabdb", concate = left + right;
     std::vector<int> LP;
     LP.resize(left.size());
     KMP_LP_text(LP, right, concate);
-    std::vector<int> expected{1, 0, 7, 0, 0, 1, 0, 0, 0, 1, 0 };
+    std::vector<int> expected{1, 0, 7, 0, 0, 1, 0, 0, 0, 1, 0};
     EXPECT_EQ(LP, expected);
 }
 

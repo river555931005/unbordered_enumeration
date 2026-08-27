@@ -31,12 +31,10 @@ namespace {
 using bench::Clock;
 
 #ifdef REPO_HAS_ALGORITHM
-std::uint64_t run(const std::vector<std::string> &words,
-                  RepetitionAlgorithm algorithm,
+std::uint64_t run(const std::vector<std::string> &words, RepetitionAlgorithm algorithm,
                   std::uint64_t &accepted) {
 #else
-std::uint64_t run(const std::vector<std::string> &words,
-                  std::uint64_t &accepted) {
+std::uint64_t run(const std::vector<std::string> &words, std::uint64_t &accepted) {
 #endif
     std::uint64_t checksum = 0;
     std::uint64_t local = 0;
@@ -50,14 +48,17 @@ std::uint64_t run(const std::vector<std::string> &words,
 #endif
         const std::vector<bool> &indicator = indicators.back();
         for (std::size_t i = 0; i < indicator.size(); ++i) {
-            if (indicator[i]) { ++local; checksum += i + 1; }
+            if (indicator[i]) {
+                ++local;
+                checksum += i + 1;
+            }
         }
     }
     accepted = local;
     return checksum;
 }
 
-}  // namespace
+} // namespace
 
 int main(int argc, char **argv) {
     int sigma = 3;
@@ -69,17 +70,23 @@ int main(int argc, char **argv) {
 
     for (int i = 1; i + 1 < argc; i += 2) {
         const std::string key = argv[i], value = argv[i + 1];
-        if (key == "--sigma") sigma = std::stoi(value);
-        else if (key == "--samples") samples = std::stoi(value);
-        else if (key == "--repeats") repeats = std::stoi(value);
-        else if (key == "--pin-core") pin_core = std::stoi(value);
-        else if (key == "--algorithm") algorithm_name = value;
+        if (key == "--sigma")
+            sigma = std::stoi(value);
+        else if (key == "--samples")
+            samples = std::stoi(value);
+        else if (key == "--repeats")
+            repeats = std::stoi(value);
+        else if (key == "--pin-core")
+            pin_core = std::stoi(value);
+        else if (key == "--algorithm")
+            algorithm_name = value;
         else if (key == "--lengths") {
             lengths.clear();
             std::size_t start = 0;
             while (start < value.size()) {
                 std::size_t comma = value.find(',', start);
-                if (comma == std::string::npos) comma = value.size();
+                if (comma == std::string::npos)
+                    comma = value.size();
                 lengths.push_back(std::stoi(value.substr(start, comma - start)));
                 start = comma + 1;
             }
@@ -95,9 +102,12 @@ int main(int argc, char **argv) {
 
 #ifdef REPO_HAS_ALGORITHM
     RepetitionAlgorithm algorithm = RepetitionAlgorithm::Auto;
-    if (algorithm_name == "lz") algorithm = RepetitionAlgorithm::LzFactorization;
-    else if (algorithm_name == "main_lorentz") algorithm = RepetitionAlgorithm::MainLorentz;
-    else if (algorithm_name == "lyndon_tree") algorithm = RepetitionAlgorithm::LyndonTree;
+    if (algorithm_name == "lz")
+        algorithm = RepetitionAlgorithm::LzFactorization;
+    else if (algorithm_name == "main_lorentz")
+        algorithm = RepetitionAlgorithm::MainLorentz;
+    else if (algorithm_name == "lyndon_tree")
+        algorithm = RepetitionAlgorithm::LyndonTree;
 #else
     (void)algorithm_name;
 #endif
@@ -108,9 +118,9 @@ int main(int argc, char **argv) {
         std::vector<std::string> words;
         words.reserve(samples);
         for (int i = 0; i < samples; ++i) {
-            words.push_back(bench::make_workload(
-                bench::Family::Uniform, sigma, length,
-                401017u + static_cast<unsigned>(i) * 7919u).word);
+            words.push_back(bench::make_workload(bench::Family::Uniform, sigma, length,
+                                                 401017u + static_cast<unsigned>(i) * 7919u)
+                                .word);
         }
 
         double best = 1e300;
@@ -124,19 +134,21 @@ int main(int argc, char **argv) {
             const std::uint64_t sum = run(words, local);
 #endif
             const auto end = Clock::now();
-            if (repeat == 0) { accepted = local; checksum = sum; continue; }
+            if (repeat == 0) {
+                accepted = local;
+                checksum = sum;
+                continue;
+            }
             if (local != accepted || sum != checksum) {
                 std::cerr << "nondeterministic at n=" << length << "\n";
                 return 4;
             }
-            best = std::min(best,
-                std::chrono::duration<double, std::nano>(end - begin).count()
-                    / static_cast<double>(words.size()));
+            best = std::min(best, std::chrono::duration<double, std::nano>(end - begin).count() /
+                                      static_cast<double>(words.size()));
         }
-        const double per_word =
-            static_cast<double>(accepted) / static_cast<double>(words.size());
-        std::cout << sigma << ',' << length << ',' << words.size() << ','
-                  << best << ',' << per_word << ',' << best / per_word << '\n';
+        const double per_word = static_cast<double>(accepted) / static_cast<double>(words.size());
+        std::cout << sigma << ',' << length << ',' << words.size() << ',' << best << ',' << per_word
+                  << ',' << best / per_word << '\n';
         std::cout.flush();
     }
     return 0;

@@ -33,7 +33,8 @@ using Clock = std::chrono::steady_clock;
 // it, which shows up as run-to-run spread rather than as anything about the
 // algorithm.
 inline bool pin_to_core(int core) {
-    if (core < 0) return true;
+    if (core < 0)
+        return true;
 #if defined(_WIN32)
     const DWORD_PTR mask = static_cast<DWORD_PTR>(1) << core;
     return SetProcessAffinityMask(GetCurrentProcess(), mask) != 0;
@@ -78,14 +79,16 @@ inline void prefix_function(const char *data, int length, std::vector<int> &pref
             border = prefix[border - 1];
         }
         BENCH_COUNT(char_cmp, 1);
-        if (data[index] == data[border]) ++border;
+        if (data[index] == data[border])
+            ++border;
         prefix[index] = border;
     }
 }
 
 inline bool is_primitive(const std::string &word) {
     const int length = static_cast<int>(word.size());
-    if (length == 0) return false;
+    if (length == 0)
+        return false;
     std::vector<int> prefix;
     prefix_function(word.data(), length, prefix);
     const int period = length - prefix.back();
@@ -108,10 +111,12 @@ inline int least_rotation(const std::string &word) {
         }
         if (left > right) {
             first += offset + 1;
-            if (first <= second) first = second + 1;
+            if (first <= second)
+                first = second + 1;
         } else {
             second += offset + 1;
-            if (second <= first) second = first + 1;
+            if (second <= first)
+                second = first + 1;
         }
         offset = 0;
     }
@@ -130,30 +135,50 @@ inline std::string rotate(const std::string &word, int rotation) {
 // ---------------------------------------------------------------- families --
 
 enum class Family {
-    Uniform,       // uniform random over sigma letters
-    Fibonacci,     // factor of the infinite Fibonacci word (Sturmian, binary)
-    ThueMorse,     // factor of the Thue-Morse word (overlap-free, binary)
-    NearPeriodic,  // u^k truncated to n, then a small fraction of positions flipped
-    AlmostUnary,   // a^(n-1) b : exactly one unbordered conjugate
+    Uniform,      // uniform random over sigma letters
+    Fibonacci,    // factor of the infinite Fibonacci word (Sturmian, binary)
+    ThueMorse,    // factor of the Thue-Morse word (overlap-free, binary)
+    NearPeriodic, // u^k truncated to n, then a small fraction of positions flipped
+    AlmostUnary,  // a^(n-1) b : exactly one unbordered conjugate
 };
 
 inline const char *family_name(Family family) {
     switch (family) {
-        case Family::Uniform: return "uniform";
-        case Family::Fibonacci: return "fibonacci";
-        case Family::ThueMorse: return "thue_morse";
-        case Family::NearPeriodic: return "near_periodic";
-        case Family::AlmostUnary: return "almost_unary";
+    case Family::Uniform:
+        return "uniform";
+    case Family::Fibonacci:
+        return "fibonacci";
+    case Family::ThueMorse:
+        return "thue_morse";
+    case Family::NearPeriodic:
+        return "near_periodic";
+    case Family::AlmostUnary:
+        return "almost_unary";
     }
     return "?";
 }
 
 inline bool parse_family(const std::string &name, Family &out) {
-    if (name == "uniform") { out = Family::Uniform; return true; }
-    if (name == "fibonacci") { out = Family::Fibonacci; return true; }
-    if (name == "thue_morse") { out = Family::ThueMorse; return true; }
-    if (name == "near_periodic") { out = Family::NearPeriodic; return true; }
-    if (name == "almost_unary") { out = Family::AlmostUnary; return true; }
+    if (name == "uniform") {
+        out = Family::Uniform;
+        return true;
+    }
+    if (name == "fibonacci") {
+        out = Family::Fibonacci;
+        return true;
+    }
+    if (name == "thue_morse") {
+        out = Family::ThueMorse;
+        return true;
+    }
+    if (name == "near_periodic") {
+        out = Family::NearPeriodic;
+        return true;
+    }
+    if (name == "almost_unary") {
+        out = Family::AlmostUnary;
+        return true;
+    }
     return false;
 }
 
@@ -162,20 +187,19 @@ inline bool parse_family(const std::string &name, Family &out) {
 // value so the CSV never claims an alphabet the word does not use.
 inline int effective_sigma(Family family, int requested) {
     switch (family) {
-        case Family::Fibonacci:
-        case Family::ThueMorse:
-        case Family::AlmostUnary:
-            return 2;
-        default:
-            return requested;
+    case Family::Fibonacci:
+    case Family::ThueMorse:
+    case Family::AlmostUnary:
+        return 2;
+    default:
+        return requested;
     }
 }
 
 namespace detail {
 
 inline char letter(int index) {
-    static const char kAlphabet[] =
-        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    static const char kAlphabet[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
     return kAlphabet[index];
 }
 
@@ -195,7 +219,8 @@ inline std::string thue_morse_prefix(std::size_t least_length) {
     while (current.size() < least_length) {
         std::string next = current;
         next.reserve(current.size() * 2);
-        for (char value : current) next.push_back(value == 'a' ? 'b' : 'a');
+        for (char value : current)
+            next.push_back(value == 'a' ? 'b' : 'a');
         current += next;
     }
     return current;
@@ -208,77 +233,84 @@ inline std::string first_primitive_factor(const std::string &source, int n) {
     const int limit = static_cast<int>(source.size()) - n;
     for (int offset = 0; offset <= limit; ++offset) {
         std::string candidate = source.substr(offset, n);
-        if (is_primitive(candidate)) return candidate;
+        if (is_primitive(candidate))
+            return candidate;
     }
     throw std::runtime_error("no primitive factor of the requested length");
 }
 
-}  // namespace detail
+} // namespace detail
 
 struct Workload {
-    std::string word;        // primitive, canonicalized to its Lyndon rotation
-    int rotation_start = 0;  // where the cyclic scan begins
+    std::string word;       // primitive, canonicalized to its Lyndon rotation
+    int rotation_start = 0; // where the cyclic scan begins
     int sigma = 0;
     std::uint64_t word_hash = 0;
 };
 
 inline Workload make_workload(Family family, int requested_sigma, int n, unsigned seed) {
-    if (n < 2) throw std::runtime_error("n must be at least 2");
+    if (n < 2)
+        throw std::runtime_error("n must be at least 2");
     const int sigma = effective_sigma(family, requested_sigma);
-    if (sigma < 2 || sigma > 52) throw std::runtime_error("sigma out of range");
+    if (sigma < 2 || sigma > 52)
+        throw std::runtime_error("sigma out of range");
 
     std::mt19937_64 generator(seed * 6364136223846793005ULL + 1442695040888963407ULL);
     std::uniform_int_distribution<int> letter_distribution(0, sigma - 1);
     std::string word;
 
     switch (family) {
-        case Family::Uniform: {
-            do {
-                word.assign(n, 'a');
-                for (char &value : word) value = detail::letter(letter_distribution(generator));
-            } while (!is_primitive(word));
-            break;
+    case Family::Uniform: {
+        do {
+            word.assign(n, 'a');
+            for (char &value : word)
+                value = detail::letter(letter_distribution(generator));
+        } while (!is_primitive(word));
+        break;
+    }
+    case Family::Fibonacci: {
+        // 64 extra characters gives the window search room to slide.
+        word = detail::first_primitive_factor(
+            detail::fibonacci_prefix(static_cast<std::size_t>(n) + 64), n);
+        break;
+    }
+    case Family::ThueMorse: {
+        word = detail::first_primitive_factor(
+            detail::thue_morse_prefix(static_cast<std::size_t>(n) + 64), n);
+        break;
+    }
+    case Family::NearPeriodic: {
+        const int period = std::max(2, n / 64);
+        std::string base(period, 'a');
+        for (char &value : base)
+            value = detail::letter(letter_distribution(generator));
+        word.reserve(n);
+        while (static_cast<int>(word.size()) < n) {
+            word += base.substr(0, std::min<std::size_t>(period, n - word.size()));
         }
-        case Family::Fibonacci: {
-            // 64 extra characters gives the window search room to slide.
-            word = detail::first_primitive_factor(
-                detail::fibonacci_prefix(static_cast<std::size_t>(n) + 64), n);
-            break;
-        }
-        case Family::ThueMorse: {
-            word = detail::first_primitive_factor(
-                detail::thue_morse_prefix(static_cast<std::size_t>(n) + 64), n);
-            break;
-        }
-        case Family::NearPeriodic: {
-            const int period = std::max(2, n / 64);
-            std::string base(period, 'a');
-            for (char &value : base) value = detail::letter(letter_distribution(generator));
-            word.reserve(n);
-            while (static_cast<int>(word.size()) < n) {
-                word += base.substr(0, std::min<std::size_t>(period, n - word.size()));
+        std::uniform_int_distribution<int> position(0, n - 1);
+        const int flips = std::max(1, n / 100); // 1% perturbation
+        for (int attempt = 0; attempt < 64; ++attempt) {
+            for (int flip = 0; flip < flips; ++flip) {
+                const int index = position(generator);
+                char replacement;
+                do {
+                    replacement = detail::letter(letter_distribution(generator));
+                } while (sigma > 1 && replacement == word[index]);
+                word[index] = replacement;
             }
-            std::uniform_int_distribution<int> position(0, n - 1);
-            const int flips = std::max(1, n / 100);  // 1% perturbation
-            for (int attempt = 0; attempt < 64; ++attempt) {
-                for (int flip = 0; flip < flips; ++flip) {
-                    const int index = position(generator);
-                    char replacement;
-                    do {
-                        replacement = detail::letter(letter_distribution(generator));
-                    } while (sigma > 1 && replacement == word[index]);
-                    word[index] = replacement;
-                }
-                if (is_primitive(word)) break;
-            }
-            if (!is_primitive(word)) throw std::runtime_error("near_periodic stayed imprimitive");
-            break;
+            if (is_primitive(word))
+                break;
         }
-        case Family::AlmostUnary: {
-            word.assign(n - 1, 'a');
-            word.push_back('b');
-            break;
-        }
+        if (!is_primitive(word))
+            throw std::runtime_error("near_periodic stayed imprimitive");
+        break;
+    }
+    case Family::AlmostUnary: {
+        word.assign(n - 1, 'a');
+        word.push_back('b');
+        break;
+    }
     }
 
     Workload workload;
@@ -323,15 +355,14 @@ struct Timing {
 // Repeat until the sample spans min_span_ms so that small S points are not
 // buried in clock resolution.  A single operation that already exceeds the
 // span runs exactly once, which is what every large configuration does.
-template <typename Operation>
-Timing time_operation(Operation operation, double min_span_ms = 5.0) {
+template <typename Operation> Timing time_operation(Operation operation, double min_span_ms = 5.0) {
     std::uint64_t iterations = 1;
     while (true) {
         const auto begin = Clock::now();
-        for (std::uint64_t index = 0; index < iterations; ++index) operation();
+        for (std::uint64_t index = 0; index < iterations; ++index)
+            operation();
         const auto end = Clock::now();
-        const double elapsed_ns =
-            std::chrono::duration<double, std::nano>(end - begin).count();
+        const double elapsed_ns = std::chrono::duration<double, std::nano>(end - begin).count();
         if (elapsed_ns >= min_span_ms * 1e6 || iterations >= (1u << 20)) {
             Timing timing;
             timing.nanoseconds_per_op = elapsed_ns / static_cast<double>(iterations);
@@ -342,4 +373,4 @@ Timing time_operation(Operation operation, double min_span_ms = 5.0) {
     }
 }
 
-}  // namespace bench
+} // namespace bench

@@ -2,7 +2,6 @@
 #include "../src/string_utils/nielsen_unbordered.h"
 
 #include <gtest/gtest.h>
-
 #include <random>
 #include <string>
 
@@ -19,7 +18,7 @@ void compare_exhaustively(std::string &word, int position, int alphabet_size) {
     }
 }
 
-}  // namespace
+} // namespace
 
 TEST(NielsenUnborderedTest, MatchesKmpExhaustivelyThroughLengthEleven) {
     for (int length = 1; length <= 11; ++length) {
@@ -34,7 +33,8 @@ TEST(NielsenUnborderedTest, MatchesKmpOnRandomLongerWords) {
     for (int length : {12, 17, 32, 63, 128, 255}) {
         for (int sample = 0; sample < 2000; ++sample) {
             std::string word(length, 'a');
-            for (char &value : word) value = static_cast<char>('a' + letter(generator));
+            for (char &value : word)
+                value = static_cast<char>('a' + letter(generator));
             ASSERT_EQ(nielsen_is_unbordered(word), KMP_is_unbordered(word));
         }
     }
@@ -51,14 +51,12 @@ TEST(NielsenUnborderedTest, RotationViewMatchesMaterializedRotations) {
     for (int length : {2, 3, 16, 31, 64, 127}) {
         for (int sample = 0; sample < 100; ++sample) {
             std::string word(length, 'a');
-            for (char &value : word) value = static_cast<char>('a' + letter(generator));
+            for (char &value : word)
+                value = static_cast<char>('a' + letter(generator));
             for (int rotation = 0; rotation < length; ++rotation) {
-                const std::string shifted =
-                    word.substr(rotation) + word.substr(0, rotation);
-                ASSERT_EQ(
-                    nielsen_is_unbordered_rotation(word, rotation),
-                    KMP_is_unbordered(shifted)
-                );
+                const std::string shifted = word.substr(rotation) + word.substr(0, rotation);
+                ASSERT_EQ(nielsen_is_unbordered_rotation(word, rotation),
+                          KMP_is_unbordered(shifted));
             }
         }
     }

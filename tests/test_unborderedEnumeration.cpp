@@ -1,10 +1,11 @@
-#include <gtest/gtest.h>
-#include <algorithm>
-#include <vector>
 #include "../src/enumeration.h"
+
+#include <algorithm>
 #include <chrono>
+#include <gtest/gtest.h>
 #include <iostream>
 #include <random>
+#include <vector>
 
 namespace {
 
@@ -29,23 +30,19 @@ std::string binary_word(int length, int value) {
 
 } // namespace
 
-void implicit_to_explicit(
-    const std::vector<std::string> &implicit_,
-    const std::vector<std::vector<bool>> &indicators,
-    std::vector<std::string> &explicit_
-) {
+void implicit_to_explicit(const std::vector<std::string> &implicit_,
+                          const std::vector<std::vector<bool>> &indicators,
+                          std::vector<std::string> &explicit_) {
     if (implicit_.size() != indicators.size()) {
-        throw std::runtime_error(
-            "implicit_.size(): " + std::to_string(implicit_.size()) +
-            " != indicators.size(): " + std::to_string(indicators.size())
-        );
+        throw std::runtime_error("implicit_.size(): " + std::to_string(implicit_.size()) +
+                                 " != indicators.size(): " + std::to_string(indicators.size()));
     }
     for (int i = 0; i < implicit_.size(); i++) {
         const std::string s = implicit_[i];
         int n = s.size();
         for (int j = 0; j < n; j++) {
             if (indicators[i][j]) {
-                explicit_.push_back(s.substr(j, n-j) + s.substr(0, j));
+                explicit_.push_back(s.substr(j, n - j) + s.substr(0, j));
             }
         }
     }
@@ -57,7 +54,7 @@ TEST(SingleUnborderedTest, Case1) {
     std::vector<std::vector<bool>> indicators;
     implicit_enumeration_single_word(word, implicit_, indicators);
     implicit_to_explicit(implicit_, indicators, explicit_);
-    std::vector<std::string> expected = { "aab", "baa" };
+    std::vector<std::string> expected = {"aab", "baa"};
     std::sort(expected.begin(), expected.end());
     std::sort(explicit_.begin(), explicit_.end());
     EXPECT_EQ(expected, explicit_);
@@ -71,7 +68,7 @@ TEST(SingleUnborderedTest, Case2) {
     implicit_to_explicit(implicit_, indicators, explicit_);
     // std::vector<std::string> words {word};
     // KMP_enumeration(words, results);
-    std::vector<std::string> expected = { "aabaabb", "bbaabaa" };
+    std::vector<std::string> expected = {"aabaabb", "bbaabaa"};
     std::sort(expected.begin(), expected.end());
     std::sort(explicit_.begin(), explicit_.end());
     EXPECT_EQ(expected, explicit_);
@@ -85,7 +82,8 @@ TEST(SingleUnborderedTest, Case3) {
     implicit_to_explicit(implicit_, indicators, explicit_);
     // std::vector<std::string> words {word};
     // KMP_enumeration(words, results);
-    std::vector<std::string> expected = { "abacbabdb", "abdbabacb", "acbabdbab", "babacbabd", "babdbabac", "bdbabacba", "cbabdbaba", "dbabacbab" };
+    std::vector<std::string> expected = {"abacbabdb", "abdbabacb", "acbabdbab", "babacbabd",
+                                         "babdbabac", "bdbabacba", "cbabdbaba", "dbabacbab"};
     std::sort(expected.begin(), expected.end());
     std::sort(explicit_.begin(), explicit_.end());
     EXPECT_EQ(expected, explicit_);
@@ -99,69 +97,38 @@ TEST(UnborderedIndicatorDifferentialTest, AllBackendsMatchKmp) {
             const std::vector<bool> expected = brute_force_indicators(word);
 
             std::vector<bool> lz;
-            find_unbordered_rotation_indicators(
-                doubled,
-                length,
-                RepetitionAlgorithm::LzFactorization,
-                lz
-            );
+            find_unbordered_rotation_indicators(doubled, length,
+                                                RepetitionAlgorithm::LzFactorization, lz);
             EXPECT_EQ(expected, lz) << "LZ mismatch for " << word;
 
             std::vector<bool> no_lcp_lz;
-            find_unbordered_rotation_indicators(
-                doubled,
-                length,
-                RepetitionAlgorithm::LzNoLcp,
-                no_lcp_lz
-            );
-            EXPECT_EQ(expected, no_lcp_lz)
-                << "no-LCP LZ mismatch for " << word;
+            find_unbordered_rotation_indicators(doubled, length, RepetitionAlgorithm::LzNoLcp,
+                                                no_lcp_lz);
+            EXPECT_EQ(expected, no_lcp_lz) << "no-LCP LZ mismatch for " << word;
 
             std::vector<bool> shared_crossing_lz;
             find_unbordered_rotation_indicators(
-                doubled,
-                length,
-                RepetitionAlgorithm::LzNoLcpSharedCrossing,
-                shared_crossing_lz
-            );
-            EXPECT_EQ(expected, shared_crossing_lz)
-                << "shared-crossing LZ mismatch for " << word;
+                doubled, length, RepetitionAlgorithm::LzNoLcpSharedCrossing, shared_crossing_lz);
+            EXPECT_EQ(expected, shared_crossing_lz) << "shared-crossing LZ mismatch for " << word;
 
             std::vector<bool> sparse_transition_lz;
             find_unbordered_rotation_indicators(
-                doubled,
-                length,
-                RepetitionAlgorithm::LzSparseTransitions,
-                sparse_transition_lz
-            );
+                doubled, length, RepetitionAlgorithm::LzSparseTransitions, sparse_transition_lz);
             EXPECT_EQ(expected, sparse_transition_lz)
                 << "sparse-transition LZ mismatch for " << word;
 
             std::vector<bool> main_lorentz;
-            find_unbordered_rotation_indicators(
-                doubled,
-                length,
-                RepetitionAlgorithm::MainLorentz,
-                main_lorentz
-            );
+            find_unbordered_rotation_indicators(doubled, length, RepetitionAlgorithm::MainLorentz,
+                                                main_lorentz);
             EXPECT_EQ(expected, main_lorentz) << "Main-Lorentz mismatch for " << word;
 
             std::vector<bool> lyndon;
-            find_unbordered_rotation_indicators(
-                doubled,
-                length,
-                RepetitionAlgorithm::LyndonTree,
-                lyndon
-            );
+            find_unbordered_rotation_indicators(doubled, length, RepetitionAlgorithm::LyndonTree,
+                                                lyndon);
             EXPECT_EQ(expected, lyndon) << "Lyndon mismatch for " << word;
 
             std::vector<bool> nss;
-            find_unbordered_rotation_indicators(
-                doubled,
-                length,
-                RepetitionAlgorithm::NssRuns,
-                nss
-            );
+            find_unbordered_rotation_indicators(doubled, length, RepetitionAlgorithm::NssRuns, nss);
             EXPECT_EQ(expected, nss) << "NSS mismatch for " << word;
         }
     }
@@ -203,12 +170,8 @@ TEST(UnborderedIndicatorDifferentialTest, RandomAndPeriodicInputsMatchKmp) {
                  RepetitionAlgorithm::NssRuns,
              }) {
             std::vector<bool> actual;
-            find_unbordered_rotation_indicators(
-                doubled,
-                static_cast<int>(word.size()),
-                algorithm,
-                actual
-            );
+            find_unbordered_rotation_indicators(doubled, static_cast<int>(word.size()), algorithm,
+                                                actual);
             EXPECT_EQ(expected, actual) << "Mismatch for " << word;
         }
     }
@@ -217,7 +180,8 @@ TEST(UnborderedIndicatorDifferentialTest, RandomAndPeriodicInputsMatchKmp) {
 TEST(UnborderedIndicatorDifferentialTest, SparseTransitionsMatchesTernaryExhaustively) {
     for (int length = 1; length <= 9; ++length) {
         int count = 1;
-        for (int i = 0; i < length; ++i) count *= 3;
+        for (int i = 0; i < length; ++i)
+            count *= 3;
         for (int value = 0; value < count; ++value) {
             int encoded = value;
             std::string word(length, 'a');
@@ -227,35 +191,30 @@ TEST(UnborderedIndicatorDifferentialTest, SparseTransitionsMatchesTernaryExhaust
             }
             const std::vector<bool> expected = brute_force_indicators(word);
             std::vector<bool> actual;
-            find_unbordered_rotation_indicators(
-                word + word + '$', length,
-                RepetitionAlgorithm::LzSparseTransitions, actual);
+            find_unbordered_rotation_indicators(word + word + '$', length,
+                                                RepetitionAlgorithm::LzSparseTransitions, actual);
             EXPECT_EQ(expected, actual) << "word=" << word;
         }
     }
 }
 
 TEST(UnborderedIndicatorDifferentialTest, SparseRotationListMatchesFullIndicator) {
-    const std::vector<std::string> words = {
-        "aaaaab", "aaaabaaab", "aabbaaab", "abacabad",
-        std::string(255, 'a') + 'b'
-    };
+    const std::vector<std::string> words = {"aaaaab", "aaaabaaab", "aabbaaab", "abacabad",
+                                            std::string(255, 'a') + 'b'};
     RotationScratch scratch;
     for (const std::string &word : words) {
         const std::vector<bool> expected = brute_force_indicators(word);
-        find_unbordered_rotations(
-            word, RepetitionAlgorithm::LzSparseTransitions, scratch);
+        find_unbordered_rotations(word, RepetitionAlgorithm::LzSparseTransitions, scratch);
         ASSERT_TRUE(scratch.has_sparse_unbordered_rotations()) << word;
 
         std::vector<int> expected_rotations;
-        for (int rotation = 0;
-             rotation < static_cast<int>(word.size()); ++rotation) {
+        for (int rotation = 0; rotation < static_cast<int>(word.size()); ++rotation) {
             EXPECT_EQ(expected[rotation], scratch.is_unbordered(rotation))
                 << "word=" << word << " rotation=" << rotation;
-            if (expected[rotation]) expected_rotations.push_back(rotation);
+            if (expected[rotation])
+                expected_rotations.push_back(rotation);
         }
-        EXPECT_EQ(expected_rotations, scratch.sparse_unbordered_rotations())
-            << word;
+        EXPECT_EQ(expected_rotations, scratch.sparse_unbordered_rotations()) << word;
     }
 }
 
@@ -278,7 +237,8 @@ TEST(BackendSelectionTest, AutoMatchesBruteForceAcrossTheLengthGate) {
 
         // Small periods either side of the scan's 32-period ceiling.
         for (int period : {2, 3, 7, 31, 32, 33, 40}) {
-            if (period >= length) continue;
+            if (period >= length)
+                continue;
             std::string periodic;
             while (static_cast<int>(periodic.size()) < length) {
                 periodic.push_back(static_cast<char>('a' + periodic.size() % period));
@@ -297,19 +257,16 @@ TEST(BackendSelectionTest, AutoMatchesBruteForceAcrossTheLengthGate) {
             const std::vector<bool> expected = brute_force_indicators(word);
 
             std::vector<bool> chosen;
-            find_unbordered_rotation_indicators(
-                doubled, length, RepetitionAlgorithm::Auto, chosen);
-            EXPECT_EQ(expected, chosen)
-                << "Auto mismatch at length " << length << " for " << word;
+            find_unbordered_rotation_indicators(doubled, length, RepetitionAlgorithm::Auto, chosen);
+            EXPECT_EQ(expected, chosen) << "Auto mismatch at length " << length << " for " << word;
 
             // Whichever branch Auto took, the backend it could have taken has
             // to agree, so a future change to the thresholds cannot silently
             // change an answer.
-            for (RepetitionAlgorithm algorithm : {RepetitionAlgorithm::NssRuns,
-                                                  RepetitionAlgorithm::MainLorentz}) {
+            for (RepetitionAlgorithm algorithm :
+                 {RepetitionAlgorithm::NssRuns, RepetitionAlgorithm::MainLorentz}) {
                 std::vector<bool> actual;
-                find_unbordered_rotation_indicators(
-                    doubled, length, algorithm, actual);
+                find_unbordered_rotation_indicators(doubled, length, algorithm, actual);
                 EXPECT_EQ(expected, actual)
                     << "backend mismatch at length " << length << " for " << word;
             }

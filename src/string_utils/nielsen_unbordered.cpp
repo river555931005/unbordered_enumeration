@@ -30,13 +30,16 @@ std::vector<int> z_function(const std::vector<int> &values) {
 
 template <typename CharacterAt>
 bool nielsen_is_unbordered_view(int length, CharacterAt character_at) {
-    if (length <= 1) return true;
+    if (length <= 1)
+        return true;
 
     BENCH_COUNT(char_cmp, 1);
-    if (character_at(0) == character_at(length - 1)) return false;
+    if (character_at(0) == character_at(length - 1))
+        return false;
 
     const int half = length / 2;
-    if (half <= 1) return true;
+    if (half <= 1)
+        return true;
 
     const int right_prefix_size = half - 1;
     const int left_interior_size = half - 2;
@@ -65,43 +68,33 @@ bool nielsen_is_unbordered_view(int length, CharacterAt character_at) {
         BENCH_COUNT(char_cmp, 2);
         const bool nielsen_condition =
             character_at(insertion_level - 1) != character_at(length - 1) ||
-            character_at(length - insertion_level) != character_at(0) ||
-            !interiors_equal;
-        if (!nielsen_condition) return false;
+            character_at(length - insertion_level) != character_at(0) || !interiors_equal;
+        if (!nielsen_condition)
+            return false;
     }
     return true;
 }
 
-}  // namespace
+} // namespace
 
 bool nielsen_is_unbordered(const std::string &word) {
     const int length = static_cast<int>(word.size());
-    return nielsen_is_unbordered_view(
-        length,
-        [&word](int index) { return word[index]; }
-    );
+    return nielsen_is_unbordered_view(length, [&word](int index) { return word[index]; });
 }
 
 bool nielsen_is_unbordered_ptr(const char *data, int length) {
-    return nielsen_is_unbordered_view(
-        length,
-        [data](int index) { return data[index]; }
-    );
+    return nielsen_is_unbordered_view(length, [data](int index) { return data[index]; });
 }
 
-bool nielsen_is_unbordered_rotation(
-    const std::string &word,
-    std::size_t rotation_start
-) {
+bool nielsen_is_unbordered_rotation(const std::string &word, std::size_t rotation_start) {
     const int length = static_cast<int>(word.size());
-    if (length == 0) return true;
+    if (length == 0)
+        return true;
     const int normalized = static_cast<int>(rotation_start % word.size());
-    return nielsen_is_unbordered_view(
-        length,
-        [&word, length, normalized](int index) {
-            int absolute = normalized + index;
-            if (absolute >= length) absolute -= length;
-            return word[absolute];
-        }
-    );
+    return nielsen_is_unbordered_view(length, [&word, length, normalized](int index) {
+        int absolute = normalized + index;
+        if (absolute >= length)
+            absolute -= length;
+        return word[absolute];
+    });
 }

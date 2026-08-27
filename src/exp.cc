@@ -1,8 +1,9 @@
-#include <algorithm>
 #include "../src/enumeration.h"
+
+#include <algorithm>
 #include <chrono>
-#include <iostream>
 #include <fstream>
+#include <iostream>
 #include <sstream>
 #include <stdexcept>
 
@@ -19,33 +20,27 @@ long long stopTimer(std::chrono::steady_clock::time_point start) {
     return duration.count();
 }
 
-void implicit_to_explicit(
-    const std::vector<std::string> &implicit_,
-    const std::vector<std::vector<bool>> &indicators,
-    std::vector<std::string> &explicit_
-) {
+void implicit_to_explicit(const std::vector<std::string> &implicit_,
+                          const std::vector<std::vector<bool>> &indicators,
+                          std::vector<std::string> &explicit_) {
     if (implicit_.size() != indicators.size()) {
-        throw std::runtime_error(
-            "implicit_.size(): " + std::to_string(implicit_.size()) +
-            " != indicators.size(): " + std::to_string(indicators.size())
-        );
+        throw std::runtime_error("implicit_.size(): " + std::to_string(implicit_.size()) +
+                                 " != indicators.size(): " + std::to_string(indicators.size()));
     }
     for (int i = 0; i < implicit_.size(); i++) {
         const std::string s = implicit_[i];
         int n = s.size();
         for (int j = 0; j < n; j++) {
             if (indicators[i][j]) {
-                explicit_.push_back(s.substr(j, n-j) + s.substr(0, j));
+                explicit_.push_back(s.substr(j, n - j) + s.substr(0, j));
             }
         }
     }
 }
 
-void est_explicit_serialized_space(
-    const std::vector<std::string> &implicit_,
-    const std::vector<std::vector<bool>> &indicators,
-    size_t &unbordered_cnt, size_t &est_explicit_space
-) {
+void est_explicit_serialized_space(const std::vector<std::string> &implicit_,
+                                   const std::vector<std::vector<bool>> &indicators,
+                                   size_t &unbordered_cnt, size_t &est_explicit_space) {
     for (int i = 0; i < implicit_.size(); i++) {
         const std::string s = implicit_[i];
         int n = s.size();
@@ -60,8 +55,7 @@ void est_explicit_serialized_space(
 }
 
 void serialize(const std::vector<std::string> &implicit_,
-    const std::vector<std::vector<bool>> &indicators
-) {
+               const std::vector<std::vector<bool>> &indicators) {
     // implicit
     std::ofstream out("implicit.bin", std::ios::binary);
     for (size_t i = 0; i < implicit_.size(); ++i) {
@@ -84,7 +78,7 @@ void serialize(const std::vector<std::string> &implicit_,
             }
         }
         if (bit_pos > 0) {
-            out.put(static_cast<char>(buffer)); //the last remaining byte
+            out.put(static_cast<char>(buffer)); // the last remaining byte
         }
 
         out.put('\n');
@@ -99,7 +93,7 @@ void serialize(const std::vector<std::string> &implicit_,
         int n = s.size();
         for (int j = 0; j < n; j++) {
             if (indicators[i][j]) {
-                oss_ex << s.substr(j, n-j) << s.substr(0, j) << '\n';
+                oss_ex << s.substr(j, n - j) << s.substr(0, j) << '\n';
             }
         }
     }
@@ -127,12 +121,13 @@ void enumeration_eval(int alphabet_size, int max_len) {
 
     std::cout << "[alphabet_size, max_len]: " << alphabet_size << ", " << max_len << "\n";
     std::cout << "[implicit, nielsen](us): " << implicit_time << ", " << nielsen_time << "\n";
- 
+
     serialize(implicit_, indicators);
 
     // size_t unbordered_cnt = 0, explicit_space = 0;
     // est_explicit_serialized_space(implicit_, indicators, unbordered_cnt, explicit_space);
-    // std::cout << "[est_explicit_space(bytes), Lyndon_cnt, unbordered_cnt]: " << explicit_space << ", " << words.size() << ", " << unbordered_cnt << "\n";
+    // std::cout << "[est_explicit_space(bytes), Lyndon_cnt, unbordered_cnt]: " << explicit_space <<
+    // ", " << words.size() << ", " << unbordered_cnt << "\n";
 }
 
 void unbordered_conjugates_eval(const std::string &text) {
@@ -144,7 +139,7 @@ void unbordered_conjugates_eval(const std::string &text) {
 
     implicit_enumeration(words, implicit_, indicators);
     implicit_to_explicit(implicit_, indicators, explicit_);
-    
+
     long long improve_time = stopTimer(t1);
     std::cout << "[time consumption (us)]: " << improve_time << "\n";
     std::cout << "[unbordered conjugates cnt]: " << explicit_.size() << "\n";
@@ -169,7 +164,7 @@ void border_correlation_function_build_eval(int alphabet_size, int len, int repe
         std::string word;
 
         for (int i = 0; i < len; i++) {
-        int idx = std::rand() % alphabet_size;
+            int idx = std::rand() % alphabet_size;
             word += letters[idx];
         }
 
@@ -181,23 +176,15 @@ void border_correlation_function_build_eval(int alphabet_size, int len, int repe
         long long naive_time = stopTimer(t1);
         auto t2 = startTimer();
         std::vector<std::vector<bool>> lz_indicators;
-        implicit_enumeration_single_word(
-            word,
-            improved,
-            lz_indicators,
-            RepetitionAlgorithm::LzFactorization
-        );
+        implicit_enumeration_single_word(word, improved, lz_indicators,
+                                         RepetitionAlgorithm::LzFactorization);
         long long lz_time = stopTimer(t2);
 
         auto t3 = startTimer();
         std::vector<std::string> main_lorentz_results;
         std::vector<std::vector<bool>> main_lorentz_indicators;
-        implicit_enumeration_single_word(
-            word,
-            main_lorentz_results,
-            main_lorentz_indicators,
-            RepetitionAlgorithm::MainLorentz
-        );
+        implicit_enumeration_single_word(word, main_lorentz_results, main_lorentz_indicators,
+                                         RepetitionAlgorithm::MainLorentz);
         long long main_lorentz_time = stopTimer(t3);
 
         if (lz_indicators != main_lorentz_indicators) {
@@ -207,12 +194,8 @@ void border_correlation_function_build_eval(int alphabet_size, int len, int repe
         auto t4 = startTimer();
         std::vector<std::string> lyndon_results;
         std::vector<std::vector<bool>> lyndon_indicators;
-        implicit_enumeration_single_word(
-            word,
-            lyndon_results,
-            lyndon_indicators,
-            RepetitionAlgorithm::LyndonTree
-        );
+        implicit_enumeration_single_word(word, lyndon_results, lyndon_indicators,
+                                         RepetitionAlgorithm::LyndonTree);
         long long lyndon_time = stopTimer(t4);
 
         if (lz_indicators != lyndon_indicators) {
@@ -222,12 +205,8 @@ void border_correlation_function_build_eval(int alphabet_size, int len, int repe
         auto t5 = startTimer();
         std::vector<std::string> nss_results;
         std::vector<std::vector<bool>> nss_indicators;
-        implicit_enumeration_single_word(
-            word,
-            nss_results,
-            nss_indicators,
-            RepetitionAlgorithm::NssRuns
-        );
+        implicit_enumeration_single_word(word, nss_results, nss_indicators,
+                                         RepetitionAlgorithm::NssRuns);
         long long nss_time = stopTimer(t5);
 
         if (lz_indicators != nss_indicators) {
@@ -248,23 +227,26 @@ void border_correlation_function_build_eval(int alphabet_size, int len, int repe
     long long nss_avg = nss_total_time / repeat;
 
     std::cout << "L" << len << "A" << alphabet_size << "R" << repeat;
-    std::cout << "[kmp, lz, main_lorentz, lyndon, nss](us): "
-              << naive_avg << ", " << lz_avg << ", " << main_lorentz_avg
-              << ", " << lyndon_avg << ", " << nss_avg << "\n";
+    std::cout << "[kmp, lz, main_lorentz, lyndon, nss](us): " << naive_avg << ", " << lz_avg << ", "
+              << main_lorentz_avg << ", " << lyndon_avg << ", " << nss_avg << "\n";
 }
 
 bool isPrimitive(const std::string &word) {
-    std::vector<int> FF {0, 0};
+    std::vector<int> FF{0, 0};
 
     int n = word.size();
     for (int i = 1, j = 0; i < n; i++) {
-        while (j > 0 && word[i] != word[j]) { j = FF[j]; }
-        if (word[i] == word[j]) { j++; }
+        while (j > 0 && word[i] != word[j]) {
+            j = FF[j];
+        }
+        if (word[i] == word[j]) {
+            j++;
+        }
         FF.push_back(j);
     }
 
     int border_len = FF.back();
-    return border_len == 0 || (n % (n-border_len) != 0);
+    return border_len == 0 || (n % (n - border_len) != 0);
 }
 
 void sample_enumeration_eval(int alphabet_size, int len, int sample_number) {
@@ -291,7 +273,8 @@ void sample_enumeration_eval(int alphabet_size, int len, int sample_number) {
 
     // size_t unbordered_cnt = 0, explicit_space = 0;
     // est_explicit_serialized_space(implicit_, indicators, unbordered_cnt, explicit_space);
-    // std::cout << "[est_explicit_space(bytes), Lyndon_cnt, unbordered_cnt]: " << explicit_space << ", " << words.size() << ", " << unbordered_cnt << "\n";
+    // std::cout << "[est_explicit_space(bytes), Lyndon_cnt, unbordered_cnt]: " << explicit_space <<
+    // ", " << words.size() << ", " << unbordered_cnt << "\n";
 }
 
 void single_word_backend_eval(const std::string &word, int repeat) {
@@ -306,48 +289,32 @@ void single_word_backend_eval(const std::string &word, int repeat) {
         std::vector<bool> indicator;
 
         auto start = startTimer();
-        find_unbordered_rotation_indicators(
-            text,
-            static_cast<int>(word.size()),
-            RepetitionAlgorithm::LzFactorization,
-            indicator
-        );
+        find_unbordered_rotation_indicators(text, static_cast<int>(word.size()),
+                                            RepetitionAlgorithm::LzFactorization, indicator);
         lz_total += stopTimer(start);
         if (run == 0) {
             reference = indicator;
         }
 
         start = startTimer();
-        find_unbordered_rotation_indicators(
-            text,
-            static_cast<int>(word.size()),
-            RepetitionAlgorithm::MainLorentz,
-            indicator
-        );
+        find_unbordered_rotation_indicators(text, static_cast<int>(word.size()),
+                                            RepetitionAlgorithm::MainLorentz, indicator);
         main_lorentz_total += stopTimer(start);
         if (indicator != reference) {
             throw std::runtime_error("Main-Lorentz indicator disagrees with LZ");
         }
 
         start = startTimer();
-        find_unbordered_rotation_indicators(
-            text,
-            static_cast<int>(word.size()),
-            RepetitionAlgorithm::LyndonTree,
-            indicator
-        );
+        find_unbordered_rotation_indicators(text, static_cast<int>(word.size()),
+                                            RepetitionAlgorithm::LyndonTree, indicator);
         lyndon_total += stopTimer(start);
         if (indicator != reference) {
             throw std::runtime_error("Lyndon indicator disagrees with LZ");
         }
 
         start = startTimer();
-        find_unbordered_rotation_indicators(
-            text,
-            static_cast<int>(word.size()),
-            RepetitionAlgorithm::NssRuns,
-            indicator
-        );
+        find_unbordered_rotation_indicators(text, static_cast<int>(word.size()),
+                                            RepetitionAlgorithm::NssRuns, indicator);
         nss_total += stopTimer(start);
         if (indicator != reference) {
             throw std::runtime_error("NSS indicator disagrees with LZ");
@@ -355,22 +322,21 @@ void single_word_backend_eval(const std::string &word, int repeat) {
     }
 
     std::cout << "L" << word.size() << "R" << repeat;
-    std::cout << "[lz, main_lorentz, lyndon, nss](us): "
-              << lz_total / repeat << ", "
-              << main_lorentz_total / repeat << ", "
-              << lyndon_total / repeat << ", "
+    std::cout << "[lz, main_lorentz, lyndon, nss](us): " << lz_total / repeat << ", "
+              << main_lorentz_total / repeat << ", " << lyndon_total / repeat << ", "
               << nss_total / repeat << "\n";
 }
 
-int main(int argc, char** argv) {
+int main(int argc, char **argv) {
     if (argc > 1 && std::stoi(argv[1]) == 0) {
         enumeration_eval(std::stoi(argv[2]), std::stoi(argv[3]));
-    } else if (argc > 1 && std::stoi(argv[1]) == 1) { 
-        border_correlation_function_build_eval(std::stoi(argv[2]), std::stoi(argv[3]), std::stoi(argv[4]));
-    } else if (argc > 1 && std::stoi(argv[1]) == 2) { 
+    } else if (argc > 1 && std::stoi(argv[1]) == 1) {
+        border_correlation_function_build_eval(std::stoi(argv[2]), std::stoi(argv[3]),
+                                               std::stoi(argv[4]));
+    } else if (argc > 1 && std::stoi(argv[1]) == 2) {
         // singleWord("qmcxvzpcjdrpimgsgyuvacvwmoprkrnsgvjoghuhekqouxisza");
         unbordered_conjugates_eval(argv[2]);
-    } else if (argc > 1 && std::stoi(argv[1]) == 3) { 
+    } else if (argc > 1 && std::stoi(argv[1]) == 3) {
         sample_enumeration_eval(std::stoi(argv[2]), std::stoi(argv[3]), std::stoi(argv[4]));
     } else if (argc > 1 && std::stoi(argv[1]) == 4) {
         single_word_backend_eval(argv[2], std::stoi(argv[3]));
@@ -381,6 +347,6 @@ int main(int argc, char** argv) {
         std::cerr << "(4) ./exp 3 [alphabet_size, len, sample_number]\n";
         std::cerr << "(5) ./exp 4 [word, repeat]\n";
     }
-    
+
     return 0;
 }

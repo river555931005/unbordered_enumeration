@@ -38,12 +38,13 @@ LevelReport measure(int length, int sigma) {
     report.words_total = words.size();
     for (const std::string &word : words) {
         report.characters_total += word.size();
-        if (static_cast<int>(word.size()) == length) ++report.words_at_length;
+        if (static_cast<int>(word.size()) == length)
+            ++report.words_at_length;
     }
     return report;
 }
 
-}  // namespace
+} // namespace
 
 int main(int argc, char **argv) {
     int sigma = 2;
@@ -54,10 +55,14 @@ int main(int argc, char **argv) {
     for (int index = 1; index + 1 < argc; index += 2) {
         const std::string key = argv[index];
         const std::string value = argv[index + 1];
-        if (key == "--sigma") sigma = std::stoi(value);
-        else if (key == "--max-length") max_length = std::stoi(value);
-        else if (key == "--deadline-sec") deadline_seconds = std::stod(value);
-        else if (key == "--word-budget") word_budget = std::stoull(value);
+        if (key == "--sigma")
+            sigma = std::stoi(value);
+        else if (key == "--max-length")
+            max_length = std::stoi(value);
+        else if (key == "--deadline-sec")
+            deadline_seconds = std::stod(value);
+        else if (key == "--word-budget")
+            word_budget = std::stoull(value);
         else {
             std::cerr << "usage: nielsen_amortized [--sigma S] [--max-length L]"
                          " [--deadline-sec D] [--word-budget W]\n";
@@ -73,16 +78,15 @@ int main(int argc, char **argv) {
         try {
             report = measure(length, sigma);
         } catch (const std::bad_alloc &) {
-            std::cerr << "memory wall reached at length " << length
-                      << " for sigma " << sigma << "\n";
+            std::cerr << "memory wall reached at length " << length << " for sigma " << sigma
+                      << "\n";
             break;
         }
 
-        const double per_word =
-            report.words_total == 0
-                ? 0.0
-                : static_cast<double>(report.total_microseconds) /
-                      static_cast<double>(report.words_total);
+        const double per_word = report.words_total == 0
+                                    ? 0.0
+                                    : static_cast<double>(report.total_microseconds) /
+                                          static_cast<double>(report.words_total);
 
         std::cout << sigma << ',' << length << ',' << report.total_microseconds << ','
                   << report.words_total << ',' << report.words_at_length << ','

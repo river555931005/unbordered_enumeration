@@ -1,11 +1,12 @@
 #pragma once
+#include "../string_utils/KMP_LP.h"
+#include "../string_utils/suffix_tree.h"
+
 #include <cstdint>
 #include <string>
 #include <string_view>
-#include <vector>
 #include <tuple>
-#include "../string_utils/KMP_LP.h"
-#include "../string_utils/suffix_tree.h"
+#include <vector>
 
 enum class RepetitionAlgorithm {
     Auto,
@@ -38,7 +39,7 @@ struct CrossingWorkspace {
 // it across words removes that without touching the algorithms or their
 // complexity.
 class RotationScratch {
-public:
+  public:
     // Sizes every buffer for a word of this length.  After the first word of a
     // given length no allocation happens at all.
     void reset(int word_length);
@@ -46,8 +47,7 @@ public:
     int word_length() const { return word_length_; }
 
     bool is_unbordered(int rotation) const {
-        return (indicator_[static_cast<std::size_t>(rotation) >> 6]
-                >> (rotation & 63)) & 1ULL;
+        return (indicator_[static_cast<std::size_t>(rotation) >> 6] >> (rotation & 63)) & 1ULL;
     }
 
     // The sparse-transition backend already discovers the unbordered
@@ -55,9 +55,7 @@ public:
     // that exact list lets enumeration consumers avoid scanning all n bits a
     // second time.  Other backends leave the list invalid and retain the
     // ordinary full-indicator scan.
-    bool has_sparse_unbordered_rotations() const {
-        return sparse_unbordered_rotations_valid_;
-    }
+    bool has_sparse_unbordered_rotations() const { return sparse_unbordered_rotations_valid_; }
     const std::vector<int> &sparse_unbordered_rotations() const {
         return sparse_unbordered_rotations_;
     }
@@ -67,7 +65,7 @@ public:
 
     // Buffers below are public because the detection routines in
     // repetition.cpp borrow them directly; they are not part of the API.
-    std::string doubled;                  // word + word + '$'
+    std::string doubled; // word + word + '$'
     CrossingWorkspace workspace;
     std::vector<std::uint8_t> bordered;
     std::vector<int> next_uncovered;
@@ -93,32 +91,26 @@ struct MasterPhaseProfile {
     std::int64_t indicator_finish_ns = 0;
 };
 
-void find_right_repetition(const int offset, const std::string &left, const std::string &right, std::vector<std::tuple<int, int, int>> &results);
-void find_left_repetition(const int offset, const std::string &left, const std::string &right, std::vector<std::tuple<int, int, int>> &results);
+void find_right_repetition(const int offset, const std::string &left, const std::string &right,
+                           std::vector<std::tuple<int, int, int>> &results);
+void find_left_repetition(const int offset, const std::string &left, const std::string &right,
+                          std::vector<std::tuple<int, int, int>> &results);
 void find_all_repetition(const std::string &text, std::vector<std::tuple<int, int, int>> &results);
-void find_all_repetition_main_lorentz(const std::string &text, std::vector<std::tuple<int, int, int>> &results);
+void find_all_repetition_main_lorentz(const std::string &text,
+                                      std::vector<std::tuple<int, int, int>> &results);
 
 // Builds the existing unbordered-rotation indicator without materializing the
 // final flattened repetition list. 0 means bordered and 1 means unbordered.
-void find_unbordered_rotation_indicators(
-    const std::string &text,
-    int word_length,
-    RepetitionAlgorithm algorithm,
-    std::vector<bool> &indicator
-);
+void find_unbordered_rotation_indicators(const std::string &text, int word_length,
+                                         RepetitionAlgorithm algorithm,
+                                         std::vector<bool> &indicator);
 
 // Allocation-free path: builds the doubled text and the indicator inside
 // `scratch`, which the caller reuses across words.  Same algorithms, same
 // results as the routine above -- only the storage differs.
-void find_unbordered_rotations(
-    std::string_view word,
-    RepetitionAlgorithm algorithm,
-    RotationScratch &scratch
-);
+void find_unbordered_rotations(std::string_view word, RepetitionAlgorithm algorithm,
+                               RotationScratch &scratch);
 
 void find_unbordered_rotations_profiled_master(
-    std::string_view word,
-    RotationScratch &scratch,
-    MasterPhaseProfile &profile,
-    RepetitionAlgorithm algorithm = RepetitionAlgorithm::LzFactorization
-);
+    std::string_view word, RotationScratch &scratch, MasterPhaseProfile &profile,
+    RepetitionAlgorithm algorithm = RepetitionAlgorithm::LzFactorization);

@@ -1,12 +1,13 @@
 #include "enumeration.h"
-#include <iostream>
+
 #include <cmath>
+#include <iostream>
 
 void KMP_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::string> &results) {
     for (const auto &word : LyndonWords) {
         int n = word.size();
         for (int i = 0; i < n; i++) {
-            std::string shift = word.substr(i, n-i) + word.substr(0, i);
+            std::string shift = word.substr(i, n - i) + word.substr(0, i);
             if (KMP_is_unbordered(shift)) {
                 results.push_back(shift);
             }
@@ -14,22 +15,20 @@ void KMP_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::str
     }
 }
 
-void implicit_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::string> &results, std::vector<std::vector<bool>> &indicators) {
+void implicit_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::string> &results,
+                          std::vector<std::vector<bool>> &indicators) {
     for (const auto &word : LyndonWords) {
         implicit_enumeration_single_word(word, results, indicators);
     }
 }
 
 // indicators = 0 -- border; 1 -- unbordered
-void implicit_enumeration_single_word(
-    const std::string &word,
-    std::vector<std::string> &results,
-    std::vector<std::vector<bool>> &indicators,
-    RepetitionAlgorithm algorithm
-) {
+void implicit_enumeration_single_word(const std::string &word, std::vector<std::string> &results,
+                                      std::vector<std::vector<bool>> &indicators,
+                                      RepetitionAlgorithm algorithm) {
     std::string concated = word + word + '$';
     const int m = static_cast<int>(word.size());
-    
+
     results.push_back(word);
 
     std::vector<bool> indicator;
@@ -37,25 +36,27 @@ void implicit_enumeration_single_word(
     indicators.push_back(indicator);
 }
 
-void implicit_enumeration_single_word(
-    std::string_view word,
-    RotationScratch &scratch,
-    RepetitionAlgorithm algorithm
-) {
+void implicit_enumeration_single_word(std::string_view word, RotationScratch &scratch,
+                                      RepetitionAlgorithm algorithm) {
     find_unbordered_rotations(word, algorithm, scratch);
 }
 
 void nielsen_enumeration(int length, int alphabetSize, std::vector<std::string> &LyndonWords) {
     std::string alphabets = "abcdefghijklmnopqrstuvwxyz";
-    
+
     if (length == 1) {
-        for (int i = 0; i < alphabetSize; i++) { LyndonWords.push_back(std::string(1, alphabets[i])); }
+        for (int i = 0; i < alphabetSize; i++) {
+            LyndonWords.push_back(std::string(1, alphabets[i]));
+        }
     } else {
-        for (int i = 0; i < alphabetSize; i++) { LyndonWords.push_back(std::string(1, alphabets[i])); }
+        for (int i = 0; i < alphabetSize; i++) {
+            LyndonWords.push_back(std::string(1, alphabets[i]));
+        }
         for (int i = 0; i < alphabetSize; i++) {
             for (int j = 0; j < alphabetSize; j++) {
                 if (i != j) {
-                    LyndonWords.push_back(std::string(1, alphabets[i]) + std::string(1, alphabets[j]));
+                    LyndonWords.push_back(std::string(1, alphabets[i]) +
+                                          std::string(1, alphabets[j]));
                 }
             }
         }
@@ -68,7 +69,9 @@ void nielsen_enumeration(int length, int alphabetSize, std::vector<std::string> 
             if (curLen % 2) {
                 for (int i = p1; i < p2; i++) {
                     for (int j = 0; j < alphabetSize; j++) {
-                        LyndonWords.push_back(LyndonWords[i].substr(0, (curLen-1)/2) + alphabets[j] + LyndonWords[i].substr((curLen-1)/2, (curLen-1)/2));
+                        LyndonWords.push_back(
+                            LyndonWords[i].substr(0, (curLen - 1) / 2) + alphabets[j] +
+                            LyndonWords[i].substr((curLen - 1) / 2, (curLen - 1) / 2));
                         // std::cout << LyndonWords[i] << "\n";
                     }
                 }
@@ -77,11 +80,14 @@ void nielsen_enumeration(int length, int alphabetSize, std::vector<std::string> 
                 for (int i = p1; i < p2; i++) {
                     for (int j = 0; j < alphabetSize; j++) {
                         for (int k = 0; k < alphabetSize; k++) {
-                            if (alphabets[j] != LyndonWords[i][curLen-3] ||
+                            if (alphabets[j] != LyndonWords[i][curLen - 3] ||
                                 alphabets[k] != LyndonWords[i][0] ||
-                                LyndonWords[i].substr(1, ((curLen-2)/2)-1) != LyndonWords[i].substr((curLen-2)/2, (curLen-2)/2-1)
-                            ) {
-                                LyndonWords.push_back(LyndonWords[i].substr(0, (curLen-2)/2) + alphabets[j] + alphabets[k] + LyndonWords[i].substr((curLen-2)/2, (curLen-2)/2));
+                                LyndonWords[i].substr(1, ((curLen - 2) / 2) - 1) !=
+                                    LyndonWords[i].substr((curLen - 2) / 2, (curLen - 2) / 2 - 1)) {
+                                LyndonWords.push_back(
+                                    LyndonWords[i].substr(0, (curLen - 2) / 2) + alphabets[j] +
+                                    alphabets[k] +
+                                    LyndonWords[i].substr((curLen - 2) / 2, (curLen - 2) / 2));
                                 // std::cout << LyndonWords.back() << "\n";
                             }
                         }
@@ -98,9 +104,10 @@ void nielsen_enumeration(int length, int alphabetSize, std::vector<std::string> 
     }
 }
 
-bool enumerateLyndonWords(int length, int alphabetSize, std::vector<std::string> &LyndonWords, bool include_shorter_length, int maxCnt) {
+bool enumerateLyndonWords(int length, int alphabetSize, std::vector<std::string> &LyndonWords,
+                          bool include_shorter_length, int maxCnt) {
     std::string alphabets = "abcdefghijklmnopqrstuvwxyz";
-    
+
     // To store the indices of the characters
     std::vector<int> w = {-1};
 
@@ -120,7 +127,7 @@ bool enumerateLyndonWords(int length, int alphabetSize, std::vector<std::string>
                 word += alphabets[i];
             }
         }
-        
+
         if (!word.empty()) {
             LyndonWords.push_back(word);
         }

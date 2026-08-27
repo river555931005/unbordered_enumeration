@@ -1,5 +1,6 @@
-#include <gtest/gtest.h>
 #include "../src/string_utils/KMP_unbordered.h"
+
+#include <gtest/gtest.h>
 
 TEST(KMP_unbordered_test, Case1) {
     std::string word = "a";

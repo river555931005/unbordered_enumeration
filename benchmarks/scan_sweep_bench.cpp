@@ -12,7 +12,6 @@
 // same scratch, and pays for its own O(n) setup inside the timed region.
 
 #include "bench_common.h"
-
 #include "enumeration.h"
 #ifndef ORIGINAL_BACKEND
 #include "string_utils/nielsen_unbordered.h"
@@ -38,7 +37,8 @@ namespace {
 // warmed goes with it, which shows up as run-to-run spread rather than as
 // anything about the algorithm.
 bool pin_to_core(int core) {
-    if (core < 0) return true;
+    if (core < 0)
+        return true;
 #if defined(_WIN32)
     const DWORD_PTR mask = static_cast<DWORD_PTR>(1) << core;
     return SetProcessAffinityMask(GetCurrentProcess(), mask) != 0;
@@ -70,7 +70,8 @@ bool kmp_unbordered(const char *data, int length, std::vector<int> &scratch) {
 // starts with exactly this check, so without it the KMP baseline was carrying a
 // handicap that is not an algorithmic difference.
 bool kmp_fast_unbordered(const char *data, int length, std::vector<int> &scratch) {
-    if (data[0] == data[length - 1]) return false;
+    if (data[0] == data[length - 1])
+        return false;
     return kmp_unbordered(data, length, scratch);
 }
 
@@ -86,10 +87,12 @@ bool naive_unbordered(const char *data, int length) {
         int index = 0;
         while (index < border) {
             BENCH_COUNT(char_cmp, 1);
-            if (data[index] != data[length - border + index]) break;
+            if (data[index] != data[length - border + index])
+                break;
             ++index;
         }
-        if (index == border) return false;
+        if (index == border)
+            return false;
     }
     return true;
 #else
@@ -155,18 +158,23 @@ const std::vector<MethodSpec> &method_table() {
 }
 
 bool is_predicate(Method method) {
-    return method == Method::Kmp || method == Method::KmpFast ||
-           method == Method::Naive || method == Method::Nielsen;
+    return method == Method::Kmp || method == Method::KmpFast || method == Method::Naive ||
+           method == Method::Nielsen;
 }
 
 #ifndef ORIGINAL_BACKEND
 RepetitionAlgorithm backend_algorithm(Method method) {
     switch (method) {
-        case Method::Lz: return RepetitionAlgorithm::LzFactorization;
-        case Method::MainLorentz: return RepetitionAlgorithm::MainLorentz;
-        case Method::LyndonTree: return RepetitionAlgorithm::LyndonTree;
-        case Method::Nss: return RepetitionAlgorithm::NssRuns;
-        default: return RepetitionAlgorithm::Auto;
+    case Method::Lz:
+        return RepetitionAlgorithm::LzFactorization;
+    case Method::MainLorentz:
+        return RepetitionAlgorithm::MainLorentz;
+    case Method::LyndonTree:
+        return RepetitionAlgorithm::LyndonTree;
+    case Method::Nss:
+        return RepetitionAlgorithm::NssRuns;
+    default:
+        return RepetitionAlgorithm::Auto;
     }
 }
 #endif
@@ -194,7 +202,8 @@ AcceptSink run_once(const Workload &workload, int scan, Method method, bool mate
     const int length = static_cast<int>(workload.word.size());
     AcceptSink sink;
     std::vector<std::string> materialized;
-    if (materialize) materialized.reserve(static_cast<std::size_t>(scan));
+    if (materialize)
+        materialized.reserve(static_cast<std::size_t>(scan));
 
     if (is_predicate(method)) {
         const std::string doubled = workload.word + workload.word;
@@ -204,24 +213,34 @@ AcceptSink run_once(const Workload &workload, int scan, Method method, bool mate
         for (int step = 0; step < scan; ++step) {
             sink.scanned = static_cast<std::uint64_t>(step + 1);
             int rotation = workload.rotation_start + step;
-            if (rotation >= length) rotation -= length;
+            if (rotation >= length)
+                rotation -= length;
             const char *window = base + rotation;
             bool unbordered = false;
             switch (method) {
-                case Method::Kmp: unbordered = kmp_unbordered(window, length, scratch); break;
-                case Method::KmpFast: unbordered = kmp_fast_unbordered(window, length, scratch); break;
-                case Method::Naive: unbordered = naive_unbordered(window, length); break;
-                case Method::Nielsen:
+            case Method::Kmp:
+                unbordered = kmp_unbordered(window, length, scratch);
+                break;
+            case Method::KmpFast:
+                unbordered = kmp_fast_unbordered(window, length, scratch);
+                break;
+            case Method::Naive:
+                unbordered = naive_unbordered(window, length);
+                break;
+            case Method::Nielsen:
 #ifndef ORIGINAL_BACKEND
-                    unbordered = nielsen_is_unbordered_ptr(window, length);
+                unbordered = nielsen_is_unbordered_ptr(window, length);
 #endif
-                    break;
-                default: break;
+                break;
+            default:
+                break;
             }
             if (unbordered) {
                 sink.accept_index(rotation);
-                if (materialize) materialized.emplace_back(window, window + length);
-                if (target_count != 0 && sink.count >= target_count) break;
+                if (materialize)
+                    materialized.emplace_back(window, window + length);
+                if (target_count != 0 && sink.count >= target_count)
+                    break;
             }
         }
     } else {
@@ -229,11 +248,14 @@ AcceptSink run_once(const Workload &workload, int scan, Method method, bool mate
         for (int step = 0; step < scan; ++step) {
             sink.scanned = static_cast<std::uint64_t>(step + 1);
             int rotation = workload.rotation_start + step;
-            if (rotation >= length) rotation -= length;
+            if (rotation >= length)
+                rotation -= length;
             if (indicator[rotation]) {
                 sink.accept_index(rotation);
-                if (materialize) materialized.push_back(bench::rotate(workload.word, rotation));
-                if (target_count != 0 && sink.count >= target_count) break;
+                if (materialize)
+                    materialized.push_back(bench::rotate(workload.word, rotation));
+                if (target_count != 0 && sink.count >= target_count)
+                    break;
             }
         }
     }
@@ -251,7 +273,8 @@ std::vector<int> scan_points(int length, long long max_scan) {
     for (long long value = 1; value < cap; value *= 2) {
         points.push_back(static_cast<int>(value));
     }
-    if (cap >= 1) points.push_back(static_cast<int>(cap));
+    if (cap >= 1)
+        points.push_back(static_cast<int>(cap));
     return points;
 }
 
@@ -268,7 +291,8 @@ bool reference_unbordered(const char *data, int length) {
                 break;
             }
         }
-        if (equal) return false;
+        if (equal)
+            return false;
     }
     return true;
 }
@@ -278,7 +302,8 @@ void validate_predicates(int sigma, int max_length) {
     for (int length = 2; length <= max_length; ++length) {
         const long long total = [&] {
             long long value = 1;
-            for (int index = 0; index < length; ++index) value *= sigma;
+            for (int index = 0; index < length; ++index)
+                value *= sigma;
             return value;
         }();
         std::string word(length, 'a');
@@ -296,9 +321,8 @@ void validate_predicates(int sigma, int max_length) {
                     kmp_fast_unbordered(window, length, scratch) != expected ||
                     naive_unbordered(window, length) != expected ||
                     nielsen_is_unbordered_ptr(window, length) != expected) {
-                    throw std::runtime_error(
-                        "predicate disagreement on '" + word + "' rotation " +
-                        std::to_string(rotation));
+                    throw std::runtime_error("predicate disagreement on '" + word + "' rotation " +
+                                             std::to_string(rotation));
                 }
             }
         }
@@ -309,7 +333,8 @@ void validate_backends(int sigma, int max_length) {
     for (int length = 2; length <= max_length; ++length) {
         const long long total = [&] {
             long long value = 1;
-            for (int index = 0; index < length; ++index) value *= sigma;
+            for (int index = 0; index < length; ++index)
+                value *= sigma;
             return value;
         }();
         std::string word(length, 'a');
@@ -319,18 +344,17 @@ void validate_backends(int sigma, int max_length) {
                 word[index] = static_cast<char>('a' + rest % sigma);
                 rest /= sigma;
             }
-            if (!bench::is_primitive(word)) continue;
+            if (!bench::is_primitive(word))
+                continue;
             const std::string doubled = word + word;
             std::vector<bool> expected(length, false);
             for (int rotation = 0; rotation < length; ++rotation) {
                 expected[rotation] = reference_unbordered(doubled.data() + rotation, length);
             }
-            for (Method method : {Method::Lz, Method::MainLorentz,
-                                  Method::LyndonTree, Method::Nss,
-                                  Method::Auto}) {
+            for (Method method :
+                 {Method::Lz, Method::MainLorentz, Method::LyndonTree, Method::Nss, Method::Auto}) {
                 if (backend_indicator(word, method) != expected) {
-                    throw std::runtime_error(
-                        "backend disagreement on '" + word + "'");
+                    throw std::runtime_error("backend disagreement on '" + word + "'");
                 }
             }
         }
@@ -341,35 +365,34 @@ void validate_families() {
     for (Family family : {Family::Uniform, Family::Fibonacci, Family::ThueMorse,
                           Family::NearPeriodic, Family::AlmostUnary}) {
         for (int sigma : {2, 3}) {
-            if (bench::effective_sigma(family, sigma) != sigma) continue;
+            if (bench::effective_sigma(family, sigma) != sigma)
+                continue;
             for (int length : {31, 64, 127, 256}) {
                 for (unsigned seed : {1u, 2u, 3u}) {
                     const Workload workload = bench::make_workload(family, sigma, length, seed);
                     if (!bench::is_primitive(workload.word)) {
-                        throw std::runtime_error(
-                            std::string("imprimitive workload from family ") +
-                            bench::family_name(family));
+                        throw std::runtime_error(std::string("imprimitive workload from family ") +
+                                                 bench::family_name(family));
                     }
                     std::uint64_t reference_hash = 0;
                     bool have_reference = false;
                     for (const MethodSpec &spec : method_table()) {
-                        if (!spec.available) continue;
+                        if (!spec.available)
+                            continue;
                         for (bool materialize : {false, true}) {
                             const AcceptSink sink =
                                 run_once(workload, length, spec.method, materialize);
-                            const std::uint64_t observed =
-                                materialize ? sink.count : sink.hash;
+                            const std::uint64_t observed = materialize ? sink.count : sink.hash;
                             (void)observed;
                             if (!materialize) {
                                 if (!have_reference) {
                                     reference_hash = sink.hash;
                                     have_reference = true;
                                 } else if (sink.hash != reference_hash) {
-                                    throw std::runtime_error(
-                                        std::string("method ") + spec.name +
-                                        " disagrees on family " +
-                                        bench::family_name(family) + " n=" +
-                                        std::to_string(length));
+                                    throw std::runtime_error(std::string("method ") + spec.name +
+                                                             " disagrees on family " +
+                                                             bench::family_name(family) +
+                                                             " n=" + std::to_string(length));
                                 }
                             }
                         }
@@ -380,7 +403,7 @@ void validate_families() {
     }
 }
 
-#endif  // ORIGINAL_BACKEND
+#endif // ORIGINAL_BACKEND
 
 // ------------------------------------------------------------------- main --
 
@@ -410,42 +433,59 @@ bool parse_options(int argc, char **argv, Options &options) {
     std::map<std::string, std::string> values;
     for (int index = 2; index < argc; ++index) {
         std::string key = argv[index];
-        if (key.rfind("--", 0) != 0) return false;
-        if (key == "--header") { options.header = true; continue; }
-        if (index + 1 >= argc) return false;
+        if (key.rfind("--", 0) != 0)
+            return false;
+        if (key == "--header") {
+            options.header = true;
+            continue;
+        }
+        if (index + 1 >= argc)
+            return false;
         values[key.substr(2)] = argv[++index];
     }
     for (const auto &entry : values) {
         const std::string &key = entry.first;
         const std::string &value = entry.second;
-        if (key == "method") options.method = value;
-        else if (key == "family") options.family = value;
-        else if (key == "sigma") options.sigma = std::stoi(value);
-        else if (key == "n") options.n = std::stoi(value);
-        else if (key == "seed") options.seed = static_cast<unsigned>(std::stoul(value));
-        else if (key == "mode") options.materialize = (value == "materialize");
-        else if (key == "target-count") options.target_count = std::stoull(value);
-        else if (key == "repeats") options.repeats = std::stoi(value);
-        else if (key == "deadline-sec") options.deadline_seconds = std::stod(value);
-        else if (key == "min-span-ms") options.min_span_ms = std::stod(value);
-        else if (key == "max-scan") options.max_scan = std::stoll(value);
-        else if (key == "platform") options.platform = value;
-        else if (key == "pin-core") options.pin_core = std::stoi(value);
-        else return false;
+        if (key == "method")
+            options.method = value;
+        else if (key == "family")
+            options.family = value;
+        else if (key == "sigma")
+            options.sigma = std::stoi(value);
+        else if (key == "n")
+            options.n = std::stoi(value);
+        else if (key == "seed")
+            options.seed = static_cast<unsigned>(std::stoul(value));
+        else if (key == "mode")
+            options.materialize = (value == "materialize");
+        else if (key == "target-count")
+            options.target_count = std::stoull(value);
+        else if (key == "repeats")
+            options.repeats = std::stoi(value);
+        else if (key == "deadline-sec")
+            options.deadline_seconds = std::stod(value);
+        else if (key == "min-span-ms")
+            options.min_span_ms = std::stod(value);
+        else if (key == "max-scan")
+            options.max_scan = std::stoll(value);
+        else if (key == "platform")
+            options.platform = value;
+        else if (key == "pin-core")
+            options.pin_core = std::stoi(value);
+        else
+            return false;
     }
     return true;
 }
 
 #ifdef BENCH_COUNTERS
-const char *kHeader =
-    "platform,build,method,family,sigma,n,seed,mode,scan,"
-    "accept_count,word_hash,accept_hash,"
-    "char_cmp,cells,coverage_marks,coverage_probes,repetitions,"
-    "lz_factors,ml_calls,sa_calls,heuristic_chars";
+const char *kHeader = "platform,build,method,family,sigma,n,seed,mode,scan,"
+                      "accept_count,word_hash,accept_hash,"
+                      "char_cmp,cells,coverage_marks,coverage_probes,repetitions,"
+                      "lz_factors,ml_calls,sa_calls,heuristic_chars";
 #else
-const char *kHeader =
-    "platform,build,method,family,sigma,n,seed,mode,scan,repeat,"
-    "ns_per_op,inner_iters,accept_count,word_hash,accept_hash";
+const char *kHeader = "platform,build,method,family,sigma,n,seed,mode,scan,repeat,"
+                      "ns_per_op,inner_iters,accept_count,word_hash,accept_hash";
 #endif
 
 #ifdef ORIGINAL_BACKEND
@@ -462,15 +502,16 @@ int run(const Options &options) {
     }
     const MethodSpec *spec = nullptr;
     for (const MethodSpec &candidate : method_table()) {
-        if (options.method == candidate.name) spec = &candidate;
+        if (options.method == candidate.name)
+            spec = &candidate;
     }
     if (spec == nullptr) {
         std::cerr << "unknown method: " << options.method << "\n";
         return 2;
     }
     if (!spec->available) {
-        std::cerr << "method " << options.method << " is not present in the "
-                  << kBuild << " build\n";
+        std::cerr << "method " << options.method << " is not present in the " << kBuild
+                  << " build\n";
         return 3;
     }
 
@@ -481,48 +522,46 @@ int run(const Options &options) {
 
     const Workload workload = bench::make_workload(family, options.sigma, options.n, options.seed);
     const auto process_begin = bench::Clock::now();
-    const char *mode_name = options.target_count != 0
-        ? "target"
-        : (options.materialize ? "materialize" : "decide");
+    const char *mode_name =
+        options.target_count != 0 ? "target" : (options.materialize ? "materialize" : "decide");
 
-    if (options.header) std::cout << kHeader << "\n";
+    if (options.header)
+        std::cout << kHeader << "\n";
 
     bool warmed = false;
-    std::vector<int> points = options.target_count == 0
-        ? scan_points(options.n, options.max_scan)
-        : std::vector<int>{static_cast<int>(std::min<long long>(
-              options.n, options.max_scan))};
+    std::vector<int> points =
+        options.target_count == 0
+            ? scan_points(options.n, options.max_scan)
+            : std::vector<int>{static_cast<int>(std::min<long long>(options.n, options.max_scan))};
     for (int scan : points) {
         if (options.deadline_seconds > 0.0) {
-            const double elapsed = std::chrono::duration<double>(
-                bench::Clock::now() - process_begin).count();
-            if (elapsed > options.deadline_seconds) break;
+            const double elapsed =
+                std::chrono::duration<double>(bench::Clock::now() - process_begin).count();
+            if (elapsed > options.deadline_seconds)
+                break;
         }
 
 #ifdef BENCH_COUNTERS
         // Counted build: no timing, one exact accounting pass per scan point.
         bench_counters::current().reset();
-        const AcceptSink sink = run_once(workload, scan, spec->method, options.materialize,
-                                         options.target_count);
+        const AcceptSink sink =
+            run_once(workload, scan, spec->method, options.materialize, options.target_count);
         if (options.target_count != 0 && sink.count != options.target_count) {
-            std::cerr << "target-count " << options.target_count
-                      << " was not reached (only " << sink.count
-                      << " accepted rotations in the scan cap)\n";
+            std::cerr << "target-count " << options.target_count << " was not reached (only "
+                      << sink.count << " accepted rotations in the scan cap)\n";
             return 6;
         }
-        const std::uint64_t reported_scan = options.target_count != 0
-            ? sink.scanned : static_cast<std::uint64_t>(scan);
+        const std::uint64_t reported_scan =
+            options.target_count != 0 ? sink.scanned : static_cast<std::uint64_t>(scan);
         const bench_counters::Counters &counters = bench_counters::current();
         std::cout << options.platform << ',' << kBuild << ',' << spec->name << ','
-                  << bench::family_name(family) << ',' << workload.sigma << ','
-                  << options.n << ',' << options.seed << ','
-                  << mode_name << ','
-                  << reported_scan << ',' << sink.count << ',' << workload.word_hash << ','
-                  << sink.hash << ',' << counters.char_cmp << ',' << counters.cells << ','
-                  << counters.coverage_marks << ',' << counters.coverage_probes << ','
-                  << counters.repetitions << ',' << counters.lz_factors << ','
-                  << counters.ml_calls << ',' << counters.sa_calls << ','
-                  << counters.heuristic_chars << '\n';
+                  << bench::family_name(family) << ',' << workload.sigma << ',' << options.n << ','
+                  << options.seed << ',' << mode_name << ',' << reported_scan << ',' << sink.count
+                  << ',' << workload.word_hash << ',' << sink.hash << ',' << counters.char_cmp
+                  << ',' << counters.cells << ',' << counters.coverage_marks << ','
+                  << counters.coverage_probes << ',' << counters.repetitions << ','
+                  << counters.lz_factors << ',' << counters.ml_calls << ',' << counters.sa_calls
+                  << ',' << counters.heuristic_chars << '\n';
         continue;
 #else
         // Discarded warm-up: the first touch of a fresh arena is charged to
@@ -543,8 +582,10 @@ int run(const Options &options) {
         for (int repeat = 0; repeat < options.repeats; ++repeat) {
             AcceptSink sink;
             const bench::Timing timing = bench::time_operation(
-                [&] { sink = run_once(workload, scan, spec->method, options.materialize,
-                                      options.target_count); },
+                [&] {
+                    sink = run_once(workload, scan, spec->method, options.materialize,
+                                    options.target_count);
+                },
                 options.min_span_ms);
             if (!have_reference) {
                 reference = sink;
@@ -560,13 +601,13 @@ int run(const Options &options) {
                 return 4;
             }
             std::cout << options.platform << ',' << kBuild << ',' << spec->name << ','
-                      << bench::family_name(family) << ',' << workload.sigma << ','
-                      << options.n << ',' << options.seed << ','
-                      << mode_name << ','
-                      << (options.target_count != 0 ? sink.scanned :
-                          static_cast<std::uint64_t>(scan)) << ',' << repeat << ','
-                      << timing.nanoseconds_per_op << ',' << timing.inner_iterations << ','
-                      << sink.count << ',' << workload.word_hash << ',' << sink.hash << '\n';
+                      << bench::family_name(family) << ',' << workload.sigma << ',' << options.n
+                      << ',' << options.seed << ',' << mode_name << ','
+                      << (options.target_count != 0 ? sink.scanned
+                                                    : static_cast<std::uint64_t>(scan))
+                      << ',' << repeat << ',' << timing.nanoseconds_per_op << ','
+                      << timing.inner_iterations << ',' << sink.count << ',' << workload.word_hash
+                      << ',' << sink.hash << '\n';
         }
         // Rows are emitted in ascending scan order and flushed, so a process
         // killed by the runner's hard timeout still yields every scan point it
@@ -579,7 +620,7 @@ int run(const Options &options) {
     return 0;
 }
 
-}  // namespace
+} // namespace
 
 int main(int argc, char **argv) {
     const std::string command = argc >= 2 ? argv[1] : "";
@@ -606,20 +647,20 @@ int main(int argc, char **argv) {
 
     if (command == "methods") {
         for (const MethodSpec &spec : method_table()) {
-            if (spec.available) std::cout << spec.name << "\n";
+            if (spec.available)
+                std::cout << spec.name << "\n";
         }
         return 0;
     }
 
     if (command != "run") {
-        std::cerr
-            << "usage:\n"
-            << "  scan_sweep_bench validate\n"
-            << "  scan_sweep_bench methods\n"
-            << "  scan_sweep_bench run --method M --family F --sigma S --n N --seed s\n"
-            << "        [--mode decide|materialize] [--repeats R] [--deadline-sec D]\n"
-            << "        [--min-span-ms X] [--max-scan S] [--target-count K]\n"
-            << "        [--platform NAME] [--header]\n";
+        std::cerr << "usage:\n"
+                  << "  scan_sweep_bench validate\n"
+                  << "  scan_sweep_bench methods\n"
+                  << "  scan_sweep_bench run --method M --family F --sigma S --n N --seed s\n"
+                  << "        [--mode decide|materialize] [--repeats R] [--deadline-sec D]\n"
+                  << "        [--min-span-ms X] [--max-scan S] [--target-count K]\n"
+                  << "        [--platform NAME] [--header]\n";
         return 2;
     }
 
