@@ -1,15 +1,13 @@
 #pragma once
+
 #include "sa_construction.h"
 
 #include <cstdint>
-#include <map>
-#include <memory>
 #include <string>
 #include <vector>
 
-// each two adjacent numbers in s_vector represent (start, end]
-// each number in i_vector represent the idx of the preceding occurrences, or -1 for the new
-// character
+// Adjacent entries in s_vector represent (start, end]. Each i_vector entry is
+// the index of a preceding occurrence, or -1 for a new character.
 void ST_parsing(const std::string &text, std::vector<int> &s_vector, std::vector<int> &i_vector);
 
 struct SAParsingPhaseProfile {

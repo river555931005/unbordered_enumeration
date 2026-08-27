@@ -2,10 +2,15 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
+#include <string>
+#include <vector>
 
 // record the start time
 std::chrono::steady_clock::time_point startTimer() {
@@ -27,10 +32,10 @@ void implicit_to_explicit(const std::vector<std::string> &implicit_,
         throw std::runtime_error("implicit_.size(): " + std::to_string(implicit_.size()) +
                                  " != indicators.size(): " + std::to_string(indicators.size()));
     }
-    for (int i = 0; i < implicit_.size(); i++) {
-        const std::string s = implicit_[i];
-        int n = s.size();
-        for (int j = 0; j < n; j++) {
+    for (std::size_t i = 0; i < implicit_.size(); ++i) {
+        const std::string &s = implicit_[i];
+        const std::size_t n = s.size();
+        for (std::size_t j = 0; j < n; ++j) {
             if (indicators[i][j]) {
                 explicit_.push_back(s.substr(j, n - j) + s.substr(0, j));
             }
@@ -40,11 +45,11 @@ void implicit_to_explicit(const std::vector<std::string> &implicit_,
 
 void est_explicit_serialized_space(const std::vector<std::string> &implicit_,
                                    const std::vector<std::vector<bool>> &indicators,
-                                   size_t &unbordered_cnt, size_t &est_explicit_space) {
-    for (int i = 0; i < implicit_.size(); i++) {
-        const std::string s = implicit_[i];
-        int n = s.size();
-        for (int j = 0; j < n; j++) {
+                                   std::size_t &unbordered_cnt, std::size_t &est_explicit_space) {
+    for (std::size_t i = 0; i < implicit_.size(); ++i) {
+        const std::string &s = implicit_[i];
+        const std::size_t n = s.size();
+        for (std::size_t j = 0; j < n; ++j) {
             if (indicators[i][j]) {
                 unbordered_cnt++;
                 est_explicit_space++; // '\n'
@@ -58,7 +63,7 @@ void serialize(const std::vector<std::string> &implicit_,
                const std::vector<std::vector<bool>> &indicators) {
     // implicit
     std::ofstream out("implicit.bin", std::ios::binary);
-    for (size_t i = 0; i < implicit_.size(); ++i) {
+    for (std::size_t i = 0; i < implicit_.size(); ++i) {
         const std::string &s = implicit_[i];
         const std::vector<bool> &bits = indicators[i];
 
@@ -88,10 +93,10 @@ void serialize(const std::vector<std::string> &implicit_,
 
     // explicit
     std::ostringstream oss_ex;
-    for (int i = 0; i < implicit_.size(); i++) {
-        const std::string s = implicit_[i];
-        int n = s.size();
-        for (int j = 0; j < n; j++) {
+    for (std::size_t i = 0; i < implicit_.size(); ++i) {
+        const std::string &s = implicit_[i];
+        const std::size_t n = s.size();
+        for (std::size_t j = 0; j < n; ++j) {
             if (indicators[i][j]) {
                 oss_ex << s.substr(j, n - j) << s.substr(0, j) << '\n';
             }
@@ -105,7 +110,7 @@ void serialize(const std::vector<std::string> &implicit_,
 void enumeration_eval(int alphabet_size, int max_len) {
     std::vector<std::string> words, naive, implicit_, nielsen;
     std::vector<std::vector<bool>> indicators;
-    bool earlyStop = enumerateLyndonWords(max_len, alphabet_size, words, true, 0);
+    enumerateLyndonWords(max_len, alphabet_size, words, true, 0);
 
     auto t1 = startTimer();
     implicit_enumeration(words, implicit_, indicators);
@@ -114,10 +119,6 @@ void enumeration_eval(int alphabet_size, int max_len) {
     auto t2 = startTimer();
     nielsen_enumeration(max_len, alphabet_size, nielsen);
     long long nielsen_time = stopTimer(t2);
-
-    // if (earlyStop) {
-    //     std::cout << "*";
-    // }
 
     std::cout << "[alphabet_size, max_len]: " << alphabet_size << ", " << max_len << "\n";
     std::cout << "[implicit, nielsen](us): " << implicit_time << ", " << nielsen_time << "\n";
@@ -255,7 +256,7 @@ void sample_enumeration_eval(int alphabet_size, int len, int sample_number) {
     std::vector<std::string> words, implicit_;
     std::vector<std::vector<bool>> indicators;
     auto t2 = startTimer();
-    while (words.size() < sample_number) {
+    while (words.size() < static_cast<std::size_t>(sample_number)) {
         std::string word = "";
         for (int j = 0; j < len; j++) {
             int idx = std::rand() % alphabet_size;
@@ -267,7 +268,8 @@ void sample_enumeration_eval(int alphabet_size, int len, int sample_number) {
     }
 
     implicit_enumeration(words, implicit_, indicators);
-    long long improve_time = stopTimer(t2);
+    const long long improve_time = stopTimer(t2);
+    std::cout << "[time consumption (us)]: " << improve_time << "\n";
 
     serialize(implicit_, indicators);
 

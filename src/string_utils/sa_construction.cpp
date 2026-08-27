@@ -6,33 +6,79 @@
 #include <chrono>
 #include <cstdint>
 #include <numeric>
-#include <string_view>
-#include <utility>
 
 extern "C" {
 #include "libsais.h"
 }
 
-using namespace std;
+namespace {
 
 std::vector<int> build_lcp_kasai(const std::string &s, const std::vector<int> &sa) {
-    int n = s.size();
+    const int n = static_cast<int>(s.size());
     std::vector<int> rank(n, 0), lcp(n, 0);
-    for (int i = 0; i < n; ++i)
+    for (int i = 0; i < n; ++i) {
         rank[sa[i]] = i;
+    }
     int h = 0;
     for (int i = 0; i < n; ++i) {
         if (rank[i] > 0) {
-            int j = sa[rank[i] - 1];
-            while (i + h < n && j + h < n && s[i + h] == s[j + h])
+            const int j = sa[rank[i] - 1];
+            while (i + h < n && j + h < n && s[i + h] == s[j + h]) {
                 ++h;
+            }
             lcp[rank[i]] = h;
-            if (h > 0)
+            if (h > 0) {
                 --h;
+            }
         }
     }
     return lcp;
 }
+
+template <class Container>
+void update_index(Container &index, const Container &suffix_array, int offset) {
+    const int size = static_cast<int>(suffix_array.size());
+    index.clear();
+    for (int i = size - offset; i < size; ++i) {
+        index.emplace_back(i);
+    }
+    for (const int suffix : suffix_array) {
+        if (suffix >= offset) {
+            index.emplace_back(suffix - offset);
+        }
+    }
+}
+
+template <class Container>
+int update_rank(Container &new_rank, const Container &rank, const Container &suffix_array,
+                int offset) {
+    const int size = static_cast<int>(suffix_array.size());
+    int distinct_ranks = 0;
+    new_rank[suffix_array[0]] = 0;
+    const auto differs = [&](int left, int right) {
+        return rank[left] != rank[right] || left + offset >= size ||
+               rank[left + offset] != rank[right + offset];
+    };
+    for (int i = 1; i < size; ++i) {
+        distinct_ranks += differs(suffix_array[i - 1], suffix_array[i]);
+        new_rank[suffix_array[i]] = distinct_ranks;
+    }
+    return distinct_ranks + 1;
+}
+
+template <class Container, class Bucket, class KeyFunction>
+void counting_sort(const Container &input, Container &output, Bucket &bucket, KeyFunction get_key) {
+    std::fill(bucket.begin(), bucket.end(), 0);
+    for (const int value : input) {
+        ++bucket[get_key(value)];
+    }
+    std::partial_sum(bucket.begin(), bucket.end(), bucket.begin());
+    for (auto iterator = input.rbegin(); iterator != input.rend(); ++iterator) {
+        output[--bucket[get_key(*iterator)]] = *iterator;
+    }
+}
+
+} // namespace
 
 void sa_construction(const std::string &text, std::vector<int> &sa) {
     BENCH_COUNT(sa_calls, 1);
@@ -77,98 +123,31 @@ void sa_lcp_construction(const std::string &text, std::vector<int> &sa, std::vec
     }
 }
 
-template <class Ty> void updateIndex(Ty &Index, const Ty &SA, int k) {
-    int n = SA.size();
-    Index.clear();
-    for (int i = n - k; i < n; ++i)
-        Index.emplace_back(i);
-    for (auto x : SA)
-        if (x >= k)
-            Index.emplace_back(x - k);
-}
-
-template <class Ty> int updateRank(Ty &NewRank, const Ty &Rank, const Ty &SA, int k) {
-    int n = SA.size();
-    int Idx = 0;
-    NewRank[SA[0]] = 0;
-    auto Compare = [&](int a, int b) {
-        return Rank[a] != Rank[b] || a + k >= n || Rank[a + k] != Rank[b + k];
-    };
-    for (int i = 1; i < n; ++i)
-        NewRank[SA[i]] = (Idx += Compare(SA[i - 1], SA[i]));
-    return Idx + 1;
-}
-
-template <class Ty, class BucketTy, class FuncTy>
-void counting_sort(const Ty &Input, Ty &Output, BucketTy &Bucket, FuncTy getKey) {
-    fill(Bucket.begin(), Bucket.end(), 0);
-    for (auto x : Input)
-        ++Bucket[getKey(x)];
-    std::partial_sum(Bucket.begin(), Bucket.end(), Bucket.begin());
-    for (auto Iter = Input.rbegin(); Iter != Input.rend(); ++Iter)
-        Output[--Bucket[getKey(*Iter)]] = std::move(*Iter);
-}
-
 void sa_lcp_construction_small(const std::string &text, std::vector<int> &sa,
                                std::vector<int> &lcp) {
-    // int n = text.size();
-    // sa.resize(n);
-    // iota(sa.begin(), sa.end(), 0);
+    const int n = static_cast<int>(text.size());
+    if (n == 0) {
+        sa.clear();
+        lcp.clear();
+        return;
+    }
 
-    // // SA, O(n^2 log n)
-    // stable_sort(sa.begin(), sa.end(), [&](int i, int j) {
-    //     if (i == j) return false;
-    //     int x = i, y = j, N = n;
-    //     while (x < N && y < N) {
-    //         if (text[x] != text[y]) return text[x] < text[y];
-    //         ++x; ++y;
-    //     }
-
-    //     return y < N;
-    // });
-
-    // // LCP
-    // lcp.resize(n);
-    // for (int k = 1; k < n; ++k) {
-    //     int i = sa[k-1], j = sa[k], h = 0;
-    //     while (i + h < n && j + h < n && text[i + h] == text[j + h]) ++h;
-    //     lcp[k] = h;
-    // }
-
-    // ------------------------------------------------------------------
-    // SA, O(n log n)
-    int n = text.size(), BucketSize = 1 << (sizeof(char) * 8);
-    std::vector<int> Rank(n), Index(n), Bucket(max(n + 1, BucketSize));
+    int bucket_size = 1 << (sizeof(char) * 8);
+    std::vector<int> rank(n), index(n), bucket(std::max(n + 1, bucket_size));
     sa.resize(n);
-    for (int i = 0; i < n; ++i)
-        Rank[Index[i] = i] = text[i];
-    counting_sort(Index, sa, Bucket, [&](int x) { return Rank[x]; });
-    for (int k = 1;; k *= 2) {
-        updateIndex(Index, sa, k);
-        counting_sort(Index, sa, Bucket, [&](int x) { return Rank[x]; });
-        Rank.swap(Index);
-        BucketSize = updateRank(Rank, Index, sa, k);
-        if (BucketSize >= n)
+    for (int i = 0; i < n; ++i) {
+        rank[index[i] = i] = static_cast<unsigned char>(text[i]);
+    }
+    counting_sort(index, sa, bucket, [&](int suffix) { return rank[suffix]; });
+    for (int offset = 1;; offset *= 2) {
+        update_index(index, sa, offset);
+        counting_sort(index, sa, bucket, [&](int suffix) { return rank[suffix]; });
+        rank.swap(index);
+        bucket_size = update_rank(rank, index, sa, offset);
+        if (bucket_size >= n) {
             break;
-        Bucket.resize(BucketSize);
+        }
+        bucket.resize(bucket_size);
     }
     lcp = build_lcp_kasai(text, sa);
-
-    // ------------------------------------------------------------------
-    // SA, O(n^2 log n)
-    // const int n = static_cast<int>(text.size());
-    // std::vector<std::pair<std::string_view, int>> suff;
-    // suff.reserve(n);
-
-    // for (int i = 0; i < n; ++i) {
-    //     suff.emplace_back(std::string_view(text.data() + i, n - i), i);
-    // }
-
-    // std::sort(suff.begin(), suff.end(),
-    //           [](const auto& a, const auto& b) { return a.first < b.first; });
-
-    // sa.reserve(n);
-    // for (const auto& p : suff) sa.push_back(p.second);
-
-    // lcp = build_lcp_kasai(text, sa);
 }

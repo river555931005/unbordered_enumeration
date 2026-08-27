@@ -1,7 +1,9 @@
 #include "repetition.h"
 
 #include "../bench_counters.h"
+#include "../string_utils/KMP_LP.h"
 #include "../string_utils/sa_construction.h"
+#include "../string_utils/suffix_tree.h"
 
 #include <algorithm>
 #include <array>
@@ -10,7 +12,6 @@
 #include <cstring>
 #include <stdexcept>
 #include <string_view>
-// #include <iostream>
 
 namespace {
 

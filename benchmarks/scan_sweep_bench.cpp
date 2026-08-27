@@ -528,7 +528,9 @@ int run(const Options &options) {
     if (options.header)
         std::cout << kHeader << "\n";
 
+#ifndef BENCH_COUNTERS
     bool warmed = false;
+#endif
     std::vector<int> points =
         options.target_count == 0
             ? scan_points(options.n, options.max_scan)

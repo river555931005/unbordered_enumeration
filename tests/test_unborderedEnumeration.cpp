@@ -37,10 +37,10 @@ void implicit_to_explicit(const std::vector<std::string> &implicit_,
         throw std::runtime_error("implicit_.size(): " + std::to_string(implicit_.size()) +
                                  " != indicators.size(): " + std::to_string(indicators.size()));
     }
-    for (int i = 0; i < implicit_.size(); i++) {
-        const std::string s = implicit_[i];
-        int n = s.size();
-        for (int j = 0; j < n; j++) {
+    for (std::size_t i = 0; i < implicit_.size(); ++i) {
+        const std::string &s = implicit_[i];
+        const std::size_t n = s.size();
+        for (std::size_t j = 0; j < n; ++j) {
             if (indicators[i][j]) {
                 explicit_.push_back(s.substr(j, n - j) + s.substr(0, j));
             }

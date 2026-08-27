@@ -1,68 +1,83 @@
 # Unbordered Words Enumeration
 
-This project provides an implementation for **enumerating unbordered words** of length up to \( n \),  
+This project provides an implementation for **enumerating unbordered words** of length up to \( n \),
 where each character is drawn from an alphabet of size \( \sigma \).
 
 Each unbordered word is represented in an **implicit form**, storing its **Lyndon conjugate** and the corresponding **border correlation function**.  
 The implementation supports multiple algorithms and evaluation modes for analyzing efficiency and compression ratio.
 
----
-
 ## Dependencies
 
-This project depends on the following external libraries:
+The build downloads pinned versions of the following libraries through CPM.cmake:
 
 - **[libsais](https://github.com/IlyaGrebnov/libsais)**
   Used for **suffix array** and **LCP construction** in border correlation computations.
 
-- **[GoogleTest](https://github.com/google/googletest)**  
+- **[GoogleTest](https://github.com/google/googletest)**
   Used for **unit testing** under the `tests/` directory.
 
-### Installation (Ubuntu example)
-```bash
-sudo apt install libdivsufsort-dev
-sudo apt install libgtest-dev
-```
+The first CMake configuration therefore requires network access. No system
+installation of libsais or GoogleTest is required.
+
+## Code layout
+
+- `src/enumeration.*`: public enumeration entry points.
+- `src/run_structure/repetition.*`: rotation classification and the LZ Master,
+  Main-Lorentz, Lyndon-tree, NSS, and sparse-transition backends.
+- `src/string_utils/`: KMP, Nielsen recognition, suffix-array, and LZ parsing helpers.
+- `tests/`: correctness checks, including exhaustive and randomized cross-checks.
+- `benchmarks/`: fixed-input benchmark executables, runners, profiling helpers, and reports.
 
 ## Compilation
 
-We use **CMake** to build the project:
+Configure an optimized build and run the test suite:
 
 ```bash
-mkdir build
-cd build
-cmake ..
-make
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
 ```
+
+Enable stricter compiler diagnostics during cleanup work with
+`-DUNBORDERED_ENABLE_WARNINGS=ON`. If `clang-format` is installed, CMake also
+provides `format` and `format-check` targets.
 
 ## Run
 
 Follow the steps below to perform different evaluations and experiments related to
 unbordered word enumeration and border correlation function construction.
 
-1. Enumeration evaluation between the implicit one and the Nielsen's algorithm
-The log is stored in the file "size_log".
+1. Enumeration evaluation between the implicit method and Nielsen's algorithm:
+
 ```bash
 ./exp 0 [alphabet_size, max_length]
 ```
 
-2. Border correlation function building evaluation
-The program randomly generates [repeat] strings of length [length] and reports the average time in microseconds for KMP, specialized LZ factorization, specialized Main-Lorentz, the Lyndon backend, and the NSS runs backend. All four backends must agree on the indicator or the run aborts.
+2. Border-correlation construction evaluation. The program generates `repeat`
+strings and compares KMP, LZ Master, Main-Lorentz, Lyndon-tree, and NSS. Every
+backend must agree on the indicator:
+
 ```bash
 ./exp 1 [alphabet_size, length, repeat]
 ```
 
-3. Compute the border correlation function of a string
+3. Compute the border-correlation function of one string:
+
 ```bash
 ./exp 2 [string]
 ```
 
-4. (Sampled) enumeration evaluation between the implicit one and the Nielsen's algorithm
+4. Sampled comparison between implicit enumeration and Nielsen:
+
 ```bash
 ./exp 3 [alphabet_size, len, sample_number]
 ```
 
-5. Compare the four repetition backends on a specified word without printing its conjugates
+5. Compare repetition backends on one word without printing its conjugates:
+
 ```bash
 ./exp 4 [word, repeat]
 ```
+
+The reproducible fixed-output benchmark and profiling procedures are documented
+in `benchmarks/README_methodology.md` and `benchmarks/README_profiling.md`.

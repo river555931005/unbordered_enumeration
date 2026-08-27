@@ -1,12 +1,17 @@
+#pragma once
+
 #include "run_structure/repetition.h"
 #include "string_utils/KMP_unbordered.h"
 
-#include <algorithm>
+#include <string>
+#include <string_view>
 #include <vector>
 
-void KMP_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::string> &results);
+void KMP_enumeration(const std::vector<std::string> &lyndon_words,
+                     std::vector<std::string> &results);
 
-void implicit_enumeration(std::vector<std::string> &LyndonWords, std::vector<std::string> &results,
+void implicit_enumeration(const std::vector<std::string> &lyndon_words,
+                          std::vector<std::string> &results,
                           std::vector<std::vector<bool>> &indicators);
 
 void implicit_enumeration_single_word(const std::string &word, std::vector<std::string> &results,
@@ -19,7 +24,7 @@ void implicit_enumeration_single_word(const std::string &word, std::vector<std::
 void implicit_enumeration_single_word(std::string_view word, RotationScratch &scratch,
                                       RepetitionAlgorithm algorithm = RepetitionAlgorithm::Auto);
 
-void nielsen_enumeration(int length, int alphabetSize, std::vector<std::string> &LyndonWords);
+void nielsen_enumeration(int length, int alphabet_size, std::vector<std::string> &lyndon_words);
 
-bool enumerateLyndonWords(int length, int alphabetSize, std::vector<std::string> &LyndonWords,
-                          bool include_shorter_length, int maxCnt = 0);
+bool enumerateLyndonWords(int length, int alphabet_size, std::vector<std::string> &lyndon_words,
+                          bool include_shorter_length, int max_count = 0);

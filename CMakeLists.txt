@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(MyValgrindProject LANGUAGES CXX)
+project(unbordered_enumeration LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -13,12 +13,16 @@ option(UNBORDERED_SAMPLING_PROFILE
   "Build the streaming benchmark with symbols and frame pointers"
   OFF
 )
+option(UNBORDERED_ENABLE_WARNINGS
+  "Enable strict compiler warnings for project sources"
+  OFF
+)
 
-# ============================================================
-# Build configuration
-# ============================================================
-set(CMAKE_BUILD_TYPE Debug)
-set(CMAKE_CXX_FLAGS_DEBUG "-O3")
+# Default to an optimized build for single-configuration generators while
+# still respecting an explicit Debug or RelWithDebInfo selection.
+if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
 
 # ============================================================
 # Threads and testing
@@ -85,45 +89,68 @@ set(TEST_SOURCES
   tests/test_SA_LCP.cpp
 )
 
-add_executable(test_all ${COMMON_SOURCES} ${TEST_SOURCES})
-add_executable(exp       ${COMMON_SOURCES} src/exp.cc)
-add_executable(common_target_bench ${COMMON_SOURCES} benchmarks/common_target_random_window.cpp)
-add_executable(duval_full_enumeration ${COMMON_SOURCES} benchmarks/duval_full_enumeration.cpp)
-add_executable(duval_k_output_benchmark ${COMMON_SOURCES} benchmarks/duval_k_output_benchmark.cpp)
-add_executable(duval_k_output_stream_benchmark ${COMMON_SOURCES} benchmarks/duval_k_output_stream_benchmark.cpp)
+file(GLOB_RECURSE FORMAT_SOURCES CONFIGURE_DEPENDS
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cc"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/*.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/*.h"
+)
+find_program(CLANG_FORMAT_EXECUTABLE NAMES clang-format)
+if(CLANG_FORMAT_EXECUTABLE)
+  add_custom_target(format
+    COMMAND ${CLANG_FORMAT_EXECUTABLE} -i ${FORMAT_SOURCES}
+    COMMENT "Formatting project C++ sources"
+    VERBATIM
+  )
+  add_custom_target(format-check
+    COMMAND ${CLANG_FORMAT_EXECUTABLE} --dry-run --Werror ${FORMAT_SOURCES}
+    COMMENT "Checking project C++ formatting"
+    VERBATIM
+  )
+endif()
 
-# v2 benchmark harness.  The counted build carries operation counters and is
-# never used for timing; the timing build compiles them out entirely.
-add_executable(scan_sweep_bench ${COMMON_SOURCES} benchmarks/scan_sweep_bench.cpp)
-add_executable(scan_sweep_bench_counted ${COMMON_SOURCES} benchmarks/scan_sweep_bench.cpp)
-target_compile_definitions(scan_sweep_bench_counted PRIVATE BENCH_COUNTERS)
-add_executable(nielsen_amortized ${COMMON_SOURCES} benchmarks/nielsen_amortized.cpp)
-add_executable(enum_throughput ${COMMON_SOURCES} benchmarks/enum_throughput.cpp)
-add_executable(enum_ablate ${COMMON_SOURCES} benchmarks/enum_throughput.cpp)
-add_executable(nielsen_kernel ${COMMON_SOURCES} benchmarks/nielsen_kernel.cpp)
-target_compile_definitions(enum_ablate PRIVATE BENCH_ABLATE)
-
-# ============================================================
-# Include directories and linking
-# ============================================================
 set(COMMON_LIBS
   Threads::Threads
   libsais
 )
 
-target_include_directories(test_all PRIVATE ${libsais_SOURCE_DIR}/include)
-target_include_directories(exp PRIVATE ${libsais_SOURCE_DIR}/include)
-target_include_directories(common_target_bench PRIVATE src ${libsais_SOURCE_DIR}/include)
-target_include_directories(duval_full_enumeration PRIVATE src ${libsais_SOURCE_DIR}/include)
-target_include_directories(duval_k_output_benchmark PRIVATE src ${libsais_SOURCE_DIR}/include)
-target_include_directories(duval_k_output_stream_benchmark PRIVATE src ${libsais_SOURCE_DIR}/include)
+function(add_unbordered_executable target)
+  add_executable(${target} ${COMMON_SOURCES} ${ARGN})
+  target_include_directories(${target} PRIVATE src ${libsais_SOURCE_DIR}/include)
+  target_link_libraries(${target} PRIVATE ${COMMON_LIBS})
+  if(UNBORDERED_ENABLE_WARNINGS)
+    if(MSVC)
+      target_compile_options(${target} PRIVATE /W4 /permissive-)
+    else()
+      target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+    endif()
+  endif()
+endfunction()
 
-target_link_libraries(test_all PRIVATE GTest::gtest GTest::gtest_main ${COMMON_LIBS})
-target_link_libraries(exp PRIVATE ${COMMON_LIBS})
-target_link_libraries(common_target_bench PRIVATE ${COMMON_LIBS})
-target_link_libraries(duval_full_enumeration PRIVATE ${COMMON_LIBS})
-target_link_libraries(duval_k_output_benchmark PRIVATE ${COMMON_LIBS})
-target_link_libraries(duval_k_output_stream_benchmark PRIVATE ${COMMON_LIBS})
+add_unbordered_executable(test_all ${TEST_SOURCES})
+target_link_libraries(test_all PRIVATE GTest::gtest GTest::gtest_main)
+
+add_unbordered_executable(exp src/exp.cc)
+add_unbordered_executable(common_target_bench benchmarks/common_target_random_window.cpp)
+add_unbordered_executable(duval_full_enumeration benchmarks/duval_full_enumeration.cpp)
+add_unbordered_executable(duval_k_output_benchmark benchmarks/duval_k_output_benchmark.cpp)
+add_unbordered_executable(
+  duval_k_output_stream_benchmark
+  benchmarks/duval_k_output_stream_benchmark.cpp
+)
+
+# v2 benchmark harness.  The counted build carries operation counters and is
+# never used for timing; the timing build compiles them out entirely.
+add_unbordered_executable(scan_sweep_bench benchmarks/scan_sweep_bench.cpp)
+add_unbordered_executable(scan_sweep_bench_counted benchmarks/scan_sweep_bench.cpp)
+target_compile_definitions(scan_sweep_bench_counted PRIVATE BENCH_COUNTERS)
+add_unbordered_executable(nielsen_amortized benchmarks/nielsen_amortized.cpp)
+add_unbordered_executable(enum_throughput benchmarks/enum_throughput.cpp)
+add_unbordered_executable(enum_ablate benchmarks/enum_throughput.cpp)
+add_unbordered_executable(nielsen_kernel benchmarks/nielsen_kernel.cpp)
+target_compile_definitions(enum_ablate PRIVATE BENCH_ABLATE)
 
 if(UNBORDERED_SAMPLING_PROFILE)
   if(MSVC)
@@ -160,11 +187,6 @@ if(UNBORDERED_SAMPLING_PROFILE)
       "configured symbol/frame-pointer flags")
   endif()
 endif()
-
-foreach(bench_target scan_sweep_bench scan_sweep_bench_counted nielsen_amortized enum_throughput enum_ablate nielsen_kernel)
-  target_include_directories(${bench_target} PRIVATE src ${libsais_SOURCE_DIR}/include)
-  target_link_libraries(${bench_target} PRIVATE ${COMMON_LIBS})
-endforeach()
 
 # ============================================================
 # Tests

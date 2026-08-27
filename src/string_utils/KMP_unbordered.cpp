@@ -1,18 +1,24 @@
 #include "KMP_unbordered.h"
 
-bool KMP_is_unbordered(const std::string &word) {
-    std::vector<int> FF{0, 0};
+#include <cstddef>
+#include <vector>
 
-    int n = word.size();
-    for (int i = 1, j = 0; i < n; i++) {
-        while (j > 0 && word[i] != word[j]) {
-            j = FF[j];
-        }
-        if (word[i] == word[j]) {
-            j++;
-        }
-        FF.push_back(j);
+bool KMP_is_unbordered(const std::string &word) {
+    if (word.empty()) {
+        return true;
     }
 
-    return FF.back() == 0;
+    std::vector<int> prefix(word.size(), 0);
+    for (std::size_t i = 1; i < word.size(); ++i) {
+        int border = prefix[i - 1];
+        while (border > 0 && word[i] != word[static_cast<std::size_t>(border)]) {
+            border = prefix[static_cast<std::size_t>(border - 1)];
+        }
+        if (word[i] == word[static_cast<std::size_t>(border)]) {
+            ++border;
+        }
+        prefix[i] = border;
+    }
+
+    return prefix.back() == 0;
 }
