@@ -1,0 +1,2 @@
+source,sigma,n,target_k,seed,duval_words,candidates_scanned,outputs_collected,trace_setup_us,output_hash,nielsen_full_us,main_lorentz_full_us,nss_full_us,master_optimized_full_us
+duval-full,3,32,64,104729,23,736,68,258,5819892860686432654,63,170,143,568

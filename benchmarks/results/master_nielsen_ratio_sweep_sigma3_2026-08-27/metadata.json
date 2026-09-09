@@ -1,0 +1,36 @@
+{
+  "protocol": "fresh-process fixed-output Master/Nielsen K-ratio sweep",
+  "executable": "D:\\SII\\unbordered_enumeration\\build-win\\duval_k_output_stream_benchmark.exe",
+  "methods": [
+    "master-sparse-transitions",
+    "nielsen"
+  ],
+  "sigma": 3,
+  "lengths": [
+    16384,
+    32768,
+    65536
+  ],
+  "k_over_n": [
+    0.25,
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    4.0
+  ],
+  "seed": 104729,
+  "repeats": 5,
+  "timeout_seconds_per_process": 7200.0,
+  "preparation_timed": false,
+  "duval_generation_timed": false,
+  "warmup": "one fresh unrecorded process per method and point",
+  "recorded_processes": "fresh process; method order shuffled per repeat",
+  "started_at_local": "2026-08-27T01:06:19+0800",
+  "finished_at_local": "2026-08-27T01:58:02+0800",
+  "elapsed_seconds": 3103.1380112171173,
+  "raw_csv": "D:\\SII\\unbordered_enumeration\\benchmarks\\results\\master_nielsen_ratio_sweep_sigma3_2026-08-27\\raw.csv",
+  "summary_csv": "D:\\SII\\unbordered_enumeration\\benchmarks\\results\\master_nielsen_ratio_sweep_sigma3_2026-08-27\\summary.csv",
+  "completed_points": 18,
+  "completed_recorded_runs": 180
+}
