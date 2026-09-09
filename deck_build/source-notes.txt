@@ -1,0 +1,12 @@
+Presentation sources
+
+- Repository source code under D:\SII\unbordered_enumeration\src and benchmarks.
+- D:\SII\unbordered_enumeration\benchmarks\README_methodology.md
+- D:\SII\unbordered_enumeration\benchmarks\nielsen_kernel.cpp
+- D:\SII\unbordered_enumeration\benchmarks\enum_throughput.cpp
+- D:\SII\unbordered_enumeration\src\run_structure\repetition.cpp
+- D:\SII\unbordered_enumeration\src\run_structure\repetition.h
+- Claude artifact supplied by the user:
+  https://claude.ai/code/artifact/2ffa038c-4ad1-42d6-bba0-6542638fdf80
+
+No external visual assets are used. All diagrams are editable native PowerPoint shapes.
