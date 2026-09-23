@@ -151,6 +151,7 @@ add_unbordered_executable(enum_throughput benchmarks/enum_throughput.cpp)
 add_unbordered_executable(enum_ablate benchmarks/enum_throughput.cpp)
 add_unbordered_executable(nielsen_kernel benchmarks/nielsen_kernel.cpp)
 add_unbordered_executable(nielsen_native_lz_implicit benchmarks/nielsen_native_lz_implicit.cpp)
+add_unbordered_executable(lz_parser_file_benchmark benchmarks/lz_parser_file_benchmark.cpp)
 target_compile_definitions(enum_ablate PRIVATE BENCH_ABLATE)
 
 if(UNBORDERED_SAMPLING_PROFILE)
