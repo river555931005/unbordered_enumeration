@@ -214,3 +214,47 @@ TEST(s_parsing_SA, NoLcpMatchesGreedyFactorLengthsAndValidSources) {
         }
     }
 }
+
+TEST(s_parsing_SA, Kkp3StackMatchesReverseDeletionAndHasValidSources) {
+    // Exhaust every ternary word through length 8.  The two constructions may
+    // choose different sources when longest matches tie, but they must produce
+    // the same greedy factor boundaries and every selected source must be a
+    // valid previous occurrence.
+    for (int length = 1; length <= 8; ++length) {
+        int word_count = 1;
+        for (int i = 0; i < length; ++i)
+            word_count *= 3;
+        for (int encoded = 0; encoded < word_count; ++encoded) {
+            std::string word(length, 'a');
+            int value = encoded;
+            for (int i = length - 1; i >= 0; --i) {
+                word[i] = static_cast<char>('a' + value % 3);
+                value /= 3;
+            }
+
+            std::vector<int> reverse_boundaries, reverse_sources;
+            std::vector<int> stack_boundaries, stack_sources;
+            SA_parsing_no_lcp(word, reverse_boundaries, reverse_sources);
+            SA_parsing_no_lcp_stack(word, stack_boundaries, stack_sources);
+            ASSERT_EQ(reverse_boundaries, stack_boundaries)
+                << "factor boundary mismatch for " << word;
+            ASSERT_EQ(stack_boundaries.size(), stack_sources.size());
+
+            for (std::size_t factor = 1; factor < stack_boundaries.size(); ++factor) {
+                const int begin = stack_boundaries[factor - 1] + 1;
+                const int end = stack_boundaries[factor];
+                const int source = stack_sources[factor];
+                if (source == -1) {
+                    EXPECT_EQ(begin, end) << "literal is not one character for " << word;
+                    continue;
+                }
+                ASSERT_LT(source, begin) << "source is not previous for " << word;
+                for (int offset = 0; offset <= end - begin; ++offset) {
+                    ASSERT_LT(source + offset, length);
+                    EXPECT_EQ(word[begin + offset], word[source + offset])
+                        << "invalid source for " << word;
+                }
+            }
+        }
+    }
+}

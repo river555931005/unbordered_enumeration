@@ -12,6 +12,8 @@ void ST_parsing(const std::string &text, std::vector<int> &s_vector, std::vector
 
 struct SAParsingPhaseProfile {
     SaLcpPhaseProfile suffix;
+    std::int64_t candidate_build_ns = 0;
+    std::int64_t phrase_compare_ns = 0;
     std::int64_t factor_postprocess_ns = 0;
 };
 
@@ -24,3 +26,10 @@ void SA_parsing(const std::string &text, std::vector<int> &s_vector, std::vector
 // each actual phrase boundary are compared.
 void SA_parsing_no_lcp(const std::string &text, std::vector<int> &s_vector,
                        std::vector<int> &i_vector, SAParsingPhaseProfile *profile = nullptr);
+
+// KKP3's in-place monotone-stack construction of the same PSV/NSV candidates.
+// The scanned prefix of `sa` becomes the stack, so this needs only the two
+// output arrays in addition to the suffix array.  Phrase selection is identical
+// to SA_parsing_no_lcp.
+void SA_parsing_no_lcp_stack(const std::string &text, std::vector<int> &s_vector,
+                             std::vector<int> &i_vector, SAParsingPhaseProfile *profile = nullptr);

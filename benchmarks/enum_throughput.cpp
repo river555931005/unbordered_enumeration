@@ -214,7 +214,8 @@ int main(int argc, char **argv) {
             }
         } else {
             std::cerr << "usage: enum_throughput [--sigma S] [--count N]"
-                         " [--repeats R] [--algorithm auto|lz|main_lorentz|lyndon_tree|nss]"
+                         " [--repeats R] [--algorithm "
+                         "auto|lz|no_lcp|master_shared|main_lorentz|lyndon_tree|nss]"
                          " [--lengths 8,16,32]\n";
             return 2;
         }
@@ -229,6 +230,10 @@ int main(int argc, char **argv) {
         RepetitionAlgorithm sampled_algorithm = RepetitionAlgorithm::Auto;
         if (algorithm_name == "lz")
             sampled_algorithm = RepetitionAlgorithm::LzFactorization;
+        else if (algorithm_name == "no_lcp")
+            sampled_algorithm = RepetitionAlgorithm::LzNoLcp;
+        else if (algorithm_name == "master_shared")
+            sampled_algorithm = RepetitionAlgorithm::LzNoLcpSharedCrossing;
         else if (algorithm_name == "main_lorentz")
             sampled_algorithm = RepetitionAlgorithm::MainLorentz;
         else if (algorithm_name == "lyndon_tree")
@@ -279,6 +284,10 @@ int main(int argc, char **argv) {
     RepetitionAlgorithm algorithm = RepetitionAlgorithm::Auto;
     if (algorithm_name == "lz")
         algorithm = RepetitionAlgorithm::LzFactorization;
+    else if (algorithm_name == "no_lcp")
+        algorithm = RepetitionAlgorithm::LzNoLcp;
+    else if (algorithm_name == "master_shared")
+        algorithm = RepetitionAlgorithm::LzNoLcpSharedCrossing;
     else if (algorithm_name == "main_lorentz")
         algorithm = RepetitionAlgorithm::MainLorentz;
     else if (algorithm_name == "lyndon_tree")

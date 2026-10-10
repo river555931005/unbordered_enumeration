@@ -101,6 +101,11 @@ TEST(UnborderedIndicatorDifferentialTest, AllBackendsMatchKmp) {
                                                 RepetitionAlgorithm::LzFactorization, lz);
             EXPECT_EQ(expected, lz) << "LZ mismatch for " << word;
 
+            std::vector<bool> shared_only_lz;
+            find_unbordered_rotation_indicators(
+                doubled, length, RepetitionAlgorithm::LzSharedCrossing, shared_only_lz);
+            EXPECT_EQ(expected, shared_only_lz) << "shared-only LZ mismatch for " << word;
+
             std::vector<bool> no_lcp_lz;
             find_unbordered_rotation_indicators(doubled, length, RepetitionAlgorithm::LzNoLcp,
                                                 no_lcp_lz);
@@ -110,6 +115,18 @@ TEST(UnborderedIndicatorDifferentialTest, AllBackendsMatchKmp) {
             find_unbordered_rotation_indicators(
                 doubled, length, RepetitionAlgorithm::LzNoLcpSharedCrossing, shared_crossing_lz);
             EXPECT_EQ(expected, shared_crossing_lz) << "shared-crossing LZ mismatch for " << word;
+
+            std::vector<bool> stack_shared_crossing_lz;
+            find_unbordered_rotation_indicators(doubled, length,
+                                                RepetitionAlgorithm::LzNoLcpStackSharedCrossing,
+                                                stack_shared_crossing_lz);
+            EXPECT_EQ(expected, stack_shared_crossing_lz)
+                << "stack shared-crossing LZ mismatch for " << word;
+
+            std::vector<bool> stack_lz;
+            find_unbordered_rotation_indicators(doubled, length, RepetitionAlgorithm::LzNoLcpStack,
+                                                stack_lz);
+            EXPECT_EQ(expected, stack_lz) << "stack no-LCP LZ mismatch for " << word;
 
             std::vector<bool> sparse_transition_lz;
             find_unbordered_rotation_indicators(
@@ -162,8 +179,11 @@ TEST(UnborderedIndicatorDifferentialTest, RandomAndPeriodicInputsMatchKmp) {
         for (RepetitionAlgorithm algorithm : {
                  RepetitionAlgorithm::Auto,
                  RepetitionAlgorithm::LzFactorization,
+                 RepetitionAlgorithm::LzSharedCrossing,
                  RepetitionAlgorithm::LzNoLcp,
                  RepetitionAlgorithm::LzNoLcpSharedCrossing,
+                 RepetitionAlgorithm::LzNoLcpStack,
+                 RepetitionAlgorithm::LzNoLcpStackSharedCrossing,
                  RepetitionAlgorithm::LzSparseTransitions,
                  RepetitionAlgorithm::MainLorentz,
                  RepetitionAlgorithm::LyndonTree,

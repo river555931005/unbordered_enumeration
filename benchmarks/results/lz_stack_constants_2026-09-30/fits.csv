@@ -1,0 +1,25 @@
+sigma,method,metric,x_unit,slope_ns_per_char,intercept_ns_per_call,r_squared,min_word_length,max_word_length
+2,reverse,candidate,doubled-text char,12.971899586,26140.934,0.984875,4096,65536
+2,reverse,parser,doubled-text char,46.226280992,122149.347,0.997714,4096,65536
+2,reverse,master,original-word char,358.007876078,518419.010,0.998481,4096,65536
+2,stack,candidate,doubled-text char,9.098684660,24107.568,0.995366,4096,65536
+2,stack,parser,doubled-text char,41.253330887,87341.820,0.998778,4096,65536
+2,stack,master,original-word char,350.945554754,368876.823,0.999466,4096,65536
+3,reverse,candidate,doubled-text char,13.680973873,-12348.316,0.997908,4096,65536
+3,reverse,parser,doubled-text char,50.090872857,91935.065,0.999153,4096,65536
+3,reverse,master,original-word char,352.877783006,322678.125,0.998946,4096,65536
+3,stack,candidate,doubled-text char,9.178803557,12516.342,0.998063,4096,65536
+3,stack,parser,doubled-text char,44.376201014,45818.124,0.999782,4096,65536
+3,stack,master,original-word char,345.100128010,215202.604,0.999898,4096,65536
+4,reverse,candidate,doubled-text char,14.781933446,-11463.219,0.996102,4096,65536
+4,reverse,parser,doubled-text char,52.291721426,148083.385,0.984717,4096,65536
+4,reverse,master,original-word char,328.956989575,417217.708,0.997633,4096,65536
+4,stack,candidate,doubled-text char,8.573722839,35911.739,0.990723,4096,65536
+4,stack,parser,doubled-text char,45.832451441,79693.751,0.999089,4096,65536
+4,stack,master,original-word char,316.551786853,251842.188,0.998804,4096,65536
+26,reverse,candidate,doubled-text char,13.043473357,2196.852,0.995694,4096,65536
+26,reverse,parser,doubled-text char,58.653994529,60107.752,0.999498,4096,65536
+26,reverse,master,original-word char,252.255162885,289432.812,0.998633,4096,65536
+26,stack,candidate,doubled-text char,8.539109589,24881.044,0.996500,4096,65536
+26,stack,parser,doubled-text char,55.830407912,33837.920,0.999945,4096,65536
+26,stack,master,original-word char,243.181366049,290217.448,0.998890,4096,65536

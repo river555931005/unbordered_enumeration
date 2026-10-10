@@ -9,8 +9,11 @@
 enum class RepetitionAlgorithm {
     Auto,
     LzFactorization,
+    LzSharedCrossing,
     LzNoLcp,
     LzNoLcpSharedCrossing,
+    LzNoLcpStack,
+    LzNoLcpStackSharedCrossing,
     LzSparseTransitions,
     MainLorentz,
     LyndonTree,
@@ -82,6 +85,8 @@ struct MasterPhaseProfile {
     std::int64_t sa_build_ns = 0;
     std::int64_t plcp_build_ns = 0;
     std::int64_t lcp_build_ns = 0;
+    std::int64_t lz_candidate_build_ns = 0;
+    std::int64_t lz_phrase_compare_ns = 0;
     std::int64_t lz_factor_postprocess_ns = 0;
     std::int64_t lz_bucket_init_ns = 0;
     std::int64_t lz_crossing_ns = 0;

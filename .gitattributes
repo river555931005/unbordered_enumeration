@@ -2,4 +2,9 @@
 *.cpp text eol=lf
 *.h text eol=lf
 .clang-format text eol=lf
+.gitignore text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.csv text eol=lf
+*.json text eol=lf
 CMakeLists.txt text eol=lf

@@ -81,3 +81,9 @@ backend must agree on the indicator:
 
 The reproducible fixed-output benchmark and profiling procedures are documented
 in `benchmarks/README_methodology.md` and `benchmarks/README_profiling.md`.
+
+The LZ optimization experiments, six-way parsing/crossing comparison, and
+generation-inclusive measurements through n = 2^24 are indexed in
+[benchmarks/README.md](benchmarks/README.md). These experiments expose the
+original, no-LCP linked-list, and no-LCP KKP3 stack parsers, each with separate
+or shared boundary crossing. They do not change the default automatic backend.

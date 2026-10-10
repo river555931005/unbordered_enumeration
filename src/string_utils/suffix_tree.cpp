@@ -282,6 +282,7 @@ void SA_parsing_no_lcp(const std::string &text, std::vector<int> &s_vector,
 
     const auto parsing_begin = profile == nullptr ? std::chrono::steady_clock::time_point{}
                                                   : std::chrono::steady_clock::now();
+    const auto candidate_begin = parsing_begin;
 
     // While positions are removed from right to left, the surviving suffixes
     // are exactly those that begin before the current position.  Its two
@@ -311,6 +312,15 @@ void SA_parsing_no_lcp(const std::string &text, std::vector<int> &s_vector,
         if (next < n)
             previous_rank[next] = previous;
     }
+
+    if (profile != nullptr) {
+        profile->candidate_build_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                           std::chrono::steady_clock::now() - candidate_begin)
+                                           .count();
+    }
+
+    const auto phrase_begin = profile == nullptr ? std::chrono::steady_clock::time_point{}
+                                                 : std::chrono::steady_clock::now();
 
     s_vector.assign(1, -1);
     i_vector.assign(1, -1);
@@ -349,6 +359,101 @@ void SA_parsing_no_lcp(const std::string &text, std::vector<int> &s_vector,
     }
 
     if (profile != nullptr) {
+        profile->phrase_compare_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                          std::chrono::steady_clock::now() - phrase_begin)
+                                          .count();
+        profile->factor_postprocess_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                              std::chrono::steady_clock::now() - parsing_begin)
+                                              .count();
+    }
+}
+
+void SA_parsing_no_lcp_stack(const std::string &text, std::vector<int> &s_vector,
+                             std::vector<int> &i_vector, SAParsingPhaseProfile *profile) {
+    const int n = static_cast<int>(text.size());
+    std::vector<int> sa;
+
+    const auto suffix_begin = profile == nullptr ? std::chrono::steady_clock::time_point{}
+                                                 : std::chrono::steady_clock::now();
+    sa_construction(text, sa);
+    if (profile != nullptr) {
+        profile->suffix.sa_build_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                           std::chrono::steady_clock::now() - suffix_begin)
+                                           .count();
+    }
+
+    const auto parsing_begin = profile == nullptr ? std::chrono::steady_clock::time_point{}
+                                                  : std::chrono::steady_clock::now();
+    const auto candidate_begin = parsing_begin;
+
+    std::vector<int> psv(n, -1);
+    std::vector<int> nsv(n, -1);
+
+    // KKP3: the already-scanned part of SA is reused as an increasing stack
+    // of text positions.  Before scan reaches index i, top < i, so SA[i] has
+    // not been overwritten and can still be read safely.  The -1 value at the
+    // end is a virtual sentinel that flushes the stack.
+    int top = -1;
+    for (int scan = 0; scan <= n; ++scan) {
+        const int value = scan < n ? sa[scan] : -1;
+        while (top >= 0 && sa[top] > value) {
+            const int suffix = sa[top--];
+            nsv[suffix] = value;
+            psv[suffix] = top >= 0 ? sa[top] : -1;
+        }
+        if (scan < n) {
+            sa[++top] = value;
+        }
+    }
+
+    if (profile != nullptr) {
+        profile->candidate_build_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                           std::chrono::steady_clock::now() - candidate_begin)
+                                           .count();
+    }
+
+    const auto phrase_begin = profile == nullptr ? std::chrono::steady_clock::time_point{}
+                                                 : std::chrono::steady_clock::now();
+    s_vector.assign(1, -1);
+    i_vector.assign(1, -1);
+    int position = 0;
+    while (position < n) {
+        auto match_length = [&](int source) {
+            int length = 0;
+            if (source < 0)
+                return length;
+            while (position + length < n && source + length < n &&
+                   text[position + length] == text[source + length]) {
+                ++length;
+            }
+            return length;
+        };
+
+        const int psv_length = match_length(psv[position]);
+        const int nsv_length = match_length(nsv[position]);
+        int factor_length;
+        int source;
+        if (psv_length >= nsv_length) {
+            factor_length = psv_length;
+            source = psv[position];
+        } else {
+            factor_length = nsv_length;
+            source = nsv[position];
+        }
+
+        if (factor_length == 0) {
+            factor_length = 1;
+            source = -1;
+        }
+        s_vector.push_back(position + factor_length - 1);
+        i_vector.push_back(source);
+        position += factor_length;
+    }
+
+    if (profile != nullptr) {
+        profile->phrase_compare_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                          std::chrono::steady_clock::now() - phrase_begin)
+                                          .count();
         profile->factor_postprocess_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(
                                               std::chrono::steady_clock::now() - parsing_begin)
                                               .count();

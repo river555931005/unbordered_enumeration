@@ -93,7 +93,7 @@ int main(int argc, char **argv) {
         } else {
             std::cerr << "usage: repo_baseline [--sigma S] [--samples M]"
                          " [--repeats R] [--pin-core C]"
-                         " [--algorithm auto|lz|main_lorentz|lyndon_tree]"
+                         " [--algorithm auto|lz|no_lcp|shared|main_lorentz|lyndon_tree]"
                          " [--lengths 16,32]\n";
             return 2;
         }
@@ -104,6 +104,10 @@ int main(int argc, char **argv) {
     RepetitionAlgorithm algorithm = RepetitionAlgorithm::Auto;
     if (algorithm_name == "lz")
         algorithm = RepetitionAlgorithm::LzFactorization;
+    else if (algorithm_name == "no_lcp")
+        algorithm = RepetitionAlgorithm::LzNoLcp;
+    else if (algorithm_name == "shared")
+        algorithm = RepetitionAlgorithm::LzNoLcpSharedCrossing;
     else if (algorithm_name == "main_lorentz")
         algorithm = RepetitionAlgorithm::MainLorentz;
     else if (algorithm_name == "lyndon_tree")

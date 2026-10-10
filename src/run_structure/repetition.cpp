@@ -654,10 +654,14 @@ RepetitionAlgorithm select_backend(std::string_view text, int word_length) {
 RepetitionBuckets build_lz_repetition_buckets(const std::string &text,
                                               RotationCoverage *coverage = nullptr,
                                               MasterPhaseProfile *profile = nullptr,
-                                              bool no_lcp = false, bool shared_crossing = false) {
+                                              bool no_lcp = false, bool shared_crossing = false,
+                                              bool stack_candidates = false) {
     std::vector<int> s_vector, i_vector;
     SAParsingPhaseProfile parsing_profile;
-    if (no_lcp) {
+    if (stack_candidates) {
+        SA_parsing_no_lcp_stack(text, s_vector, i_vector,
+                                profile == nullptr ? nullptr : &parsing_profile);
+    } else if (no_lcp) {
         SA_parsing_no_lcp(text, s_vector, i_vector,
                           profile == nullptr ? nullptr : &parsing_profile);
     } else {
@@ -667,6 +671,8 @@ RepetitionBuckets build_lz_repetition_buckets(const std::string &text,
         profile->sa_build_ns += parsing_profile.suffix.sa_build_ns;
         profile->plcp_build_ns += parsing_profile.suffix.plcp_build_ns;
         profile->lcp_build_ns += parsing_profile.suffix.lcp_build_ns;
+        profile->lz_candidate_build_ns += parsing_profile.candidate_build_ns;
+        profile->lz_phrase_compare_ns += parsing_profile.phrase_compare_ns;
         profile->lz_factor_postprocess_ns += parsing_profile.factor_postprocess_ns;
     }
 
@@ -930,13 +936,22 @@ void cover_rotations(const std::string &text, int word_length, RepetitionAlgorit
     }
 
     if (algorithm == RepetitionAlgorithm::LzFactorization ||
+        algorithm == RepetitionAlgorithm::LzSharedCrossing ||
         algorithm == RepetitionAlgorithm::LzNoLcp ||
         algorithm == RepetitionAlgorithm::LzNoLcpSharedCrossing ||
+        algorithm == RepetitionAlgorithm::LzNoLcpStack ||
+        algorithm == RepetitionAlgorithm::LzNoLcpStackSharedCrossing ||
         algorithm == RepetitionAlgorithm::LzSparseTransitions) {
-        build_lz_repetition_buckets(text, &coverage, nullptr,
-                                    algorithm != RepetitionAlgorithm::LzFactorization,
-                                    algorithm == RepetitionAlgorithm::LzNoLcpSharedCrossing ||
-                                        algorithm == RepetitionAlgorithm::LzSparseTransitions);
+        build_lz_repetition_buckets(
+            text, &coverage, nullptr,
+            algorithm != RepetitionAlgorithm::LzFactorization &&
+                algorithm != RepetitionAlgorithm::LzSharedCrossing,
+            algorithm == RepetitionAlgorithm::LzSharedCrossing ||
+                algorithm == RepetitionAlgorithm::LzNoLcpSharedCrossing ||
+                algorithm == RepetitionAlgorithm::LzNoLcpStackSharedCrossing ||
+                algorithm == RepetitionAlgorithm::LzSparseTransitions,
+            algorithm == RepetitionAlgorithm::LzNoLcpStack ||
+                algorithm == RepetitionAlgorithm::LzNoLcpStackSharedCrossing);
     } else if (algorithm == RepetitionAlgorithm::MainLorentz) {
         collect_main_lorentz_coverage(text, 0, workspace, coverage);
     } else if (algorithm == RepetitionAlgorithm::LyndonTree) {
@@ -1023,8 +1038,11 @@ void find_unbordered_rotations_profiled_master(std::string_view word, RotationSc
                                                MasterPhaseProfile &profile,
                                                RepetitionAlgorithm algorithm) {
     if (algorithm != RepetitionAlgorithm::LzFactorization &&
+        algorithm != RepetitionAlgorithm::LzSharedCrossing &&
         algorithm != RepetitionAlgorithm::LzNoLcp &&
-        algorithm != RepetitionAlgorithm::LzNoLcpSharedCrossing) {
+        algorithm != RepetitionAlgorithm::LzNoLcpSharedCrossing &&
+        algorithm != RepetitionAlgorithm::LzNoLcpStack &&
+        algorithm != RepetitionAlgorithm::LzNoLcpStackSharedCrossing) {
         throw std::invalid_argument("profiled Master requires an LZ backend");
     }
     const int word_length = static_cast<int>(word.size());
@@ -1049,8 +1067,13 @@ void find_unbordered_rotations_profiled_master(std::string_view word, RotationSc
                                     .count();
 
     build_lz_repetition_buckets(scratch.doubled, &coverage, &profile,
-                                algorithm != RepetitionAlgorithm::LzFactorization,
-                                algorithm == RepetitionAlgorithm::LzNoLcpSharedCrossing);
+                                algorithm != RepetitionAlgorithm::LzFactorization &&
+                                    algorithm != RepetitionAlgorithm::LzSharedCrossing,
+                                algorithm == RepetitionAlgorithm::LzSharedCrossing ||
+                                    algorithm == RepetitionAlgorithm::LzNoLcpSharedCrossing ||
+                                    algorithm == RepetitionAlgorithm::LzNoLcpStackSharedCrossing,
+                                algorithm == RepetitionAlgorithm::LzNoLcpStack ||
+                                    algorithm == RepetitionAlgorithm::LzNoLcpStackSharedCrossing);
 
     {
         ScopedPhaseTimer timer(&profile.indicator_finish_ns);

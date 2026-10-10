@@ -8,10 +8,8 @@ build-profile/
 # for the comparison binaries; reproducible, so not tracked.
 .worktrees/
 
-# Raw measurement output.  Regenerating it is a matter of running the harness;
-# carrying it would put tens of megabytes in the history for numbers that are
-# machine-specific anyway.  The small summary that make_nielsen_report.py reads
-# is tracked; everything the runs emit is not.
+# Large sweep output is reproducible and excluded from history. Small recorded
+# datasets and their reports under benchmarks/results/ are tracked for audit.
 benchmarks/scan_sweep_*.csv
 benchmarks/*_pinned_*.csv
 benchmarks/*_large_*.csv
@@ -31,8 +29,13 @@ benchmarks/*_20??-??-??.csv
 benchmarks/*.wprp
 
 # Generated presentation build output.
+.chart-data-*/
+.codex-ppt-build/
 deck_build/node_modules/
 deck_build/rendered/
 *.pptx
 *.inspect.ndjson
 unbordered_methods_and_benchmark/
+
+# Development-only benchmark checks; keep formal measurements under results/.
+benchmarks/results/*_smoke_*/
