@@ -1,0 +1,27 @@
+{
+  "start": "2026-12-18T03:47:09Z",
+  "core": 0,
+  "arch": "aarch64",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "flags": [
+    "-std=c++17",
+    "-pthread",
+    "-O3",
+    "-DNDEBUG"
+  ],
+  "machine": "7.0.0-1013-oracle",
+  "timing_start": "2026-12-18T03:48:10Z",
+  "completed": "2026-12-18T04:12:27Z",
+  "rows": 2225,
+  "sha256": {
+    "raw.csv": "33fc609decc6e997ed3dd6f12a29ed040170608af1a95d1eed6a231515ead71a",
+    "cases.txt": "6a81f8c9a707b1c7b8b1390ce931c1b7cde69033316899a8d434f96d101e8cd4",
+    "bench.cpp": "275bb8b10cf0b108752716a0d30157b13968a66e27616df56a77023ea866de8f",
+    "run.py": "a8b2e195e132cc69097bfece8d710a7cd49d733b402f9cc2cf7af173692e4544",
+    "full": "d07ac61dccd4f0a0a6473f2ad171297ba416fee19c3a8f484873ecd656193b4a",
+    "check.cpp": "01111b9c2dc0f933e999cbee44d85266cfd048514fefb13cdeac61db280e6efe",
+    "phases.csv": "8059d9476947cb07c65c6669b843e3bcfa21901fdf0dd9821bdee8992e0e7641",
+    "levels.csv": "94c0d05779d155ba21df2ffcc069dc7141ddaa8869e0d8ce51987f19ebcfcd55",
+    "../../../src/run_structure/cr_full_hierarchy.h": "193e4787eb305d9bd19d697b1d2b47f5fca5b488caaae175cdb7ba112cf9cb9b"
+  }
+}

@@ -1,0 +1,91 @@
+=== post fix start 西元2026年10月20日 (星期二) 16時44分57秒     -> circular_runs_thue_morse_2026-10-20
+fixes applied
+[ 33%] Built target libsais
+[ 33%] Building CXX object CMakeFiles/crossing_batch_bench.dir/benchmarks/crossing_batch_bench.cpp.obj
+[ 33%] Linking CXX executable crossing_batch_bench.exe
+[100%] Built target crossing_batch_bench
+[ 25%] Built target libsais
+[ 25%] Building CXX object CMakeFiles/verify_circular_runs_large.dir/benchmarks/verify_circular_runs_large.cpp.obj
+[ 50%] Linking CXX executable verify_circular_runs_large.exe
+[100%] Built target verify_circular_runs_large
+[ 25%] Built target libsais
+[ 25%] Built target gtest
+[ 50%] Built target gtest_main
+[ 50%] Building CXX object CMakeFiles/test_circular_runs.dir/tests/test_circular_runs.cpp.obj
+[ 50%] Linking CXX executable test_circular_runs.exe
+[100%] Built target test_circular_runs
+[ 12%] Built target libsais
+[ 12%] Built target gtest
+[ 25%] Built target gtest_main
+[ 25%] Building CXX object CMakeFiles/test_all.dir/tests/test_circular_runs.cpp.obj
+[ 25%] Linking CXX executable test_all.exe
+[100%] Built target test_all
+Running main() from D:\SII\unbordered_enumeration\.worktrees\runs\build-runs\cpm-cache\googletest\63d366a111d035db343a038884a22e44986dcf4d\googletest\src\gtest_main.cc
+[==========] Running 6 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 6 tests from CircularRuns
+[ RUN      ] CircularRuns.ExhaustiveSmallWords
+[       OK ] CircularRuns.ExhaustiveSmallWords (2683 ms)
+[ RUN      ] CircularRuns.HighBytesAndComplementOrder
+[       OK ] CircularRuns.HighBytesAndComplementOrder (55 ms)
+[ RUN      ] CircularRuns.StructuredAndPerturbedAgainstBruteForce
+[       OK ] CircularRuns.StructuredAndPerturbedAgainstBruteForce (1111 ms)
+[ RUN      ] CircularRuns.LargeRandomAndStructuredAgainstEllertFischer
+[       OK ] CircularRuns.LargeRandomAndStructuredAgainstEllertFischer (1875 ms)
+[ RUN      ] CircularRuns.BothWrapPathsAreExercised
+[       OK ] CircularRuns.BothWrapPathsAreExercised (8 ms)
+[ RUN      ] CircularRuns.RejectsZeroByte
+[       OK ] CircularRuns.RejectsZeroByte (0 ms)
+[----------] 6 tests from CircularRuns (5734 ms total)
+
+[----------] Global test environment tear-down
+[==========] 6 tests from 1 test suite ran. (5734 ms total)
+[  PASSED  ] 6 tests.
+=== tm stress 西元2026年10月20日 (星期二) 16時51分36秒    
+1 r0 thue_morse s=2 n=262144 seed=191200 shared total=65.813ms/parent spread=1.14 cpu=16.4%
+2 r0 thue_morse s=2 n=262144 seed=191200 demand total=71.499ms/parent spread=1.18 cpu=24.6%
+3 r0 thue_morse s=2 n=262144 seed=191200 sieve4 total=67.076ms/parent spread=1.14 cpu=32.4%
+4 r0 thue_morse s=2 n=262144 seed=191200 c100   total=49.768ms/parent spread=1.01 cpu=24.4%
+5 r0 thue_morse s=2 n=262144 seed=191200 c111   total=51.529ms/parent spread=1.08 cpu=27.3%
+6 r0 thue_morse s=2 n=262144 seed=191200 ef     total=56.755ms/parent spread=1.13 cpu=33.2%
+7 r0 thue_morse s=2 n=262144 seed=191200 cr     total=27.554ms/parent spread=1.03 cpu=28.4%
+8 r0 thue_morse s=2 n=2097152 seed=191200 demand total=878.158ms/parent spread=1.12 cpu=27.2%
+9 r0 thue_morse s=2 n=2097152 seed=191200 sieve4 total=1180.209ms/parent spread=1.17 cpu=34.9%
+10 r0 thue_morse s=2 n=2097152 seed=191200 c100   total=899.159ms/parent spread=1.11 cpu=33.6%
+11 r0 thue_morse s=2 n=2097152 seed=191200 c111   total=918.487ms/parent spread=1.29 cpu=35.2%
+12 r0 thue_morse s=2 n=2097152 seed=191200 ef     total=458.667ms/parent spread=1.15 cpu=35.5%
+13 r0 thue_morse s=2 n=2097152 seed=191200 cr     total=217.782ms/parent spread=1.03 cpu=41.6%
+14 r0 thue_morse s=2 n=2097152 seed=191200 shared total=947.150ms/parent spread=1.11 cpu=33.6%
+15 r0 thue_morse s=2 n=16777216 seed=191200 sieve4 total=11156.595ms/parent spread=1.09 cpu=24.4%
+16 r0 thue_morse s=2 n=16777216 seed=191200 c100   total=9777.299ms/parent spread=1.11 cpu=22.1%
+17 r0 thue_morse s=2 n=16777216 seed=191200 c111   total=10069.355ms/parent spread=1.02 cpu=22.0%
+18 r0 thue_morse s=2 n=16777216 seed=191200 ef     total=4124.127ms/parent spread=1.03 cpu=20.8%
+19 r0 thue_morse s=2 n=16777216 seed=191200 cr     total=1917.471ms/parent spread=1.20 cpu=19.8%
+20 r0 thue_morse s=2 n=16777216 seed=191200 shared total=10769.702ms/parent spread=1.04 cpu=22.1%
+21 r0 thue_morse s=2 n=16777216 seed=191200 demand total=11337.816ms/parent spread=1.02 cpu=25.3%
+COMPLETE 21
+=== tm remeasure 西元2026年10月20日 (星期二) 17時03分56秒    
+re-measuring 3 groups
+22 r1 thue_morse s=2 n=262144 seed=191200 shared total=66.768ms/parent spread=1.21 cpu=18.6%
+23 r1 thue_morse s=2 n=262144 seed=191200 demand total=71.411ms/parent spread=1.09 cpu=18.4%
+24 r1 thue_morse s=2 n=262144 seed=191200 sieve4 total=60.493ms/parent spread=1.08 cpu=30.5%
+25 r1 thue_morse s=2 n=262144 seed=191200 c100   total=55.721ms/parent spread=1.27 cpu=29.1%
+26 r1 thue_morse s=2 n=262144 seed=191200 c111   total=47.822ms/parent spread=1.01 cpu=17.6%
+27 r1 thue_morse s=2 n=262144 seed=191200 ef     total=49.408ms/parent spread=1.12 cpu=19.9%
+28 r1 thue_morse s=2 n=262144 seed=191200 cr     total=29.471ms/parent spread=1.23 cpu=25.0%
+29 r1 thue_morse s=2 n=2097152 seed=191200 demand total=910.849ms/parent spread=1.09 cpu=23.6%
+30 r1 thue_morse s=2 n=2097152 seed=191200 sieve4 total=886.074ms/parent spread=1.18 cpu=28.7%
+31 r1 thue_morse s=2 n=2097152 seed=191200 c100   total=804.746ms/parent spread=1.10 cpu=27.3%
+32 r1 thue_morse s=2 n=2097152 seed=191200 c111   total=786.750ms/parent spread=1.20 cpu=29.7%
+33 r1 thue_morse s=2 n=2097152 seed=191200 ef     total=455.119ms/parent spread=1.09 cpu=27.6%
+34 r1 thue_morse s=2 n=2097152 seed=191200 cr     total=230.445ms/parent spread=1.20 cpu=37.4%
+35 r1 thue_morse s=2 n=2097152 seed=191200 shared total=1026.842ms/parent spread=1.12 cpu=26.5%
+36 r1 thue_morse s=2 n=16777216 seed=191200 sieve4 total=11729.493ms/parent spread=1.05 cpu=22.9%
+37 r1 thue_morse s=2 n=16777216 seed=191200 c100   total=10021.404ms/parent spread=1.02 cpu=21.2%
+38 r1 thue_morse s=2 n=16777216 seed=191200 c111   total=10362.292ms/parent spread=1.13 cpu=26.9%
+39 r1 thue_morse s=2 n=16777216 seed=191200 ef     total=4136.047ms/parent spread=1.05 cpu=23.6%
+40 r1 thue_morse s=2 n=16777216 seed=191200 cr     total=1923.784ms/parent spread=1.20 cpu=20.1%
+41 r1 thue_morse s=2 n=16777216 seed=191200 shared total=11117.059ms/parent spread=1.05 cpu=22.3%
+42 r1 thue_morse s=2 n=16777216 seed=191200 demand total=11293.024ms/parent spread=1.04 cpu=25.0%
+COMPLETE 42
+POST_DONE 西元2026年10月20日 (星期二) 17時16分03秒    

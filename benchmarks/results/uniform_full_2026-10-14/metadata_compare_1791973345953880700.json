@@ -1,0 +1,25 @@
+{
+  "created_utc": "2026-10-14T10:22:25.742144+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "processor_identifier": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "logical_processors": 16,
+  "core": 2,
+  "executable": "D:\\SII\\unbordered_enumeration\\build-win\\uniform_full_enumeration.exe",
+  "budget_seconds": 10.0,
+  "sink_buffer_bytes": 8388608,
+  "capacity_repeats": 1,
+  "compare_repeats": 3,
+  "command": [
+    "benchmarks\\run_uniform_full_enumeration.py",
+    "--phase",
+    "compare",
+    "--budget",
+    "10"
+  ],
+  "sources": {
+    "src\\uniform_enumeration.h": "951d44df97a74fe3f764874fe949bd38b68a835789f437c3e2afb5ba9a889c0b",
+    "src\\nielsen_enumeration.h": "9b0ceb74077f949c3f2b8d0442e83525884a6524f1308fde7b24a69b455a7b1e",
+    "benchmarks\\uniform_full_enumeration.cpp": "c13cfe2c520ae423c7cde8b27f87383276b635778d9f5bac72b60a0c173d8717"
+  }
+}

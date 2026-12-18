@@ -1,1 +1,41 @@
 build/
+build-linux/
+build-win/
+build-profile/
+*.bin
+
+# Checkouts created by benchmarks/build_original.sh and build_repo_baseline.sh
+# for the comparison binaries; reproducible, so not tracked.
+.worktrees/
+
+# Large sweep output is reproducible and excluded from history. Small recorded
+# datasets and their reports under benchmarks/results/ are tracked for audit.
+benchmarks/scan_sweep_*.csv
+benchmarks/*_pinned_*.csv
+benchmarks/*_large_*.csv
+benchmarks/nielsen_kernel_*.csv
+benchmarks/nielsen_amortized_*.csv
+benchmarks/enum_sampled_*.csv
+
+# WPR/WPA sampling traces are machine-specific and can be hundreds of MB.
+benchmarks/profiles/
+
+# Python bytecode from the report generators.
+__pycache__/
+*.pyc
+
+# Generated benchmark tables and profiling configuration.
+benchmarks/*_20??-??-??.csv
+benchmarks/*.wprp
+
+# Generated presentation build output.
+.chart-data-*/
+.codex-ppt-build/
+deck_build/node_modules/
+deck_build/rendered/
+*.pptx
+*.inspect.ndjson
+unbordered_methods_and_benchmark/
+
+# Development-only benchmark checks; keep formal measurements under results/.
+benchmarks/results/*_smoke_*/

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="6" failures="0" disabled="0" errors="0" time="4.514" timestamp="2026-10-20T10:48:14.134" name="AllTests">
+  <testsuite name="CircularRuns" tests="6" failures="0" disabled="0" skipped="0" errors="0" time="4.514" timestamp="2026-10-20T10:48:14.134">
+    <testcase name="ExhaustiveSmallWords" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_circular_runs.cpp" line="50" status="run" result="completed" time="2.341" timestamp="2026-10-20T10:48:14.134" classname="CircularRuns" />
+    <testcase name="HighBytesAndComplementOrder" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_circular_runs.cpp" line="67" status="run" result="completed" time="0.052" timestamp="2026-10-20T10:48:16.476" classname="CircularRuns" />
+    <testcase name="StructuredAndPerturbedAgainstBruteForce" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_circular_runs.cpp" line="93" status="run" result="completed" time="0.891" timestamp="2026-10-20T10:48:16.529" classname="CircularRuns" />
+    <testcase name="LargeRandomAndStructuredAgainstEllertFischer" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_circular_runs.cpp" line="119" status="run" result="completed" time="1.224" timestamp="2026-10-20T10:48:17.420" classname="CircularRuns" />
+    <testcase name="BothWrapPathsAreExercised" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_circular_runs.cpp" line="140" status="run" result="completed" time="0.003" timestamp="2026-10-20T10:48:18.645" classname="CircularRuns" />
+    <testcase name="RejectsZeroByte" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_circular_runs.cpp" line="154" status="run" result="completed" time="0." timestamp="2026-10-20T10:48:18.649" classname="CircularRuns" />
+  </testsuite>
+</testsuites>

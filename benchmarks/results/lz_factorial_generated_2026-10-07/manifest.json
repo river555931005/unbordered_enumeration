@@ -1,0 +1,39 @@
+{
+  "binary": "D:\\SII\\unbordered_enumeration\\build-win\\lz_factorial_generated.exe",
+  "output": "D:\\SII\\unbordered_enumeration\\benchmarks\\results\\lz_factorial_generated_2026-10-07",
+  "powers": [
+    10,
+    14,
+    18,
+    20,
+    22,
+    24
+  ],
+  "sigmas": [
+    2,
+    3,
+    4,
+    26
+  ],
+  "seeds": [
+    20261007,
+    20365736,
+    20470465
+  ],
+  "core": 2,
+  "analyze_only": false,
+  "rerun_points": [
+    "4:18",
+    "26:18"
+  ],
+  "start_memory": {
+    "load": 49,
+    "total_physical": 33546436608,
+    "available_physical": 17053777920
+  },
+  "started": "2026-10-07 13:23:51",
+  "generation": "bench::make_workload Uniform; primitive rejection + least rotation + hash",
+  "repeats": 3,
+  "profile_repeats": 1,
+  "warmups": 1
+}

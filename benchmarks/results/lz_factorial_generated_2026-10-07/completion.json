@@ -1,0 +1,25 @@
+{
+  "powers": [
+    10,
+    14,
+    18,
+    20,
+    22,
+    24
+  ],
+  "sigmas": [
+    2,
+    3,
+    4,
+    26
+  ],
+  "seeds": [
+    20261007,
+    20365736,
+    20470465
+  ],
+  "expected_rows": 432,
+  "completed_rows": 432,
+  "complete": true,
+  "missing": []
+}

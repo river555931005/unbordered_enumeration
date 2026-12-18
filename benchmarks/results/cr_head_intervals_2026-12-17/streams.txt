@@ -1,0 +1,12 @@
+verified n=256 streams=48 paired_words=12288
+verified n=512 streams=96 paired_words=24576
+verified n=1024 streams=144 paired_words=36864
+verified n=2048 streams=192 paired_words=49152
+verified n=4096 streams=240 paired_words=61440
+verified n=8192 streams=288 paired_words=73728
+verified n=16384 streams=336 paired_words=86016
+verified n=32768 streams=384 paired_words=110592
+verified n=65536 streams=432 paired_words=159744
+verified n=131072 streams=480 paired_words=258048
+verified n=262144 streams=528 paired_words=454656
+PASS paired_streams=528 paired_words=454656 paired_cuts=68850548736 long_snapshots=1008 snapshot_cuts=74907648

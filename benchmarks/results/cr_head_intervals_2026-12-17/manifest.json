@@ -1,0 +1,63 @@
+{
+  "started": "2026-12-17T02:37:53Z",
+  "cpu": 0,
+  "arch": "aarch64",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "flags": [
+    "-O3",
+    "-std=c++17",
+    "-DNDEBUG",
+    "-Wall",
+    "-Wextra"
+  ],
+  "build": "162582dbca3bba6cb579977415a813b05fc4a0364ac515ceb5b44afda52acf42",
+  "hashes": {
+    "benchmarks/cr_intervals/benchmark.cpp": "79711c0e81f11dcf959ee3fcb81fe5c095824250f683bf28559c97acf4efe7f7",
+    "benchmarks/cr_intervals/run.py": "92bf73de15a23198751b935ea7366057184291fa08da59182f90ac65fd228219",
+    "src/run_structure/cr_local_delta.h": "92b26f75e5b724e9b73f546cf33c890b9820713a45d584bbd0b99bfc9f7c6def",
+    "src/run_structure/cr_hierarchy.h": "e6be749a94bf0659aa86155e8742eb809d87b0185de2d2ad0587e0b38992eccc",
+    "src/run_structure/cr_head_intervals.h": "5686183922fd6f06bf7019d37045106d132a3e252efcad982adbba6ff96c0e6b",
+    "src/run_structure/circular_runs.h": "2fda171e4c16473fc82508b602905ce3bab462f3fff87cf0755951f45b81f761",
+    "src/third_party/ellert_fischer/runs.hpp": "7ae4c744116b441b46c1393d4b0ae79f4f0d5d8dd50a1b7eada86ee3be818775"
+  },
+  "seeds": [
+    291031,
+    291032,
+    291033,
+    291034,
+    291035,
+    291036,
+    291037,
+    291038
+  ],
+  "sigmas": [
+    2,
+    3,
+    4,
+    8,
+    16,
+    26
+  ],
+  "powers": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "rounds": 5,
+  "smoke": false,
+  "expected": 15360,
+  "counts": "Per seed median total time, sum divided by actual outputs. Repeat zero is a separate profile.",
+  "order": "Random group order within each pass; method rotation by seed, length, sigma and repeat",
+  "policy": "5 logarithmic brute, 7 logarithmic EF, 8 hierarchical with EF fallback, 9 exact head intervals",
+  "completed": "2026-12-17T02:43:39Z",
+  "rows": 15360,
+  "raw_sha256": "95e35eddced798c197301d6fdbeb9793f20814b43c76c31e78b6ec94e79e6dd9"
+}

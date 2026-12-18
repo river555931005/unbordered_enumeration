@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="122" failures="0" disabled="0" errors="0" time="202.949" timestamp="2026-10-20T10:48:18.936" name="AllTests">
+  <testsuite name="CircularRuns" tests="6" failures="0" disabled="0" skipped="0" errors="0" time="4.398" timestamp="2026-10-20T10:48:18.936">
+    <testcase name="ExhaustiveSmallWords" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_circular_runs.cpp" line="50" status="run" result="completed" time="2.321" timestamp="2026-10-20T10:48:18.936" classname="CircularRuns" />
+    <testcase name="HighBytesAndComplementOrder" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_circular_runs.cpp" line="67" status="run" result="completed" time="0.049" timestamp="2026-10-20T10:48:21.257" classname="CircularRuns" />
+    <testcase name="StructuredAndPerturbedAgainstBruteForce" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_circular_runs.cpp" line="93" status="run" result="completed" time="0.838" timestamp="2026-10-20T10:48:21.306" classname="CircularRuns" />
+    <testcase name="LargeRandomAndStructuredAgainstEllertFischer" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_circular_runs.cpp" line="119" status="run" result="completed" time="1.185" timestamp="2026-10-20T10:48:22.145" classname="CircularRuns" />
+    <testcase name="BothWrapPathsAreExercised" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_circular_runs.cpp" line="140" status="run" result="completed" time="0.003" timestamp="2026-10-20T10:48:23.331" classname="CircularRuns" />
+    <testcase name="RejectsZeroByte" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_circular_runs.cpp" line="154" status="run" result="completed" time="0." timestamp="2026-10-20T10:48:23.335" classname="CircularRuns" />
+  </testsuite>
+  <testsuite name="CrossingBatch" tests="7" failures="0" disabled="0" skipped="0" errors="0" time="29.912" timestamp="2026-10-20T10:48:23.335">
+    <testcase name="ExhaustiveBoundariesAgainstOriginalStream" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_batch.cpp" line="171" status="run" result="completed" time="11.285" timestamp="2026-10-20T10:48:23.335" classname="CrossingBatch" />
+    <testcase name="PeriodicPerturbedAndRandomBoundaries" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_batch.cpp" line="186" status="run" result="completed" time="2.236" timestamp="2026-10-20T10:48:34.621" classname="CrossingBatch" />
+    <testcase name="ExhaustiveWordsKmpStreamsAndCentres" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_batch.cpp" line="214" status="run" result="completed" time="4.349" timestamp="2026-10-20T10:48:36.857" classname="CrossingBatch" />
+    <testcase name="StructuredWordsAgainstKmp" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_batch.cpp" line="233" status="run" result="completed" time="2.167" timestamp="2026-10-20T10:48:41.207" classname="CrossingBatch" />
+    <testcase name="LargeInputsAllMethodsAgree" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_batch.cpp" line="278" status="run" result="completed" time="9.868" timestamp="2026-10-20T10:48:43.374" classname="CrossingBatch" />
+    <testcase name="Contracts" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_batch.cpp" line="298" status="run" result="completed" time="0." timestamp="2026-10-20T10:48:53.244" classname="CrossingBatch" />
+    <testcase name="NewPathsAreExercised" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_batch.cpp" line="319" status="run" result="completed" time="0.004" timestamp="2026-10-20T10:48:53.244" classname="CrossingBatch" />
+  </testsuite>
+  <testsuite name="CrossingCertificate" tests="5" failures="0" disabled="0" skipped="0" errors="0" time="13.089" timestamp="2026-10-20T10:48:53.248">
+    <testcase name="ExhaustiveWitnessesCapsAndEarlyStop" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_certificate.cpp" line="53" status="run" result="completed" time="0.675" timestamp="2026-10-20T10:48:53.248" classname="CrossingCertificate" />
+    <testcase name="BlockEdgesSpillingBoxesAndPeriodic" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_certificate.cpp" line="63" status="run" result="completed" time="0.266" timestamp="2026-10-20T10:48:53.924" classname="CrossingCertificate" />
+    <testcase name="IndependentKmpAndBufferReuse" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_certificate.cpp" line="77" status="run" result="completed" time="0.192" timestamp="2026-10-20T10:48:54.191" classname="CrossingCertificate" />
+    <testcase name="LargeRandomAndAdversarial" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_certificate.cpp" line="82" status="run" result="completed" time="11.953" timestamp="2026-10-20T10:48:54.383" classname="CrossingCertificate" />
+    <testcase name="Contracts" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_certificate.cpp" line="93" status="run" result="completed" time="0." timestamp="2026-10-20T10:49:06.338" classname="CrossingCertificate" />
+  </testsuite>
+  <testsuite name="CrossingDemand" tests="5" failures="0" disabled="0" skipped="0" errors="0" time="62.593" timestamp="2026-10-20T10:49:06.338">
+    <testcase name="ExhaustiveOrderedWitnessesAndCaps" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_demand.cpp" line="44" status="run" result="completed" time="0.12" timestamp="2026-10-20T10:49:06.338" classname="CrossingDemand" />
+    <testcase name="RandomPeriodicAndSpillingBoxes" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_demand.cpp" line="54" status="run" result="completed" time="0.375" timestamp="2026-10-20T10:49:06.458" classname="CrossingDemand" />
+    <testcase name="ExhaustiveIndependentKmp" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_demand.cpp" line="69" status="run" result="completed" time="0.181" timestamp="2026-10-20T10:49:06.834" classname="CrossingDemand" />
+    <testcase name="LargeAdversarialAndRandomSigma" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_demand.cpp" line="75" status="run" result="completed" time="61.915" timestamp="2026-10-20T10:49:07.015" classname="CrossingDemand" />
+    <testcase name="Contracts" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_demand.cpp" line="88" status="run" result="completed" time="0." timestamp="2026-10-20T10:50:08.933" classname="CrossingDemand" />
+  </testsuite>
+  <testsuite name="CrossingAdaptive" tests="5" failures="0" disabled="0" skipped="0" errors="0" time="18.779" timestamp="2026-10-20T10:50:08.933">
+    <testcase name="ExhaustiveOrderedWitnesses" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_adaptive.cpp" line="42" status="run" result="completed" time="0.139" timestamp="2026-10-20T10:50:08.933" classname="CrossingAdaptive" />
+    <testcase name="RandomAndPeriodicOrderedWitnesses" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_adaptive.cpp" line="49" status="run" result="completed" time="0.065" timestamp="2026-10-20T10:50:09.072" classname="CrossingAdaptive" />
+    <testcase name="ExhaustiveIndependentKmp" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_adaptive.cpp" line="64" status="run" result="completed" time="0.24" timestamp="2026-10-20T10:50:09.138" classname="CrossingAdaptive" />
+    <testcase name="LargeRandomAndAdversarial" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_adaptive.cpp" line="71" status="run" result="completed" time="18.333" timestamp="2026-10-20T10:50:09.379" classname="CrossingAdaptive" />
+    <testcase name="ContractsAndFallback" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_adaptive.cpp" line="85" status="run" result="completed" time="0." timestamp="2026-10-20T10:50:27.713" classname="CrossingAdaptive" />
+  </testsuite>
+  <testsuite name="CrossingFactorial" tests="5" failures="0" disabled="0" skipped="0" errors="0" time="49.2" timestamp="2026-10-20T10:50:27.713">
+    <testcase name="FilteredWitnessesAllCaps" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_factorial.cpp" line="41" status="run" result="completed" time="0.01" timestamp="2026-10-20T10:50:27.713" classname="CrossingFactorial" />
+    <testcase name="ExhaustiveIndependentKmp" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_factorial.cpp" line="58" status="run" result="completed" time="0.727" timestamp="2026-10-20T10:50:27.724" classname="CrossingFactorial" />
+    <testcase name="RandomSigmaAndWarmScratch" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_factorial.cpp" line="67" status="run" result="completed" time="0.33" timestamp="2026-10-20T10:50:28.451" classname="CrossingFactorial" />
+    <testcase name="PeriodicAndLargePrimitive" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_factorial.cpp" line="75" status="run" result="completed" time="47.568" timestamp="2026-10-20T10:50:28.782" classname="CrossingFactorial" />
+    <testcase name="ContractsAndStoredWitnessInvariance" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_factorial.cpp" line="89" status="run" result="completed" time="0.562" timestamp="2026-10-20T10:51:16.353" classname="CrossingFactorial" />
+  </testsuite>
+  <testsuite name="CrossingExperiments" tests="5" failures="0" disabled="0" skipped="0" errors="0" time="3.31" timestamp="2026-10-20T10:51:16.915">
+    <testcase name="ExactWitnessSequenceAndEarlyStop" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_experiments.cpp" line="49" status="run" result="completed" time="0.018" timestamp="2026-10-20T10:51:16.915" classname="CrossingExperiments" />
+    <testcase name="ExhaustiveIndicatorsAgainstKmp" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_experiments.cpp" line="80" status="run" result="completed" time="0.746" timestamp="2026-10-20T10:51:16.934" classname="CrossingExperiments" />
+    <testcase name="UnequalLargeWindowsPreserveWitnesses" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_experiments.cpp" line="91" status="run" result="completed" time="0.059" timestamp="2026-10-20T10:51:17.681" classname="CrossingExperiments" />
+    <testcase name="RandomAndHighlyPeriodic" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_experiments.cpp" line="118" status="run" result="completed" time="2.483" timestamp="2026-10-20T10:51:17.740" classname="CrossingExperiments" />
+    <testcase name="EfSentinelContractAndUnsignedSymbols" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_crossing_experiments.cpp" line="138" status="run" result="completed" time="0.001" timestamp="2026-10-20T10:51:20.224" classname="CrossingExperiments" />
+  </testsuite>
+  <testsuite name="UniformEnumeration" tests="3" failures="0" disabled="0" skipped="0" errors="0" time="2.192" timestamp="2026-10-20T10:51:20.226">
+    <testcase name="EveryIntermediateStateAndExactOutputSet" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_uniform_enumeration.cpp" line="26" status="run" result="completed" time="2.064" timestamp="2026-10-20T10:51:20.226" classname="UniformEnumeration" />
+    <testcase name="CircularDependenciesAndMultipleIndicatorWords" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_uniform_enumeration.cpp" line="67" status="run" result="completed" time="0.128" timestamp="2026-10-20T10:51:22.290" classname="UniformEnumeration" />
+    <testcase name="FourLetterExampleAndInputValidation" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_uniform_enumeration.cpp" line="80" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:22.418" classname="UniformEnumeration" />
+  </testsuite>
+  <testsuite name="SA_LCP_test" tests="5" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-10-20T10:51:22.418">
+    <testcase name="Case1" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_SA_LCP.cpp" line="5" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:22.418" classname="SA_LCP_test" />
+    <testcase name="Case2" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_SA_LCP.cpp" line="15" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:22.418" classname="SA_LCP_test" />
+    <testcase name="Case3" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_SA_LCP.cpp" line="25" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:22.418" classname="SA_LCP_test" />
+    <testcase name="Case4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_SA_LCP.cpp" line="35" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:22.418" classname="SA_LCP_test" />
+    <testcase name="Case5" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_SA_LCP.cpp" line="45" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:22.418" classname="SA_LCP_test" />
+  </testsuite>
+  <testsuite name="SingleUnborderedTest" tests="3" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-10-20T10:51:22.419">
+    <testcase name="Case1" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_unborderedEnumeration.cpp" line="51" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:22.419" classname="SingleUnborderedTest" />
+    <testcase name="Case2" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_unborderedEnumeration.cpp" line="63" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:22.419" classname="SingleUnborderedTest" />
+    <testcase name="Case3" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_unborderedEnumeration.cpp" line="77" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:22.419" classname="SingleUnborderedTest" />
+  </testsuite>
+  <testsuite name="UnborderedIndicatorDifferentialTest" tests="4" failures="0" disabled="0" skipped="0" errors="0" time="0.368" timestamp="2026-10-20T10:51:22.419">
+    <testcase name="AllBackendsMatchKmp" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_unborderedEnumeration.cpp" line="92" status="run" result="completed" time="0.149" timestamp="2026-10-20T10:51:22.419" classname="UnborderedIndicatorDifferentialTest" />
+    <testcase name="RandomAndPeriodicInputsMatchKmp" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_unborderedEnumeration.cpp" line="154" status="run" result="completed" time="0.069" timestamp="2026-10-20T10:51:22.568" classname="UnborderedIndicatorDifferentialTest" />
+    <testcase name="SparseTransitionsMatchesTernaryExhaustively" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_unborderedEnumeration.cpp" line="200" status="run" result="completed" time="0.149" timestamp="2026-10-20T10:51:22.638" classname="UnborderedIndicatorDifferentialTest" />
+    <testcase name="SparseRotationListMatchesFullIndicator" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_unborderedEnumeration.cpp" line="221" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:22.787" classname="UnborderedIndicatorDifferentialTest" />
+  </testsuite>
+  <testsuite name="BackendSelectionTest" tests="1" failures="0" disabled="0" skipped="0" errors="0" time="0.021" timestamp="2026-10-20T10:51:22.787">
+    <testcase name="AutoMatchesBruteForceAcrossTheLengthGate" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_unborderedEnumeration.cpp" line="247" status="run" result="completed" time="0.021" timestamp="2026-10-20T10:51:22.787" classname="BackendSelectionTest" />
+  </testsuite>
+  <testsuite name="UnborderedEnumerationTest" tests="8" failures="0" disabled="0" skipped="0" errors="0" time="18.815" timestamp="2026-10-20T10:51:22.809">
+    <testcase name="Length2Alphabet4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_unborderedEnumeration.cpp" line="297" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:22.809" classname="UnborderedEnumerationTest" />
+    <testcase name="Length3Alphabet4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_unborderedEnumeration.cpp" line="313" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:22.809" classname="UnborderedEnumerationTest" />
+    <testcase name="Length4Alphabet4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_unborderedEnumeration.cpp" line="329" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:22.809" classname="UnborderedEnumerationTest" />
+    <testcase name="Length7Alphabet4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_unborderedEnumeration.cpp" line="345" status="run" result="completed" time="0.023" timestamp="2026-10-20T10:51:22.809" classname="UnborderedEnumerationTest" />
+    <testcase name="Length8Alphabet4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_unborderedEnumeration.cpp" line="361" status="run" result="completed" time="0.101" timestamp="2026-10-20T10:51:22.833" classname="UnborderedEnumerationTest" />
+    <testcase name="Length9Alphabet4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_unborderedEnumeration.cpp" line="377" status="run" result="completed" time="0.415" timestamp="2026-10-20T10:51:22.935" classname="UnborderedEnumerationTest" />
+    <testcase name="Length10Alphabet4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_unborderedEnumeration.cpp" line="393" status="run" result="completed" time="1.688" timestamp="2026-10-20T10:51:23.351" classname="UnborderedEnumerationTest" />
+    <testcase name="Length6Alphabet15" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_unborderedEnumeration.cpp" line="409" status="run" result="completed" time="16.584" timestamp="2026-10-20T10:51:25.040" classname="UnborderedEnumerationTest" />
+  </testsuite>
+  <testsuite name="find_right_repetition_test" tests="6" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-10-20T10:51:41.625">
+    <testcase name="Case1" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_repetition.cpp" line="7" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.625" classname="find_right_repetition_test" />
+    <testcase name="Case2" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_repetition.cpp" line="15" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.625" classname="find_right_repetition_test" />
+    <testcase name="Case3" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_repetition.cpp" line="23" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.625" classname="find_right_repetition_test" />
+    <testcase name="Case4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_repetition.cpp" line="31" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.625" classname="find_right_repetition_test" />
+    <testcase name="Case5" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_repetition.cpp" line="39" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.625" classname="find_right_repetition_test" />
+    <testcase name="Case6" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_repetition.cpp" line="47" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.625" classname="find_right_repetition_test" />
+  </testsuite>
+  <testsuite name="find_left_repetition_test" tests="5" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-10-20T10:51:41.625">
+    <testcase name="Case1" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_repetition.cpp" line="57" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.625" classname="find_left_repetition_test" />
+    <testcase name="Case2" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_repetition.cpp" line="65" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.625" classname="find_left_repetition_test" />
+    <testcase name="Case3" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_repetition.cpp" line="73" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.625" classname="find_left_repetition_test" />
+    <testcase name="Case4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_repetition.cpp" line="81" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.625" classname="find_left_repetition_test" />
+    <testcase name="Case5" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_repetition.cpp" line="89" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.625" classname="find_left_repetition_test" />
+  </testsuite>
+  <testsuite name="find_all_repetition_test" tests="3" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-10-20T10:51:41.625">
+    <testcase name="Case1" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_repetition.cpp" line="97" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.625" classname="find_all_repetition_test" />
+    <testcase name="Case2" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_repetition.cpp" line="115" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.626" classname="find_all_repetition_test" />
+    <testcase name="Case3" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_repetition.cpp" line="128" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.626" classname="find_all_repetition_test" />
+  </testsuite>
+  <testsuite name="s_parsing_SA" tests="11" failures="0" disabled="0" skipped="0" errors="0" time="0.111" timestamp="2026-10-20T10:51:41.626">
+    <testcase name="Case1" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_s_parsing.cpp" line="85" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.626" classname="s_parsing_SA" />
+    <testcase name="Case2" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_s_parsing.cpp" line="95" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.626" classname="s_parsing_SA" />
+    <testcase name="Case3" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_s_parsing.cpp" line="105" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.626" classname="s_parsing_SA" />
+    <testcase name="Case4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_s_parsing.cpp" line="115" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.626" classname="s_parsing_SA" />
+    <testcase name="Case5" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_s_parsing.cpp" line="125" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.626" classname="s_parsing_SA" />
+    <testcase name="Case6" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_s_parsing.cpp" line="135" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.626" classname="s_parsing_SA" />
+    <testcase name="Case7" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_s_parsing.cpp" line="145" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.626" classname="s_parsing_SA" />
+    <testcase name="Case8" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_s_parsing.cpp" line="155" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.626" classname="s_parsing_SA" />
+    <testcase name="Case9" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_s_parsing.cpp" line="165" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.626" classname="s_parsing_SA" />
+    <testcase name="NoLcpMatchesGreedyFactorLengthsAndValidSources" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_s_parsing.cpp" line="175" status="run" result="completed" time="0.057" timestamp="2026-10-20T10:51:41.626" classname="s_parsing_SA" />
+    <testcase name="Kkp3StackMatchesReverseDeletionAndHasValidSources" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_s_parsing.cpp" line="218" status="run" result="completed" time="0.054" timestamp="2026-10-20T10:51:41.683" classname="s_parsing_SA" />
+  </testsuite>
+  <testsuite name="KMPBoundsRegression" tests="2" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-10-20T10:51:41.737">
+    <testcase name="OneCharacterPatternAndLongText" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="5" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMPBoundsRegression" />
+    <testcase name="BoundedViewsDoNotReadAdjacentBackingCharacters" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="14" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMPBoundsRegression" />
+  </testsuite>
+  <testsuite name="KMP_LP_pattern" tests="3" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-10-20T10:51:41.737">
+    <testcase name="Case1" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="26" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LP_pattern" />
+    <testcase name="Case2" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="35" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LP_pattern" />
+    <testcase name="Case3" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="44" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LP_pattern" />
+  </testsuite>
+  <testsuite name="KMP_LP_text" tests="6" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-10-20T10:51:41.737">
+    <testcase name="Case1" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="53" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LP_text" />
+    <testcase name="Case2" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="62" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LP_text" />
+    <testcase name="Case3" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="71" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LP_text" />
+    <testcase name="Case4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="80" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LP_text" />
+    <testcase name="Case5" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="89" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LP_text" />
+    <testcase name="Case6" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="98" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LP_text" />
+  </testsuite>
+  <testsuite name="KMP_LS_text" tests="6" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-10-20T10:51:41.737">
+    <testcase name="Case1" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="107" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LS_text" />
+    <testcase name="Case2" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="116" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LS_text" />
+    <testcase name="Case3" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="125" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LS_text" />
+    <testcase name="Case4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="134" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LS_text" />
+    <testcase name="Case5" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="143" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LS_text" />
+    <testcase name="Case6" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="152" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LS_text" />
+  </testsuite>
+  <testsuite name="KMP_LS_pattern" tests="3" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-10-20T10:51:41.737">
+    <testcase name="Case1" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="161" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LS_pattern" />
+    <testcase name="Case2" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="170" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LS_pattern" />
+    <testcase name="Case3" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_LP.cpp" line="179" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.737" classname="KMP_LS_pattern" />
+  </testsuite>
+  <testsuite name="NielsenUnborderedTest" tests="4" failures="0" disabled="0" skipped="0" errors="0" time="0.153" timestamp="2026-10-20T10:51:41.737">
+    <testcase name="MatchesKmpExhaustivelyThroughLengthEleven" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_nielsen_unbordered.cpp" line="23" status="run" result="completed" time="0.068" timestamp="2026-10-20T10:51:41.737" classname="NielsenUnborderedTest" />
+    <testcase name="MatchesKmpOnRandomLongerWords" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_nielsen_unbordered.cpp" line="30" status="run" result="completed" time="0.042" timestamp="2026-10-20T10:51:41.806" classname="NielsenUnborderedTest" />
+    <testcase name="HandlesArbitraryByteValues" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_nielsen_unbordered.cpp" line="43" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.848" classname="NielsenUnborderedTest" />
+    <testcase name="RotationViewMatchesMaterializedRotations" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_nielsen_unbordered.cpp" line="48" status="run" result="completed" time="0.042" timestamp="2026-10-20T10:51:41.848" classname="NielsenUnborderedTest" />
+  </testsuite>
+  <testsuite name="KMP_unbordered_test" tests="5" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-10-20T10:51:41.891">
+    <testcase name="Case1" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_unbordered.cpp" line="5" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.891" classname="KMP_unbordered_test" />
+    <testcase name="Case2" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_unbordered.cpp" line="12" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.891" classname="KMP_unbordered_test" />
+    <testcase name="Case3" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_unbordered.cpp" line="19" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.891" classname="KMP_unbordered_test" />
+    <testcase name="Case4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_unbordered.cpp" line="26" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.891" classname="KMP_unbordered_test" />
+    <testcase name="Case5" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_KMP_unbordered.cpp" line="33" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.891" classname="KMP_unbordered_test" />
+  </testsuite>
+  <testsuite name="LyndonEnumerationTest" tests="6" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-10-20T10:51:41.891">
+    <testcase name="Length1Alphabet1" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_lyndonEnumeration.cpp" line="5" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.891" classname="LyndonEnumerationTest" />
+    <testcase name="Length1Alphabet4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_lyndonEnumeration.cpp" line="12" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.891" classname="LyndonEnumerationTest" />
+    <testcase name="Length2Alphabet4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_lyndonEnumeration.cpp" line="19" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.891" classname="LyndonEnumerationTest" />
+    <testcase name="Length3Alphabet4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_lyndonEnumeration.cpp" line="26" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.891" classname="LyndonEnumerationTest" />
+    <testcase name="Length4Alphabet4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_lyndonEnumeration.cpp" line="35" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.891" classname="LyndonEnumerationTest" />
+    <testcase name="Length_leq_4Alphabet4" file="D:\SII\unbordered_enumeration\.worktrees\runs\tests\test_lyndonEnumeration.cpp" line="48" status="run" result="completed" time="0." timestamp="2026-10-20T10:51:41.891" classname="LyndonEnumerationTest" />
+  </testsuite>
+</testsuites>

@@ -1,0 +1,63 @@
+{
+  "started": "2026-12-17T02:44:32Z",
+  "cpu": 0,
+  "arch": "aarch64",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "flags": [
+    "-O3",
+    "-std=c++17",
+    "-DNDEBUG",
+    "-Wall",
+    "-Wextra"
+  ],
+  "build": "162582dbca3bba6cb579977415a813b05fc4a0364ac515ceb5b44afda52acf42",
+  "hashes": {
+    "benchmarks/cr_intervals/benchmark.cpp": "79711c0e81f11dcf959ee3fcb81fe5c095824250f683bf28559c97acf4efe7f7",
+    "benchmarks/cr_intervals/active.py": "9645135c239af06101bc9957a5ea92b663d62ddba349561b423ad504940b7904",
+    "benchmarks/cr_intervals/active_inputs.csv": "c3fbe2ea3a048acb5fd76dc335718ea64114d4726ba6e97797d5464c2656670a",
+    "src/run_structure/cr_local_delta.h": "92b26f75e5b724e9b73f546cf33c890b9820713a45d584bbd0b99bfc9f7c6def",
+    "src/run_structure/cr_hierarchy.h": "e6be749a94bf0659aa86155e8742eb809d87b0185de2d2ad0587e0b38992eccc",
+    "src/run_structure/cr_head_intervals.h": "5686183922fd6f06bf7019d37045106d132a3e252efcad982adbba6ff96c0e6b",
+    "src/run_structure/circular_runs.h": "2fda171e4c16473fc82508b602905ce3bab462f3fff87cf0755951f45b81f761",
+    "src/third_party/ellert_fischer/runs.hpp": "7ae4c744116b441b46c1393d4b0ae79f4f0d5d8dd50a1b7eada86ee3be818775"
+  },
+  "seeds": [
+    517945,
+    518094,
+    518167,
+    518251,
+    518280,
+    518366,
+    518380,
+    518381,
+    518384,
+    518390,
+    518428,
+    518442,
+    518578,
+    518639,
+    518681,
+    518728,
+    518767
+  ],
+  "sigmas": [
+    2,
+    3,
+    4,
+    8,
+    16,
+    26
+  ],
+  "powers": [
+    13
+  ],
+  "rounds": 3,
+  "smoke": false,
+  "expected": 144,
+  "counts": "Per seed median total time, sum divided by actual outputs. Repeat zero is a separate profile.",
+  "order": "Random group order within each pass; method rotation by seed, length, sigma and repeat",
+  "policy": "5 logarithmic brute, 7 logarithmic EF, 8 hierarchical with EF fallback, 9 exact head intervals",
+  "completed": "2026-12-17T02:44:38Z",
+  "rows": 144,
+  "raw_sha256": "ed17d2e3557b168e7a7b359781919d52056b8188f0da67e65a7ae2d7f8c2243f"
+}

@@ -1,0 +1,325 @@
+Running main() from D:\SII\unbordered_enumeration\.worktrees\runs\build-runs\cpm-cache\googletest\63d366a111d035db343a038884a22e44986dcf4d\googletest\src\gtest_main.cc
+[==========] Running 122 tests from 25 test suites.
+[----------] Global test environment set-up.
+[----------] 6 tests from CircularRuns
+[ RUN      ] CircularRuns.ExhaustiveSmallWords
+[       OK ] CircularRuns.ExhaustiveSmallWords (2516 ms)
+[ RUN      ] CircularRuns.HighBytesAndComplementOrder
+[       OK ] CircularRuns.HighBytesAndComplementOrder (56 ms)
+[ RUN      ] CircularRuns.StructuredAndPerturbedAgainstBruteForce
+[       OK ] CircularRuns.StructuredAndPerturbedAgainstBruteForce (1049 ms)
+[ RUN      ] CircularRuns.LargeRandomAndStructuredAgainstEllertFischer
+[       OK ] CircularRuns.LargeRandomAndStructuredAgainstEllertFischer (1789 ms)
+[ RUN      ] CircularRuns.BothWrapPathsAreExercised
+[       OK ] CircularRuns.BothWrapPathsAreExercised (7 ms)
+[ RUN      ] CircularRuns.RejectsZeroByte
+[       OK ] CircularRuns.RejectsZeroByte (0 ms)
+[----------] 6 tests from CircularRuns (5420 ms total)
+
+[----------] 7 tests from CrossingBatch
+[ RUN      ] CrossingBatch.ExhaustiveBoundariesAgainstOriginalStream
+[       OK ] CrossingBatch.ExhaustiveBoundariesAgainstOriginalStream (19603 ms)
+[ RUN      ] CrossingBatch.PeriodicPerturbedAndRandomBoundaries
+[       OK ] CrossingBatch.PeriodicPerturbedAndRandomBoundaries (4371 ms)
+[ RUN      ] CrossingBatch.ExhaustiveWordsKmpStreamsAndCentres
+[       OK ] CrossingBatch.ExhaustiveWordsKmpStreamsAndCentres (7886 ms)
+[ RUN      ] CrossingBatch.StructuredWordsAgainstKmp
+[       OK ] CrossingBatch.StructuredWordsAgainstKmp (3680 ms)
+[ RUN      ] CrossingBatch.LargeInputsAllMethodsAgree
+[       OK ] CrossingBatch.LargeInputsAllMethodsAgree (16563 ms)
+[ RUN      ] CrossingBatch.Contracts
+[       OK ] CrossingBatch.Contracts (0 ms)
+[ RUN      ] CrossingBatch.NewPathsAreExercised
+[       OK ] CrossingBatch.NewPathsAreExercised (11 ms)
+[----------] 7 tests from CrossingBatch (52118 ms total)
+
+[----------] 5 tests from CrossingCertificate
+[ RUN      ] CrossingCertificate.ExhaustiveWitnessesCapsAndEarlyStop
+[       OK ] CrossingCertificate.ExhaustiveWitnessesCapsAndEarlyStop (1267 ms)
+[ RUN      ] CrossingCertificate.BlockEdgesSpillingBoxesAndPeriodic
+[       OK ] CrossingCertificate.BlockEdgesSpillingBoxesAndPeriodic (496 ms)
+[ RUN      ] CrossingCertificate.IndependentKmpAndBufferReuse
+[       OK ] CrossingCertificate.IndependentKmpAndBufferReuse (373 ms)
+[ RUN      ] CrossingCertificate.LargeRandomAndAdversarial
+[       OK ] CrossingCertificate.LargeRandomAndAdversarial (20067 ms)
+[ RUN      ] CrossingCertificate.Contracts
+[       OK ] CrossingCertificate.Contracts (0 ms)
+[----------] 5 tests from CrossingCertificate (22205 ms total)
+
+[----------] 5 tests from CrossingDemand
+[ RUN      ] CrossingDemand.ExhaustiveOrderedWitnessesAndCaps
+[       OK ] CrossingDemand.ExhaustiveOrderedWitnessesAndCaps (197 ms)
+[ RUN      ] CrossingDemand.RandomPeriodicAndSpillingBoxes
+[       OK ] CrossingDemand.RandomPeriodicAndSpillingBoxes (681 ms)
+[ RUN      ] CrossingDemand.ExhaustiveIndependentKmp
+[       OK ] CrossingDemand.ExhaustiveIndependentKmp (331 ms)
+[ RUN      ] CrossingDemand.LargeAdversarialAndRandomSigma
+[       OK ] CrossingDemand.LargeAdversarialAndRandomSigma (100110 ms)
+[ RUN      ] CrossingDemand.Contracts
+[       OK ] CrossingDemand.Contracts (0 ms)
+[----------] 5 tests from CrossingDemand (101321 ms total)
+
+[----------] 5 tests from CrossingAdaptive
+[ RUN      ] CrossingAdaptive.ExhaustiveOrderedWitnesses
+[       OK ] CrossingAdaptive.ExhaustiveOrderedWitnesses (213 ms)
+[ RUN      ] CrossingAdaptive.RandomAndPeriodicOrderedWitnesses
+[       OK ] CrossingAdaptive.RandomAndPeriodicOrderedWitnesses (122 ms)
+[ RUN      ] CrossingAdaptive.ExhaustiveIndependentKmp
+[       OK ] CrossingAdaptive.ExhaustiveIndependentKmp (416 ms)
+[ RUN      ] CrossingAdaptive.LargeRandomAndAdversarial
+[       OK ] CrossingAdaptive.LargeRandomAndAdversarial (29759 ms)
+[ RUN      ] CrossingAdaptive.ContractsAndFallback
+[       OK ] CrossingAdaptive.ContractsAndFallback (0 ms)
+[----------] 5 tests from CrossingAdaptive (30513 ms total)
+
+[----------] 5 tests from CrossingFactorial
+[ RUN      ] CrossingFactorial.FilteredWitnessesAllCaps
+[       OK ] CrossingFactorial.FilteredWitnessesAllCaps (21 ms)
+[ RUN      ] CrossingFactorial.ExhaustiveIndependentKmp
+[       OK ] CrossingFactorial.ExhaustiveIndependentKmp (1200 ms)
+[ RUN      ] CrossingFactorial.RandomSigmaAndWarmScratch
+[       OK ] CrossingFactorial.RandomSigmaAndWarmScratch (488 ms)
+[ RUN      ] CrossingFactorial.PeriodicAndLargePrimitive
+[       OK ] CrossingFactorial.PeriodicAndLargePrimitive (71026 ms)
+[ RUN      ] CrossingFactorial.ContractsAndStoredWitnessInvariance
+[       OK ] CrossingFactorial.ContractsAndStoredWitnessInvariance (387 ms)
+[----------] 5 tests from CrossingFactorial (73124 ms total)
+
+[----------] 5 tests from CrossingExperiments
+[ RUN      ] CrossingExperiments.ExactWitnessSequenceAndEarlyStop
+[       OK ] CrossingExperiments.ExactWitnessSequenceAndEarlyStop (15 ms)
+[ RUN      ] CrossingExperiments.ExhaustiveIndicatorsAgainstKmp
+[       OK ] CrossingExperiments.ExhaustiveIndicatorsAgainstKmp (654 ms)
+[ RUN      ] CrossingExperiments.UnequalLargeWindowsPreserveWitnesses
+[       OK ] CrossingExperiments.UnequalLargeWindowsPreserveWitnesses (42 ms)
+[ RUN      ] CrossingExperiments.RandomAndHighlyPeriodic
+[       OK ] CrossingExperiments.RandomAndHighlyPeriodic (2298 ms)
+[ RUN      ] CrossingExperiments.EfSentinelContractAndUnsignedSymbols
+[       OK ] CrossingExperiments.EfSentinelContractAndUnsignedSymbols (2 ms)
+[----------] 5 tests from CrossingExperiments (3013 ms total)
+
+[----------] 3 tests from UniformEnumeration
+[ RUN      ] UniformEnumeration.EveryIntermediateStateAndExactOutputSet
+[       OK ] UniformEnumeration.EveryIntermediateStateAndExactOutputSet (3477 ms)
+[ RUN      ] UniformEnumeration.CircularDependenciesAndMultipleIndicatorWords
+[       OK ] UniformEnumeration.CircularDependenciesAndMultipleIndicatorWords (112 ms)
+[ RUN      ] UniformEnumeration.FourLetterExampleAndInputValidation
+[       OK ] UniformEnumeration.FourLetterExampleAndInputValidation (0 ms)
+[----------] 3 tests from UniformEnumeration (3590 ms total)
+
+[----------] 5 tests from SA_LCP_test
+[ RUN      ] SA_LCP_test.Case1
+[       OK ] SA_LCP_test.Case1 (0 ms)
+[ RUN      ] SA_LCP_test.Case2
+[       OK ] SA_LCP_test.Case2 (0 ms)
+[ RUN      ] SA_LCP_test.Case3
+[       OK ] SA_LCP_test.Case3 (0 ms)
+[ RUN      ] SA_LCP_test.Case4
+[       OK ] SA_LCP_test.Case4 (0 ms)
+[ RUN      ] SA_LCP_test.Case5
+[       OK ] SA_LCP_test.Case5 (0 ms)
+[----------] 5 tests from SA_LCP_test (0 ms total)
+
+[----------] 3 tests from SingleUnborderedTest
+[ RUN      ] SingleUnborderedTest.Case1
+[       OK ] SingleUnborderedTest.Case1 (0 ms)
+[ RUN      ] SingleUnborderedTest.Case2
+[       OK ] SingleUnborderedTest.Case2 (0 ms)
+[ RUN      ] SingleUnborderedTest.Case3
+[       OK ] SingleUnborderedTest.Case3 (0 ms)
+[----------] 3 tests from SingleUnborderedTest (0 ms total)
+
+[----------] 4 tests from UnborderedIndicatorDifferentialTest
+[ RUN      ] UnborderedIndicatorDifferentialTest.AllBackendsMatchKmp
+[       OK ] UnborderedIndicatorDifferentialTest.AllBackendsMatchKmp (121 ms)
+[ RUN      ] UnborderedIndicatorDifferentialTest.RandomAndPeriodicInputsMatchKmp
+[       OK ] UnborderedIndicatorDifferentialTest.RandomAndPeriodicInputsMatchKmp (58 ms)
+[ RUN      ] UnborderedIndicatorDifferentialTest.SparseTransitionsMatchesTernaryExhaustively
+[       OK ] UnborderedIndicatorDifferentialTest.SparseTransitionsMatchesTernaryExhaustively (104 ms)
+[ RUN      ] UnborderedIndicatorDifferentialTest.SparseRotationListMatchesFullIndicator
+[       OK ] UnborderedIndicatorDifferentialTest.SparseRotationListMatchesFullIndicator (0 ms)
+[----------] 4 tests from UnborderedIndicatorDifferentialTest (284 ms total)
+
+[----------] 1 test from BackendSelectionTest
+[ RUN      ] BackendSelectionTest.AutoMatchesBruteForceAcrossTheLengthGate
+[       OK ] BackendSelectionTest.AutoMatchesBruteForceAcrossTheLengthGate (16 ms)
+[----------] 1 test from BackendSelectionTest (17 ms total)
+
+[----------] 8 tests from UnborderedEnumerationTest
+[ RUN      ] UnborderedEnumerationTest.Length2Alphabet4
+[       OK ] UnborderedEnumerationTest.Length2Alphabet4 (0 ms)
+[ RUN      ] UnborderedEnumerationTest.Length3Alphabet4
+[       OK ] UnborderedEnumerationTest.Length3Alphabet4 (0 ms)
+[ RUN      ] UnborderedEnumerationTest.Length4Alphabet4
+[       OK ] UnborderedEnumerationTest.Length4Alphabet4 (0 ms)
+[ RUN      ] UnborderedEnumerationTest.Length7Alphabet4
+[       OK ] UnborderedEnumerationTest.Length7Alphabet4 (18 ms)
+[ RUN      ] UnborderedEnumerationTest.Length8Alphabet4
+[       OK ] UnborderedEnumerationTest.Length8Alphabet4 (71 ms)
+[ RUN      ] UnborderedEnumerationTest.Length9Alphabet4
+[       OK ] UnborderedEnumerationTest.Length9Alphabet4 (300 ms)
+[ RUN      ] UnborderedEnumerationTest.Length10Alphabet4
+[       OK ] UnborderedEnumerationTest.Length10Alphabet4 (1769 ms)
+[ RUN      ] UnborderedEnumerationTest.Length6Alphabet15
+[       OK ] UnborderedEnumerationTest.Length6Alphabet15 (18744 ms)
+[----------] 8 tests from UnborderedEnumerationTest (20905 ms total)
+
+[----------] 6 tests from find_right_repetition_test
+[ RUN      ] find_right_repetition_test.Case1
+[       OK ] find_right_repetition_test.Case1 (0 ms)
+[ RUN      ] find_right_repetition_test.Case2
+[       OK ] find_right_repetition_test.Case2 (0 ms)
+[ RUN      ] find_right_repetition_test.Case3
+[       OK ] find_right_repetition_test.Case3 (0 ms)
+[ RUN      ] find_right_repetition_test.Case4
+[       OK ] find_right_repetition_test.Case4 (0 ms)
+[ RUN      ] find_right_repetition_test.Case5
+[       OK ] find_right_repetition_test.Case5 (0 ms)
+[ RUN      ] find_right_repetition_test.Case6
+[       OK ] find_right_repetition_test.Case6 (0 ms)
+[----------] 6 tests from find_right_repetition_test (0 ms total)
+
+[----------] 5 tests from find_left_repetition_test
+[ RUN      ] find_left_repetition_test.Case1
+[       OK ] find_left_repetition_test.Case1 (0 ms)
+[ RUN      ] find_left_repetition_test.Case2
+[       OK ] find_left_repetition_test.Case2 (0 ms)
+[ RUN      ] find_left_repetition_test.Case3
+[       OK ] find_left_repetition_test.Case3 (0 ms)
+[ RUN      ] find_left_repetition_test.Case4
+[       OK ] find_left_repetition_test.Case4 (0 ms)
+[ RUN      ] find_left_repetition_test.Case5
+[       OK ] find_left_repetition_test.Case5 (0 ms)
+[----------] 5 tests from find_left_repetition_test (0 ms total)
+
+[----------] 3 tests from find_all_repetition_test
+[ RUN      ] find_all_repetition_test.Case1
+[       OK ] find_all_repetition_test.Case1 (0 ms)
+[ RUN      ] find_all_repetition_test.Case2
+[       OK ] find_all_repetition_test.Case2 (0 ms)
+[ RUN      ] find_all_repetition_test.Case3
+[       OK ] find_all_repetition_test.Case3 (0 ms)
+[----------] 3 tests from find_all_repetition_test (0 ms total)
+
+[----------] 11 tests from s_parsing_SA
+[ RUN      ] s_parsing_SA.Case1
+[       OK ] s_parsing_SA.Case1 (0 ms)
+[ RUN      ] s_parsing_SA.Case2
+[       OK ] s_parsing_SA.Case2 (0 ms)
+[ RUN      ] s_parsing_SA.Case3
+[       OK ] s_parsing_SA.Case3 (0 ms)
+[ RUN      ] s_parsing_SA.Case4
+[       OK ] s_parsing_SA.Case4 (0 ms)
+[ RUN      ] s_parsing_SA.Case5
+[       OK ] s_parsing_SA.Case5 (0 ms)
+[ RUN      ] s_parsing_SA.Case6
+[       OK ] s_parsing_SA.Case6 (0 ms)
+[ RUN      ] s_parsing_SA.Case7
+[       OK ] s_parsing_SA.Case7 (0 ms)
+[ RUN      ] s_parsing_SA.Case8
+[       OK ] s_parsing_SA.Case8 (0 ms)
+[ RUN      ] s_parsing_SA.Case9
+[       OK ] s_parsing_SA.Case9 (0 ms)
+[ RUN      ] s_parsing_SA.NoLcpMatchesGreedyFactorLengthsAndValidSources
+[       OK ] s_parsing_SA.NoLcpMatchesGreedyFactorLengthsAndValidSources (64 ms)
+[ RUN      ] s_parsing_SA.Kkp3StackMatchesReverseDeletionAndHasValidSources
+[       OK ] s_parsing_SA.Kkp3StackMatchesReverseDeletionAndHasValidSources (58 ms)
+[----------] 11 tests from s_parsing_SA (123 ms total)
+
+[----------] 2 tests from KMPBoundsRegression
+[ RUN      ] KMPBoundsRegression.OneCharacterPatternAndLongText
+[       OK ] KMPBoundsRegression.OneCharacterPatternAndLongText (0 ms)
+[ RUN      ] KMPBoundsRegression.BoundedViewsDoNotReadAdjacentBackingCharacters
+[       OK ] KMPBoundsRegression.BoundedViewsDoNotReadAdjacentBackingCharacters (0 ms)
+[----------] 2 tests from KMPBoundsRegression (0 ms total)
+
+[----------] 3 tests from KMP_LP_pattern
+[ RUN      ] KMP_LP_pattern.Case1
+[       OK ] KMP_LP_pattern.Case1 (0 ms)
+[ RUN      ] KMP_LP_pattern.Case2
+[       OK ] KMP_LP_pattern.Case2 (0 ms)
+[ RUN      ] KMP_LP_pattern.Case3
+[       OK ] KMP_LP_pattern.Case3 (0 ms)
+[----------] 3 tests from KMP_LP_pattern (0 ms total)
+
+[----------] 6 tests from KMP_LP_text
+[ RUN      ] KMP_LP_text.Case1
+[       OK ] KMP_LP_text.Case1 (0 ms)
+[ RUN      ] KMP_LP_text.Case2
+[       OK ] KMP_LP_text.Case2 (0 ms)
+[ RUN      ] KMP_LP_text.Case3
+[       OK ] KMP_LP_text.Case3 (0 ms)
+[ RUN      ] KMP_LP_text.Case4
+[       OK ] KMP_LP_text.Case4 (0 ms)
+[ RUN      ] KMP_LP_text.Case5
+[       OK ] KMP_LP_text.Case5 (0 ms)
+[ RUN      ] KMP_LP_text.Case6
+[       OK ] KMP_LP_text.Case6 (0 ms)
+[----------] 6 tests from KMP_LP_text (0 ms total)
+
+[----------] 6 tests from KMP_LS_text
+[ RUN      ] KMP_LS_text.Case1
+[       OK ] KMP_LS_text.Case1 (0 ms)
+[ RUN      ] KMP_LS_text.Case2
+[       OK ] KMP_LS_text.Case2 (0 ms)
+[ RUN      ] KMP_LS_text.Case3
+[       OK ] KMP_LS_text.Case3 (0 ms)
+[ RUN      ] KMP_LS_text.Case4
+[       OK ] KMP_LS_text.Case4 (0 ms)
+[ RUN      ] KMP_LS_text.Case5
+[       OK ] KMP_LS_text.Case5 (0 ms)
+[ RUN      ] KMP_LS_text.Case6
+[       OK ] KMP_LS_text.Case6 (0 ms)
+[----------] 6 tests from KMP_LS_text (0 ms total)
+
+[----------] 3 tests from KMP_LS_pattern
+[ RUN      ] KMP_LS_pattern.Case1
+[       OK ] KMP_LS_pattern.Case1 (0 ms)
+[ RUN      ] KMP_LS_pattern.Case2
+[       OK ] KMP_LS_pattern.Case2 (0 ms)
+[ RUN      ] KMP_LS_pattern.Case3
+[       OK ] KMP_LS_pattern.Case3 (0 ms)
+[----------] 3 tests from KMP_LS_pattern (0 ms total)
+
+[----------] 4 tests from NielsenUnborderedTest
+[ RUN      ] NielsenUnborderedTest.MatchesKmpExhaustivelyThroughLengthEleven
+[       OK ] NielsenUnborderedTest.MatchesKmpExhaustivelyThroughLengthEleven (72 ms)
+[ RUN      ] NielsenUnborderedTest.MatchesKmpOnRandomLongerWords
+[       OK ] NielsenUnborderedTest.MatchesKmpOnRandomLongerWords (40 ms)
+[ RUN      ] NielsenUnborderedTest.HandlesArbitraryByteValues
+[       OK ] NielsenUnborderedTest.HandlesArbitraryByteValues (0 ms)
+[ RUN      ] NielsenUnborderedTest.RotationViewMatchesMaterializedRotations
+[       OK ] NielsenUnborderedTest.RotationViewMatchesMaterializedRotations (40 ms)
+[----------] 4 tests from NielsenUnborderedTest (154 ms total)
+
+[----------] 5 tests from KMP_unbordered_test
+[ RUN      ] KMP_unbordered_test.Case1
+[       OK ] KMP_unbordered_test.Case1 (0 ms)
+[ RUN      ] KMP_unbordered_test.Case2
+[       OK ] KMP_unbordered_test.Case2 (0 ms)
+[ RUN      ] KMP_unbordered_test.Case3
+[       OK ] KMP_unbordered_test.Case3 (0 ms)
+[ RUN      ] KMP_unbordered_test.Case4
+[       OK ] KMP_unbordered_test.Case4 (0 ms)
+[ RUN      ] KMP_unbordered_test.Case5
+[       OK ] KMP_unbordered_test.Case5 (0 ms)
+[----------] 5 tests from KMP_unbordered_test (0 ms total)
+
+[----------] 6 tests from LyndonEnumerationTest
+[ RUN      ] LyndonEnumerationTest.Length1Alphabet1
+[       OK ] LyndonEnumerationTest.Length1Alphabet1 (0 ms)
+[ RUN      ] LyndonEnumerationTest.Length1Alphabet4
+[       OK ] LyndonEnumerationTest.Length1Alphabet4 (0 ms)
+[ RUN      ] LyndonEnumerationTest.Length2Alphabet4
+[       OK ] LyndonEnumerationTest.Length2Alphabet4 (0 ms)
+[ RUN      ] LyndonEnumerationTest.Length3Alphabet4
+[       OK ] LyndonEnumerationTest.Length3Alphabet4 (0 ms)
+[ RUN      ] LyndonEnumerationTest.Length4Alphabet4
+[       OK ] LyndonEnumerationTest.Length4Alphabet4 (0 ms)
+[ RUN      ] LyndonEnumerationTest.Length_leq_4Alphabet4
+[       OK ] LyndonEnumerationTest.Length_leq_4Alphabet4 (0 ms)
+[----------] 6 tests from LyndonEnumerationTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 122 tests from 25 test suites ran. (312797 ms total)
+[  PASSED  ] 122 tests.

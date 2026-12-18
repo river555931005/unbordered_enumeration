@@ -1,0 +1,13 @@
+{
+  "primary_executable_sha256": "65f5d34d9f6d1f36bb66d920c2364def92bc63b354e1de67fc2ba7c6dc3592da",
+  "inline_executable_sha256": "04da1a1dde86c48e2889fa03c67ea357692ac22e71a197fc3304fa49177b1b4c",
+  "measured_primary_source_sha256": "c13cfe2c520ae423c7cde8b27f87383276b635778d9f5bac72b60a0c173d8717",
+  "primary_source_snapshot": "measured_primary_source.cpp.txt",
+  "compiler": "clang 19.1.4 x86_64-w64-windows-gnu",
+  "flags": "-O3 -DNDEBUG -std=c++17 -Wall -Wextra -Wpedantic",
+  "base_commit": "dd125f4",
+  "note": "The only later benchmark source edit adds the inactive ENUM_INLINE_OUTPUT switch. Default preprocessing preserves the measured primary program. Core and Nielsen headers are unchanged.",
+  "local_measured_binary_copy": "build-win/uniform_full_measured.exe",
+  "rebuilt_primary_executable_sha256": "0a96c048ecdcac09f387ea10b94ccf85c65bb7a894f53529cc4d995819244065",
+  "rebuild_smoke": "rebuild_smoke.json: all four methods produce six exact-length outputs; compressed streams agree."
+}

@@ -1,0 +1,47 @@
+Validation record, 2026-10-14 (Asia/Taipei)
+
+Command:
+  build-win/test_all.exe --gtest_filter=UniformEnumeration.*
+Observed result:
+  UniformEnumeration.EveryIntermediateStateAndExactOutputSet: PASSED (2365 ms)
+  UniformEnumeration.CircularDependenciesAndMultipleIndicatorWords: PASSED (119 ms)
+  UniformEnumeration.FourLetterExampleAndInputValidation: PASSED
+  3 tests passed, 2486 ms total.
+
+The first test contains 53 complete (n,sigma) cases, including every expanded
+intermediate state, both existing optimized LZ backends, and the exact Nielsen
+output set. Limits match the earlier Python prototype:
+  sigma=2 n<=14; 3 n<=9; 4 n<=7; 5 n<=6; 8 n<=5;
+  12 n<=4; 16 n<=4; 26 n<=4.
+The boundary test additionally checks 80 states for every pair in
+  sigma in {2,5,26}, n in {33,64,65,129}.
+
+Command:
+  ctest --test-dir build-win --output-on-failure
+Observed result:
+  1/1 Test #1: LyndonEnumerationTest Passed (30.14 sec)
+  100% tests passed, 0 tests failed out of 1
+  Total Test time (real) = 30.18 sec
+This CTest entry runs the whole test_all executable, including the pre-existing
+repository tests and the new UniformEnumeration tests.
+
+Build:
+  clang 19.1.4, x86_64-w64-windows-gnu
+  -O3 -DNDEBUG -std=c++17 -Wall -Wextra -Wpedantic
+  cmake --build build-win --target uniform_full_enumeration test_all -j 4
+
+Formatting and whitespace:
+  clang-format --dry-run --Werror on the four new C++ files: passed
+  git diff --check: passed
+
+This file records the observed tool results; it is not raw stdout from CTest.
+
+Post-experiment audit:
+  132/132 planned repeated comparison points completed.
+  All 198 successful process rows have correct output/parent/byte counts.
+  25 timed-out process rows are retained and excluded from completed counts.
+  All 32 (sigma,method) 10-second boundaries have a checked next-length result.
+  16 inline-output controls retain matching output counts, bytes, and digests.
+  Python syntax checks passed for all three runner/analysis scripts.
+  The final rebuilt default benchmark passes the n=4 smoke check for all four
+  methods (6 logical outputs; identical compressed streams).

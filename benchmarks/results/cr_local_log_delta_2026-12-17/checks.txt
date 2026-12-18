@@ -1,0 +1,2 @@
+small incl. boundary cases: words=336765 cuts=3729327 log_EF_patches=19268 fallbacks=195592
+PASS 8 policies: words=339269 cuts=16564415 log_EF_patches=21465 fallbacks=195611

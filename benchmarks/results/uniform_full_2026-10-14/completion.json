@@ -1,0 +1,178 @@
+{
+  "status": "complete",
+  "date": "2026-10-14",
+  "branch": "codex/uniform-certificates-enumeration",
+  "comparison_points": 132,
+  "raw_process_rows": 223,
+  "successful_process_rows": 198,
+  "timed_out_process_rows": 25,
+  "inline_control_points": 16,
+  "correctness_full_cases": 53,
+  "additional_boundary_states": 960,
+  "full_ctest_passed": true,
+  "capacity_boundaries": [
+    {
+      "sigma": 2,
+      "method": "uniform",
+      "max_n_within_10s": 26
+    },
+    {
+      "sigma": 2,
+      "method": "nielsen",
+      "max_n_within_10s": 30
+    },
+    {
+      "sigma": 2,
+      "method": "lz-shared",
+      "max_n_within_10s": 24
+    },
+    {
+      "sigma": 2,
+      "method": "lz-stack",
+      "max_n_within_10s": 24
+    },
+    {
+      "sigma": 3,
+      "method": "uniform",
+      "max_n_within_10s": 17
+    },
+    {
+      "sigma": 3,
+      "method": "nielsen",
+      "max_n_within_10s": 18
+    },
+    {
+      "sigma": 3,
+      "method": "lz-shared",
+      "max_n_within_10s": 14
+    },
+    {
+      "sigma": 3,
+      "method": "lz-stack",
+      "max_n_within_10s": 15
+    },
+    {
+      "sigma": 4,
+      "method": "uniform",
+      "max_n_within_10s": 13
+    },
+    {
+      "sigma": 4,
+      "method": "nielsen",
+      "max_n_within_10s": 14
+    },
+    {
+      "sigma": 4,
+      "method": "lz-shared",
+      "max_n_within_10s": 11
+    },
+    {
+      "sigma": 4,
+      "method": "lz-stack",
+      "max_n_within_10s": 11
+    },
+    {
+      "sigma": 5,
+      "method": "uniform",
+      "max_n_within_10s": 12
+    },
+    {
+      "sigma": 5,
+      "method": "nielsen",
+      "max_n_within_10s": 12
+    },
+    {
+      "sigma": 5,
+      "method": "lz-shared",
+      "max_n_within_10s": 10
+    },
+    {
+      "sigma": 5,
+      "method": "lz-stack",
+      "max_n_within_10s": 10
+    },
+    {
+      "sigma": 8,
+      "method": "uniform",
+      "max_n_within_10s": 9
+    },
+    {
+      "sigma": 8,
+      "method": "nielsen",
+      "max_n_within_10s": 9
+    },
+    {
+      "sigma": 8,
+      "method": "lz-shared",
+      "max_n_within_10s": 7
+    },
+    {
+      "sigma": 8,
+      "method": "lz-stack",
+      "max_n_within_10s": 7
+    },
+    {
+      "sigma": 12,
+      "method": "uniform",
+      "max_n_within_10s": 8
+    },
+    {
+      "sigma": 12,
+      "method": "nielsen",
+      "max_n_within_10s": 8
+    },
+    {
+      "sigma": 12,
+      "method": "lz-shared",
+      "max_n_within_10s": 6
+    },
+    {
+      "sigma": 12,
+      "method": "lz-stack",
+      "max_n_within_10s": 6
+    },
+    {
+      "sigma": 16,
+      "method": "uniform",
+      "max_n_within_10s": 7
+    },
+    {
+      "sigma": 16,
+      "method": "nielsen",
+      "max_n_within_10s": 7
+    },
+    {
+      "sigma": 16,
+      "method": "lz-shared",
+      "max_n_within_10s": 5
+    },
+    {
+      "sigma": 16,
+      "method": "lz-stack",
+      "max_n_within_10s": 5
+    },
+    {
+      "sigma": 26,
+      "method": "uniform",
+      "max_n_within_10s": 6
+    },
+    {
+      "sigma": 26,
+      "method": "nielsen",
+      "max_n_within_10s": 6
+    },
+    {
+      "sigma": 26,
+      "method": "lz-shared",
+      "max_n_within_10s": 4
+    },
+    {
+      "sigma": 26,
+      "method": "lz-stack",
+      "max_n_within_10s": 4
+    }
+  ],
+  "extended_binary_completed_n": 29,
+  "extended_binary_next_n": 30,
+  "extended_binary_next_status": "timeout at 62 seconds"
+}

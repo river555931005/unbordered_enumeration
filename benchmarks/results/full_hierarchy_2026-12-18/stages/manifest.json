@@ -1,0 +1,14 @@
+{
+  "start": "2026-12-18T04:12:33Z",
+  "arch": "aarch64",
+  "core": 0,
+  "completed": "2026-12-18T04:21:24Z",
+  "rows": 890,
+  "sha256": {
+    "repeats.csv": "264921776540200a5fbea309bdd3e5e2545dd33152fa6d8d0c02e213e2350d4c",
+    "repeat.cpp": "e04c69fdf90cc08412dfed1030dbd53ed1641ec89362cff154d0092523361cb0",
+    "repeat.py": "a339d445011b803db39019e6291d4440101e53704082d9f4dc5d42631bc76213",
+    "../bench.cpp": "275bb8b10cf0b108752716a0d30157b13968a66e27616df56a77023ea866de8f",
+    "../cases.txt": "6a81f8c9a707b1c7b8b1390ce931c1b7cde69033316899a8d434f96d101e8cd4"
+  }
+}

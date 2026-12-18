@@ -1,0 +1,61 @@
+{
+  "started": "2026-12-16T15:58:25Z",
+  "cpu": 0,
+  "arch": "aarch64",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "flags": [
+    "-O3",
+    "-std=c++17",
+    "-DNDEBUG",
+    "-Wall",
+    "-Wextra"
+  ],
+  "build": "df476df24890f63d680a6059a10ca67288c58861b05f6f5e250a6d146230de49",
+  "hashes": {
+    "benchmarks/cr_delta/benchmark.cpp": "ab1e22b687faa467987ea7f874043dbc780b6dccfa76efdfbaee24bc50048fed",
+    "benchmarks/cr_delta/run.py": "96d58cf4b5e651ef549b688f8eac8b497f2c2e8a41d1ce3def89995e17a2281c",
+    "src/run_structure/cr_local_delta.h": "def48fdaa3ff561483af7283b6463c3d27f9add73ccfaeb9126c840b51177a51",
+    "src/run_structure/circular_runs.h": "2fda171e4c16473fc82508b602905ce3bab462f3fff87cf0755951f45b81f761",
+    "src/third_party/ellert_fischer/runs.hpp": "7ae4c744116b441b46c1393d4b0ae79f4f0d5d8dd50a1b7eada86ee3be818775"
+  },
+  "seeds": [
+    291031,
+    291032,
+    291033,
+    291034,
+    291035,
+    291036,
+    291037,
+    291038
+  ],
+  "sigmas": [
+    2,
+    3,
+    4,
+    8,
+    16,
+    26
+  ],
+  "powers": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "rounds": 5,
+  "smoke": false,
+  "expected": 31104,
+  "counts": "Per seed median elapsed over independent launches, sum / sum actual outputs",
+  "order": "Shuffle (n,sigma,seed) in each pass; rotate eight positions balanced per cell",
+  "policy": "bits 4 log parameters, 2 EF patch, 1 incremental count and in-place indicator",
+  "completed": "2026-12-16T16:11:05Z",
+  "rows": 31104,
+  "raw_sha256": "bab4601650c779852c4590476c26373c084886f39f762ffe1092b32ae94a79d5"
+}

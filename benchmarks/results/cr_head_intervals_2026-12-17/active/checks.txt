@@ -1,0 +1,4 @@
+exhaustive words=105204 cuts=1693259
+fresh=49772 bad=57553 child_changes=55276 checks=9032 fails=5080 head_EF=8560 root_EF=22 parent=14363 leaf=8568
+interval updates=2818 head_cuts=2848 nonzero=198 rootEF=107
+PASS 4 variants words=138838 cuts=47907819 direct_words=116920
